@@ -14,7 +14,7 @@ import { StatusPill } from '../../shared/status-pill';
     <div class="wrap">
       <h2>Select a decision to read it</h2>
       <p class="muted">Each decision shows its status, what it replaced, and what replaced it. Analyze it to check it against other decisions.</p>
-      @if (newest(); as n) { <a class="btn btn-primary" [routerLink]="['/r', repo(), n.id]">Open the newest decision ({{ n.id }})</a> }
+      @if (newest(); as n) { <a class="btn btn-primary" [routerLink]="['/r/' + repo(), n.id]">Open the newest decision ({{ n.id }})</a> }
 
       <h3>Status</h3>
       <app-status-bar [counts]="counts()" />
@@ -29,7 +29,7 @@ import { StatusPill } from '../../shared/status-pill';
         <ul class="list">
           @for (d of flags(); track d.id) {
             <li>
-              <a [routerLink]="['/r', repo(), d.id]"><span class="mono">{{ d.id }}</span> {{ d.title }}</a>
+              <a [routerLink]="['/r/' + repo(), d.id]"><span class="mono">{{ d.id }}</span> {{ d.title }}</a>
               <span class="why">{{ d.why }}</span>
             </li>
           }
@@ -40,7 +40,7 @@ import { StatusPill } from '../../shared/status-pill';
       <ul class="list">
         @for (d of recent(); track d.id) {
           <li class="rec">
-            <a [routerLink]="['/r', repo(), d.id]"><span class="mono">{{ d.id }}</span> {{ d.title }}</a>
+            <a [routerLink]="['/r/' + repo(), d.id]"><span class="mono">{{ d.id }}</span> {{ d.title }}</a>
             <span class="side"><span class="mono meta">{{ d.date }}</span><app-status-pill [status]="d.status" /></span>
           </li>
         }

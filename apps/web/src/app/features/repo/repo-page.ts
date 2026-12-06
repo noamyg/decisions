@@ -25,7 +25,10 @@ export class RepoPage {
   private readonly injector = inject(Injector);
 
   /** Route params (withComponentInputBinding). */
+  readonly owner = input.required<string>();
   readonly repo = input.required<string>();
+  /** "owner/repo": the key for the API, the store and child links (D-016). */
+  protected readonly full = computed(() => `${this.owner()}/${this.repo()}`);
   readonly id = input<string | undefined>();
 
   private readonly searchBox = viewChild<ElementRef<HTMLInputElement>>('searchBox');
@@ -34,7 +37,7 @@ export class RepoPage {
   private readonly filtersPanel = viewChild<ElementRef<HTMLElement>>('filtersPanel');
   private readonly detailEl = viewChild<ElementRef<HTMLElement>>('detail');
 
-  protected readonly scan = computed(() => this.store.scan(this.repo())());
+  protected readonly scan = computed(() => this.store.scan(this.full())());
   protected readonly result = computed(() => this.scan().result);
   protected readonly all = computed<Decision[]>(() => {
     const r = this.result();
@@ -126,7 +129,7 @@ export class RepoPage {
   }
 
   protected refresh() {
-    this.store.refresh(this.repo());
+    this.store.refresh(this.full());
   }
 
   protected onKey(e: KeyboardEvent) {
@@ -150,13 +153,13 @@ export class RepoPage {
       const i = list.findIndex((d) => d.id === this.id());
       const down = e.key === 'ArrowDown' || e.key === 'j';
       const next = list[down ? Math.min(list.length - 1, i + 1) : Math.max(0, i < 0 ? 0 : i - 1)];
-      this.router.navigate(['/r', this.repo(), next.id]).then(() => this.listEl()?.nativeElement.querySelector<HTMLElement>(`[data-id="${next.id}"]`)?.focus());
+      this.router.navigate(['/r/' + this.full(), next.id]).then(() => this.listEl()?.nativeElement.querySelector<HTMLElement>(`[data-id="${next.id}"]`)?.focus());
     } else if (e.key === 'Enter' && inList && this.id() && target.dataset['id'] === this.id()) {
       // Enter on the selected row moves focus into the detail pane.
       e.preventDefault();
       this.detailEl()?.nativeElement.querySelector<HTMLElement>('h2')?.focus();
     } else if (e.key === 'Escape' && this.id()) {
-      this.router.navigate(['/r', this.repo()]);
+      this.router.navigate(['/r/' + this.full()]);
     }
   }
 }

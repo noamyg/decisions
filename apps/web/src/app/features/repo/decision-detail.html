@@ -23,7 +23,7 @@
     <div class="note superseded">
       <b>Superseded.</b> Replaced by
       @for (s of successors(); track s.id; let last = $last) {
-        <a [routerLink]="['/r', repo(), s.id]"><span class="mono">{{ s.id }}</span> {{ s.title }}</a>@if (!last) {, }
+        <a [routerLink]="['/r/' + repo(), s.id]"><span class="mono">{{ s.id }}</span> {{ s.title }}</a>@if (!last) {, }
       }.
     </div>
   }
@@ -31,7 +31,7 @@
     <div class="note">
       Replaces
       @for (p of predecessors(); track p.id; let last = $last) {
-        <a [routerLink]="['/r', repo(), p.id]"><span class="mono">{{ p.id }}</span> {{ p.title }}</a>@if (!last) {, }
+        <a [routerLink]="['/r/' + repo(), p.id]"><span class="mono">{{ p.id }}</span> {{ p.title }}</a>@if (!last) {, }
       }.
     </div>
   }
@@ -66,7 +66,7 @@
       <h3>Referenced by</h3>
       <ul>
         @for (r of referencedBy(); track r.id) {
-          <li><a [routerLink]="['/r', repo(), r.id]"><span class="mono">{{ r.id }}</span><span class="rt">{{ r.title }}</span></a><app-status-pill [status]="r.status" /></li>
+          <li><a [routerLink]="['/r/' + repo(), r.id]"><span class="mono">{{ r.id }}</span><span class="rt">{{ r.title }}</span></a><app-status-pill [status]="r.status" /></li>
         }
       </ul>
     </section>

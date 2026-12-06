@@ -42,6 +42,10 @@ export class ReposPage {
   protected readonly error = signal<UiError | null>(null);
   protected readonly query = signal('');
   protected readonly show = signal<Show>('all');
+  /** 'all' or an account login (D-016). */
+  protected readonly owner = signal('all');
+  protected readonly owners = computed(() => this.list()?.owners ?? []);
+  protected readonly me = computed(() => this.owners().find((o) => o.type === 'user')?.login ?? '');
   protected readonly sort = signal<SortKey>('decisions');
   protected readonly page = signal(0);
 
@@ -56,7 +60,7 @@ export class ReposPage {
 
   private readonly rows = computed<Row[]>(() =>
     (this.list()?.repos ?? []).map((repo) => {
-      const scan = repo.appAccess ? this.store.scan(repo.name)() : null;
+      const scan = repo.appAccess ? this.store.scan(repo.fullName)() : null;
       const decisions = scan?.result?.state === 'ok' ? scan.result.decisions : [];
       return {
         repo,
@@ -77,7 +81,8 @@ export class ReposPage {
     const show = this.show();
     const sort = this.sort();
     return this.rows()
-      .filter((r) => !q || r.repo.name.toLowerCase().includes(q) || (r.repo.description ?? '').toLowerCase().includes(q))
+      .filter((r) => this.owner() === 'all' || r.repo.owner.toLowerCase() === this.owner().toLowerCase())
+      .filter((r) => !q || r.repo.fullName.toLowerCase().includes(q) || (r.repo.description ?? '').toLowerCase().includes(q))
       .filter((r) => {
         if (show === 'logs') return r.decisions.length > 0;
         if (show === 'none') return r.repo.appAccess && r.scan?.result?.state === 'empty';
@@ -110,7 +115,13 @@ export class ReposPage {
     this.page.set(0);
   }
 
+  protected setOwner(v: string) {
+    this.owner.set(v);
+    this.page.set(0);
+  }
+
   protected clearAll() {
+    this.owner.set('all');
     this.query.set('');
     this.show.set('all');
     this.page.set(0);

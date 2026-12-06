@@ -8,8 +8,8 @@ import { analyzeWithLlm } from './llm-analyzer.js';
 export class AnalysisService {
   constructor(private readonly decisions: DecisionsService) {}
 
-  async analyze(repo: string, id: string): Promise<Analysis> {
-    const scan = await this.decisions.scan(repo);
+  async analyze(full: string, id: string): Promise<Analysis> {
+    const scan = await this.decisions.scan(full);
     if (scan.state !== 'ok') throw new NotFoundException('No decision log in this repository');
     const d = scan.decisions.find((x) => x.id === id);
     if (!d) throw new NotFoundException(`${id} not found`);

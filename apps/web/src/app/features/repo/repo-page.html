@@ -1,5 +1,5 @@
 <header class="head" [class.has-selection]="!!id()">
-  <nav class="crumbs meta" aria-label="Breadcrumb"><a routerLink="/">Repositories</a> <span aria-hidden="true">/</span> <span>{{ repo() }}</span></nav>
+  <nav class="crumbs meta" aria-label="Breadcrumb"><a routerLink="/">Repositories</a> <span aria-hidden="true">/</span> <span>{{ owner() }}</span> <span aria-hidden="true">/</span> <span>{{ repo() }}</span></nav>
   <div class="head-row">
     <div>
       <h1>{{ repo() }}</h1>
@@ -27,7 +27,7 @@
   @if (r.state === 'no-access') {
     <div class="notice surface">
       <h2>The GitHub App can’t read this repository yet</h2>
-      <p class="muted">Grant the Decisions Lens app access to {{ repo() }} so its decision log shows up here. Then refresh this page.</p>
+      <p class="muted">Grant the Decisions Lens app access to {{ full() }} (for an organization, an org owner installs it) so its decision log shows up here. Then refresh this page.</p>
       @if (r.installUrl) { <a class="btn btn-primary" [href]="r.installUrl" target="_blank" rel="noopener">Grant app access</a> }
     </div>
   } @else if (r.state === 'empty') {
@@ -87,7 +87,7 @@
 
         <nav class="list" #list aria-label="Decision list">
           @for (d of filtered(); track d.id) {
-            <a class="row" [routerLink]="['/r', repo(), d.id]" [class.active]="d.id === id()" [attr.aria-current]="d.id === id() ? 'true' : null" [attr.data-id]="d.id">
+            <a class="row" [routerLink]="['/r/' + full(), d.id]" [class.active]="d.id === id()" [attr.aria-current]="d.id === id() ? 'true' : null" [attr.data-id]="d.id">
               <div class="row-top">
                 <span class="mono id">{{ d.id }}</span>
                 @if (d.briefConflict) { <span class="flag">Brief conflict</span> }
@@ -113,10 +113,10 @@
 
       <section class="detail-pane surface" #detail aria-label="Decision detail">
         @if (selected(); as d) {
-          <a class="back link" [routerLink]="['/r', repo()]">← Back to decisions</a>
-          <app-decision-detail [decision]="d" [all]="all()" [repo]="repo()" [result]="r" />
+          <a class="back link" [routerLink]="['/r/' + full()]">← Back to decisions</a>
+          <app-decision-detail [decision]="d" [all]="all()" [repo]="full()" [result]="r" />
         } @else {
-          <app-repo-overview [decisions]="all()" [repo]="repo()" [counts]="counts()" />
+          <app-repo-overview [decisions]="all()" [repo]="full()" [counts]="counts()" />
         }
       </section>
     </div>
