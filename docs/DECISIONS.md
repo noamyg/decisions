@@ -6,7 +6,7 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 
 **Status:** `Decided`, `Proposed` (Claude recommends, Noam decides), `Open`, `Superseded`, `Withdrawn`, `Closed`. **⚠** = the direction pulls against the brief ([BRIEF.md](BRIEF.md)); decided on purpose.
 
-**Next free ID: D-017**. Only the main session assigns IDs.
+**Next free ID: D-018**. Only the main session assigns IDs.
 
 | ID | Decision | Status |
 |----|----------|--------|
@@ -26,3 +26,4 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 | [D-014](decisions/D-014-initial-commit-and-push-authorised-to-publish-pages.md) | Initial commit and push to main were authorised to publish GitHub Pages | Decided |
 | [D-015](decisions/D-015-design-direction-restrained-utility-ui-per-vectorlab-ux-skills.md) | Design direction: restrained utility UI per the VectorLab UX skills; no glass, gradients, glows or decorative motion | Decided |
 | [D-016](decisions/D-016-show-repos-from-the-owners-organizations.md) | Show repos from the owner's organizations too, keyed by owner/repo | Decided |
+| [D-017](decisions/D-017-decision-text-is-untrusted-prompt-injection-defences.md) | Decision text is untrusted: defences against prompt injection and content injection | Decided |

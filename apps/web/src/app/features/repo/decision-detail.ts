@@ -85,9 +85,11 @@ export class DecisionDetail {
 
   /** In-app navigation for D-NNN links inside the rendered markdown. */
   protected onBodyClick(e: MouseEvent) {
-    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-ref]');
-    if (!a) return;
+    // Angular's sanitizer strips data-* attributes from [innerHTML], so the id is read from the "#D-NNN" href.
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a.dref');
+    const id = a?.getAttribute('href')?.match(/^#(D-\d{2,})$/)?.[1];
+    if (!id) return;
     e.preventDefault();
-    this.router.navigate(['/r/' + this.repo(), a.dataset['ref']]);
+    this.router.navigate(['/r/' + this.repo(), id]);
   }
 }

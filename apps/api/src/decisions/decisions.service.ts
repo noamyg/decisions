@@ -3,6 +3,7 @@ import { GhRepo, GithubService } from '../github/github.service.js';
 import { compareIds, DECISION_FILE, parseDecision } from './decision-parser.js';
 import { KNOWN_STATUSES, ScanResult } from './decision.model.js';
 import { setFrontMatterStatus, setIndexStatus } from './status-change.js';
+import { codeSpan, inertText } from '../github/safe-text.js';
 
 interface TreeEntry { path: string; type: string }
 interface BlobTree { repository: { object: { entries: { name: string; path: string; object: { text: string | null } | null }[] } | null } }
@@ -99,7 +100,9 @@ export class DecisionsService {
       method: 'POST',
       body: JSON.stringify({ base_tree: baseCommit.tree.sha, tree: files.map((f) => ({ path: f.path, mode: '100644', type: 'blob', content: f.content })) }),
     });
-    const title = `${d.id}: status ${d.status} → ${status}`;
+    // d.title and d.status come from the repository's files: untrusted, made inert before reaching GitHub (D-017).
+    const fromStatus = inertText(d.status, 30);
+    const title = `${d.id}: status ${fromStatus} → ${status}`;
     const commit = await req<{ sha: string }>(`/repos/${full}/git/commits`, {
       method: 'POST',
       body: JSON.stringify({ message: `${title}\n\nStatus-only change requested from Decisions Lens.`, tree: tree.sha, parents: [head.object.sha] }),
@@ -113,10 +116,10 @@ export class DecisionsService {
         head: branch,
         base: scan.branch,
         body: [
-          `Changes the status of **${d.id} — ${d.title}** from \`${d.status}\` to \`${status}\`.`,
+          `Changes the status of **${d.id}** (${inertText(d.title)}) from ${codeSpan(fromStatus)} to ${codeSpan(status)}.`,
           '',
           'Only the status changes:',
-          ...files.map((f) => `- \`${f.path}\``),
+          ...files.map((f) => `- ${codeSpan(f.path)}`),
           '',
           '_Opened by Decisions Lens. Merge it to apply the change._',
         ].join('\n'),

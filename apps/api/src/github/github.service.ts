@@ -96,12 +96,16 @@ export class GithubService {
     return config.app?.slug ? `https://github.com/apps/${config.app.slug}/installations/new` : null;
   }
 
-  /** Repos the GitHub App is installed on, by full name → installation id. */
+  /** Repos the GitHub App is installed on in the owner's account and organizations, by full name → installation id. */
   async appRepos(): Promise<Map<string, number>> {
     const map = new Map<string, number>();
     if (!config.app) return map;
-    const installations = await this.request<{ id: number }[]>('/app/installations', {}, this.appJwt());
+    // The app is public (so organizations can install it), so anyone may install it. Only installations on
+    // the owner's account or their organizations count; others are never given a token (D-017).
+    const allowed = await this.allowedOwners();
+    const installations = await this.request<{ id: number; account: { login: string } | null }[]>('/app/installations', {}, this.appJwt());
     for (const inst of installations) {
+      if (!inst.account || !allowed.has(inst.account.login.toLowerCase())) continue;
       const token = await this.installationToken(inst.id);
       const repos = await this.paginate<GhRepo>('/installation/repositories', token, (p) => p.repositories);
       for (const r of repos) map.set(r.full_name.toLowerCase(), inst.id);

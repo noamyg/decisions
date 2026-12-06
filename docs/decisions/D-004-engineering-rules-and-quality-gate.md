@@ -21,4 +21,4 @@ tags: ["process", "ci"]
 
 **Honest status.** Commands or CI not yet in place are listed here as pending (PLAN M1) and are never claimed. Where the stack has no meaningful equivalent (e.g. no type checker), say so here rather than adding a no-op command.
 
-In place now: `typecheck` (API + web), `test` (API, vitest), `build` (API + web) and `decisions`, all from the repo root. Pending: `lint` (oxlint is wired as `npm run lint`, but a Windows Application Control policy on the owner machine blocks its native binary, so it has not run green yet; it runs in CI under M3), web lint, web unit tests, and CI running the gate on every PR (milestone M3).
+In place now: `typecheck` (API + web), `test` (API with vitest, plus web unit tests from D-017), `build` (API + web) and `decisions`, all from the repo root. Pending: `lint` (oxlint is wired as `npm run lint`, but a Windows Application Control policy on the owner machine blocks its native binary, so it has not run green yet; it runs in CI under M3), web lint, and CI running the gate on every PR (milestone M3).
