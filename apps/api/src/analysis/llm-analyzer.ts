@@ -48,7 +48,7 @@ function cachedCall(key: string, run: () => Promise<string | null>, keep: (text:
 }
 
 /**
- * Conflicts and best-practice checks by a model (D-011, D-026), hardened against prompt injection from
+ * Conflicts and best-practice checks by a model (D-011, D-027), hardened against prompt injection from
  * decision text (D-017). Claude Opus 5.5 at low effort when ANTHROPIC_API_KEY is set; an OpenAI-compatible
  * endpoint only when OPENAI_API_KEY is the sole key. Returns null when no key is set, the call fails, or the
  * answer does not validate, so the built-in result stands.

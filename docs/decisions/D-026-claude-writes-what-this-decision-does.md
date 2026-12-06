@@ -1,5 +1,5 @@
 ---
-id: "D-025"
+id: "D-026"
 title: "Claude Opus 5.5 writes \"What this decision does\" (not swappable)"
 status: "Decided"
 status_note: null
@@ -11,7 +11,7 @@ brief_conflict: true
 tags: ["analysis", "llm", "security"]
 ---
 
-# D-025 — Claude writes the summary · Decided ⚠
+# D-026 — Claude writes the summary · Decided ⚠
 
 Context: the built-in summary picks a sentence out of the decision by rules (D-011). On Madlan D-066 it showed the "Source: a side session with Noam…" note. Noam: "the whole idea is to take what's written in that decision and summarize it", then "I want LLM call there… ACTUALLY USE CLAUDE (Opus 5.5 low) to get actual summary", with the key "on env vars uncommitted just like the github keys" and "nothing leaks".
 
@@ -19,7 +19,7 @@ Context: the built-in summary picks a sentence out of the decision by rules (D-0
 - **⚠ Brief constraint 5** says the analysis is provider-agnostic and the LLM swappable. The summary names one provider and one model. Raised with Noam, who first chose "Make it swappable", then: "Do it with Claude. not swappable." The built-in rules still work without any LLM, and the optional full analysis (D-011) stays provider-agnostic.
 - **Fallback:** with no key, or when the call fails, is declined or returns nothing usable, the built-in rules' sentence is shown. The panel says which one wrote it ("Written by Claude Opus 5.5" or "Picked from the text by built-in rules").
 - **Cost control:** a summary is kept in memory per decision text, so re-opening a decision does not call Claude again, and concurrent requests share one call. It is asked for again after an API restart or when the text changes. One retry, 45 s timeout.
-- **The full LLM analysis (D-011) is now opt-in.** Until now any LLM key switched it on. Setting the Anthropic key for the summary would have started a second, larger request per decision that Noam did not ask for, so it runs only with `LLM_ANALYSIS=on`. *Replaced by D-026: Noam asked for Claude to do it, so the key turns it on and the flag is gone.*
+- **The full LLM analysis (D-011) is now opt-in.** Until now any LLM key switched it on. Setting the Anthropic key for the summary would have started a second, larger request per decision that Noam did not ask for, so it runs only with `LLM_ANALYSIS=on`. *Replaced by D-027: Noam asked for Claude to do it, so the key turns it on and the flag is gone.*
 
 ## The key
 - `ANTHROPIC_API_KEY` lives only in `apps/api/.env.local` (git-ignored, D-006). `.env.example` lists the name with no value.

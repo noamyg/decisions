@@ -1,9 +1,9 @@
-<header class="head">
+<header class="page-head">
   <div>
     <h1>Repositories</h1>
     <p class="lede">Decision logs found in {{ list()?.repos?.length ?? '…' }} repositories across your account and {{ owners().length > 1 ? owners().length - 1 : 0 }} {{ owners().length === 2 ? 'organization' : 'organizations' }}. Open one to read its decisions, follow what replaced what, and propose status changes.</p>
   </div>
-  <button class="btn" (click)="load()">Refresh list</button>
+  <button class="btn btn-light" (click)="load()">Refresh list</button>
 </header>
 
 <div class="toolbar">
@@ -30,30 +30,30 @@
       <option value="no-access">No app access</option>
     </select>
   </div>
-  <span class="status-line meta" aria-live="polite">@if (scanning()) { <span class="spinner"></span> Scanning repositories } <span class="kbd">/</span> to search</span>
+  <span class="status-line small" aria-live="polite">@if (scanning()) { <span class="spinner"></span> Scanning repositories } <span class="kbd">/</span> to search</span>
 </div>
 @if (query() || show() !== 'all' || owner() !== 'all') {
   <div class="active-filters">
-    @if (owner() !== 'all') { <button class="chip" (click)="setOwner('all')">Account: {{ owner() }} <span class="x" aria-hidden="true">×</span><span class="visually-hidden">Remove</span></button> }
-    @if (query()) { <button class="chip" (click)="setQuery('')">Search: {{ query() }} <span class="x" aria-hidden="true">×</span><span class="visually-hidden">Remove</span></button> }
-    @if (show() !== 'all') { <button class="chip" (click)="setShow('all')">Show: {{ show() === 'logs' ? 'with a decision log' : show() === 'none' ? 'without a decision log' : 'no app access' }} <span class="x" aria-hidden="true">×</span><span class="visually-hidden">Remove</span></button> }
+    @if (owner() !== 'all') { <button class="chip" (click)="setOwner('all')">Account: {{ owner() }} <span class="x" aria-hidden="true">×</span><span class="sr-only">Remove</span></button> }
+    @if (query()) { <button class="chip" (click)="setQuery('')">Search: {{ query() }} <span class="x" aria-hidden="true">×</span><span class="sr-only">Remove</span></button> }
+    @if (show() !== 'all') { <button class="chip" (click)="setShow('all')">Show: {{ show() === 'logs' ? 'with a decision log' : show() === 'none' ? 'without a decision log' : 'no app access' }} <span class="x" aria-hidden="true">×</span><span class="sr-only">Remove</span></button> }
     <button class="link" (click)="clearAll()">Clear all</button>
   </div>
 }
 
-<section class="frame surface" aria-label="Repositories">
+<section class="frame card flush" aria-label="Repositories">
   @if (error(); as err) {
     <div class="pad"><app-error-note [error]="err" retryLabel="Retry loading repositories" (retry)="load()" /></div>
   } @else {
     <div class="scroll">
-      <table>
+      <table class="table">
         <thead>
           <tr>
             <th scope="col" [attr.aria-sort]="ariaSort('name')"><button class="th" (click)="sortBy('name')">Repository @if (sort() === 'name') { <span aria-hidden="true">↑</span> }</button></th>
             <th scope="col" class="num" [attr.aria-sort]="ariaSort('decisions')"><button class="th" (click)="sortBy('decisions')">Decisions @if (sort() === 'decisions') { <span aria-hidden="true">↓</span> }</button></th>
             <th scope="col">Latest decision</th>
             <th scope="col" [attr.aria-sort]="ariaSort('pushed')"><button class="th" (click)="sortBy('pushed')">Last push @if (sort() === 'pushed') { <span aria-hidden="true">↓</span> }</button></th>
-            <th scope="col"><span class="visually-hidden">Open</span></th>
+            <th scope="col"><span class="sr-only">Open</span></th>
           </tr>
         </thead>
         <tbody>
@@ -89,7 +89,7 @@
                 <td class="chev"><app-icon name="chevron" /></td>
               </tr>
             } @empty {
-              <tr>
+              <tr class="none">
                 <td colspan="5">
                   <div class="empty">
                     @if (owner() !== 'all' && !query() && show() === 'all') {
@@ -99,7 +99,7 @@
                       <h2>No repositories match these filters</h2>
                       <p class="muted">Clear the search and filters to see all {{ list()?.repos?.length }} repositories again.</p>
                     }
-                    <button class="btn btn-primary" (click)="clearAll()">Clear all filters</button>
+                    <button class="btn btn-cta" (click)="clearAll()">Clear all filters</button>
                   </div>
                 </td>
               </tr>
@@ -108,12 +108,12 @@
         </tbody>
       </table>
     </div>
-    <footer class="pager">
+    <div class="pager">
       <span class="muted">Showing {{ range().from }}–{{ range().to }} of {{ range().total }}</span>
       <div class="pager-btns">
-        <button class="btn" [disabled]="page() === 0" (click)="page.set(page() - 1)">Previous page</button>
-        <button class="btn" [disabled]="range().last" (click)="page.set(page() + 1)">Next page</button>
+        <button class="btn btn-light" [disabled]="page() === 0" (click)="page.set(page() - 1)">Previous page</button>
+        <button class="btn btn-light" [disabled]="range().last" (click)="page.set(page() + 1)">Next page</button>
       </div>
-    </footer>
+    </div>
   }
 </section>

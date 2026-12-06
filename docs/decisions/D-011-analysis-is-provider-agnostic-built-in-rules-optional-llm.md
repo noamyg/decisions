@@ -47,7 +47,7 @@ Noam saw "What this decision does" show "Source: a side session with Noam…, re
 A line that opens with "Replaces the…" and goes on to say what changed is no longer treated as a pointer to another decision. Checked against every Madlan and Ricky decision: four summaries changed (Madlan D-066, D-097, D-099, D-113), all of which were such notes. Only an LLM writes a real summary; none is configured.
 
 ### The summary is Claude's, and the full LLM analysis is opt-in (2026-12-06)
-D-025: Claude Opus 5.5 writes the summary in its own small request. The full LLM analysis described above no longer starts just because a key is set; it needs `LLM_ANALYSIS=on`. The built-in rules still run always and remain the fallback.
+D-026: Claude Opus 5.5 writes the summary in its own small request. The full LLM analysis described above no longer starts just because a key is set; it needs `LLM_ANALYSIS=on`. The built-in rules still run always and remain the fallback.
 
 ### Claude does the conflicts and checks (2026-12-06)
-D-026: with `ANTHROPIC_API_KEY` set, conflicts and best-practice checks come from Claude Opus 5.5 at low effort. `LLM_ANALYSIS` and `ANTHROPIC_MODEL` are removed. An OpenAI-compatible endpoint is used only when it is the only key set. The rules stay the fallback.
+D-027: with `ANTHROPIC_API_KEY` set, conflicts and best-practice checks come from Claude Opus 5.5 at low effort. `LLM_ANALYSIS` and `ANTHROPIC_MODEL` are removed. An OpenAI-compatible endpoint is used only when it is the only key set. The rules stay the fallback.

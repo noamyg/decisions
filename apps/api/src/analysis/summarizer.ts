@@ -4,7 +4,7 @@ import { repeatsTitle } from './gist.js';
 import { cleanText, fence, newNonce, redactSecrets } from './untrusted.js';
 
 /**
- * "What this decision does", written by Claude Opus 5.5 at low effort (D-025). The built-in rules can only pick a sentence
+ * "What this decision does", written by Claude Opus 5.5 at low effort (D-026). The built-in rules can only pick a sentence
  * out of the text; this asks the model to actually summarise it.
  *
  * Safety (D-017 applies in full):

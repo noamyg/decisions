@@ -1,7 +1,7 @@
 import { config } from '../config.js';
 
 /**
- * Any OpenAI-compatible endpoint, for the optional full analysis only (D-011). The summary is Claude's (D-025).
+ * Any OpenAI-compatible endpoint, for the optional full analysis only (D-011). The summary is Claude's (D-026).
  * The only place that holds that key (D-006): it goes into the
  * Authorization header of the request and nowhere else.
  */

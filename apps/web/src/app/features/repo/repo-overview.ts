@@ -11,22 +11,22 @@ import { StatusPill } from '../../shared/status-pill';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, StatusPill, StatusBar],
   template: `
-    <div class="wrap">
+    <div class="overview">
       <h2>Select a decision to read it</h2>
       <p class="muted">Each decision shows its status, what it replaced, and what replaced it. Analyze it to check it against other decisions.</p>
-      @if (newest(); as n) { <a class="btn btn-primary" [routerLink]="['/r/' + repo(), n.id]">Open the newest decision ({{ n.id }})</a> }
+      @if (newest(); as n) { <a class="btn btn-cta" [routerLink]="['/r/' + repo(), n.id]">Open the newest decision ({{ n.id }})</a> }
 
       <h3>Status</h3>
       <app-status-bar [counts]="counts()" />
       <ul class="legend">
         @for (s of rows(); track s.status) {
-          <li><span class="dot" [style.background]="s.color"></span>{{ s.status }}<span class="n">{{ s.count }}</span></li>
+          <li><span class="status-dot" [style.background]="s.color"></span>{{ s.status }}<span class="n">{{ s.count }}</span></li>
         }
       </ul>
 
       @if (flags().length) {
         <h3>Worth a look</h3>
-        <ul class="list">
+        <ul class="rows items">
           @for (d of flags(); track d.id) {
             <li>
               <a [routerLink]="['/r/' + repo(), d.id]"><span class="mono">{{ d.id }}</span> {{ d.title }}</a>
@@ -37,32 +37,30 @@ import { StatusPill } from '../../shared/status-pill';
       }
 
       <h3>Most recent</h3>
-      <ul class="list">
+      <ul class="rows items">
         @for (d of recent(); track d.id) {
           <li class="rec">
             <a [routerLink]="['/r/' + repo(), d.id]"><span class="mono">{{ d.id }}</span> {{ d.title }}</a>
-            <span class="side"><span class="mono meta">{{ d.date }}</span><app-status-pill [status]="d.status" /></span>
+            <span class="side"><span class="mono small">{{ d.date }}</span><app-status-pill [status]="d.status" /></span>
           </li>
         }
       </ul>
     </div>`,
   styles: `
-    .wrap { max-width: 72ch; }
-    h2 { font-size: var(--fs-h2); line-height: 1.25; }
-    .wrap > p { margin: 8px 0 16px; font-size: var(--fs-body); max-width: 65ch; }
-    h3 { font-size: var(--fs-body); font-weight: 800; color: var(--text); margin: 32px 0 8px; }
+    .overview { max-width: 72ch; }
+    h2 { line-height: 1.25; }
+    .overview > p { margin: 8px 0 16px; max-width: 65ch; }
+    h3 { font-size: var(--text-md); font-weight: 800; margin: 32px 0 8px; }
     app-status-bar { display: block; }
     .legend { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px 24px; }
-    .legend li { display: flex; align-items: center; gap: 8px; font-size: var(--fs-2); color: var(--text-2); }
-    .legend .n { margin-left: auto; color: var(--text); font-variant-numeric: tabular-nums; }
-    .list { list-style: none; margin: 0; padding: 0; border: var(--line); border-radius: var(--radius-sm); overflow: hidden; }
-    .list li { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
-    .list li:last-child { border-bottom: 0; }
-    .list a { font-size: var(--fs-2); font-weight: 600; color: var(--ink); }
-    .list a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--tangerine); }
-    .list a .mono { color: var(--text-3); }
-    .why { font-size: var(--fs-meta); font-weight: 600; color: var(--warn); }
-    .rec { flex-direction: row !important; align-items: center; justify-content: space-between; gap: 16px; }
+    .legend li { display: flex; align-items: center; gap: 8px; font-size: var(--text-sm); color: var(--muted); }
+    .legend .n { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .items li { display: flex; flex-direction: column; gap: 2px; }
+    .items a { font-size: var(--text-sm); font-weight: 600; color: var(--ink); }
+    .items a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--tangerine); }
+    .items a .mono { color: var(--muted); }
+    .why { font-size: var(--text-xs); font-weight: 600; color: var(--warn); }
+    .items .rec { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }
     .rec a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .side { display: flex; align-items: center; gap: 12px; flex: none; }
   `,

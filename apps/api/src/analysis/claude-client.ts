@@ -6,7 +6,7 @@ import { SUMMARY_EFFORT, SUMMARY_MODEL, SUMMARY_SCHEMA, type SummaryCall } from 
 import { ANALYSIS_SCHEMA } from './untrusted.js';
 
 /**
- * The only place that holds the Anthropic key (D-006, D-025). It comes from ANTHROPIC_API_KEY in the
+ * The only place that holds the Anthropic key (D-006, D-026). It comes from ANTHROPIC_API_KEY in the
  * git-ignored env files, goes to the SDK and nowhere else: it is never logged, returned or put in a prompt.
  */
 let client: Anthropic | null = null;
@@ -37,7 +37,7 @@ export const callClaudeForSummary: SummaryCall = async ({ system, user }) => {
   return textOf(message);
 };
 
-/** Conflicts and best-practice checks (D-026): the same model and effort as the summary, reply constrained to ANALYSIS_SCHEMA. */
+/** Conflicts and best-practice checks (D-027): the same model and effort as the summary, reply constrained to ANALYSIS_SCHEMA. */
 export async function callClaudeForAnalysis(system: string, user: string): Promise<string | null> {
   const message = await claude().messages.create(
     {
