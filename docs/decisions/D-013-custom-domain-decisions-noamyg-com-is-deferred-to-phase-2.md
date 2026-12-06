@@ -17,3 +17,8 @@ Context: Noam: "what I wrote earlier about the domain keep for next milestone".
 
 - **Proposed:** the UI is served on `https://noamyg.github.io/decisions/` for now. M2 adds a `CNAME` for `decisions.noamyg.com`, together with GitHub sign-in (see D-009).
 - **Open question for M2:** whether the API moves off localhost at the same time. The domain is only useful to others once it does.
+
+## Updates
+
+### Interim URL changed (2026-12-06)
+Until the custom domain lands, the UI is served at `https://sdlc-experts.github.io/decisions/` (the repo moved to the sdlc-experts organization, [D-019](D-019-repository-moves-to-the-sdlc-experts-organization.md)).

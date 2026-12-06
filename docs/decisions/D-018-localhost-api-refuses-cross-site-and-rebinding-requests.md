@@ -35,3 +35,8 @@ CORS preflights still answer allowed origins, including Private Network Access.
 ## Consequences
 - Every page on `https://noamyg.github.io` shares one origin, so any of Noam's own Pages projects is trusted. Acceptable while all of them are his. M2 auth removes this.
 - Regression tests cover the forged form post, rebinding, a foreign-origin read and non-JSON POSTs.
+
+## Updates
+
+### Allowed origin changed (2026-12-06)
+The allowed Pages origin is now `https://sdlc-experts.github.io` ([D-019](D-019-repository-moves-to-the-sdlc-experts-organization.md)). The shared-origin caveat now applies to every Pages site in the sdlc-experts organization, not to Noam's personal ones.
