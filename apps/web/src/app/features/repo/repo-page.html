@@ -45,7 +45,7 @@
               <label class="field-label" for="dec-search">Search</label>
               <div class="search">
                 <app-icon name="search" />
-                <input #searchBox id="dec-search" class="input" type="search" placeholder="ID, title, tag or text" [value]="query()" (input)="query.set($any($event.target).value)" />
+                <input #searchBox id="dec-search" class="input" type="search" placeholder="e.g. D-111 or ai intake" [value]="query()" (input)="query.set($any($event.target).value)" />
               </div>
             </div>
             <div class="filters-wrap">
@@ -82,7 +82,7 @@
               <button class="link" (click)="clearFilters()">Clear all</button>
             </div>
           }
-          <div class="meta list-count">{{ filtered().length }} of {{ all().length }} · newest first</div>
+          <div class="meta list-count" aria-live="polite">{{ filtered().length }} of {{ all().length }} · {{ ranked() ? 'best match first' : 'newest first' }}</div>
         </div>
 
         <nav class="list" #list aria-label="Decision list">
@@ -94,18 +94,34 @@
                 <span class="spacer"></span>
                 <app-status-pill [status]="d.status" />
               </div>
-              <div class="row-title" [class.dim]="d.status === 'Superseded' || d.status === 'Withdrawn'">{{ d.title }}</div>
+              <div class="row-title" [class.dim]="d.status === 'Superseded' || d.status === 'Withdrawn'">@for (p of titleParts(d); track $index) {@if (p.hit) {<mark>{{ p.text }}</mark>} @else {{{ p.text }}}}</div>
+              @if (snippetParts(d); as sn) {
+                <div class="row-snippet">@for (p of sn; track $index) {@if (p.hit) {<mark>{{ p.text }}</mark>} @else {{{ p.text }}}}</div>
+              }
               <div class="row-meta meta">
                 @if (d.date) { <span>{{ d.date }}</span> }
                 @if (d.supersededBy.length) { <span>Superseded by {{ d.supersededBy.join(', ') }}</span> }
               </div>
             </a>
           } @empty {
-            <div class="empty">
-              <h2>No decisions match these filters</h2>
-              <p class="muted">Clear the search and filters to see all {{ all().length }} decisions again.</p>
-              <button class="btn btn-primary" (click)="clearFilters()">Clear all filters</button>
-            </div>
+            @if (!hiddenMentions()) {
+              <div class="empty">
+                @if (query().trim()) {
+                  <h2>No decisions match “{{ query().trim() }}”</h2>
+                  <p class="muted">Every word must match. Try fewer words, the start of a word, or a decision ID such as D-111.</p>
+                  <button class="btn btn-primary" (click)="clearFilters()">Clear search and filters</button>
+                } @else {
+                  <h2>No decisions match these filters</h2>
+                  <p class="muted">Clear the filters to see all {{ all().length }} decisions again.</p>
+                  <button class="btn btn-primary" (click)="clearFilters()">Clear all filters</button>
+                }
+              </div>
+            }
+          }
+          @if (hiddenMentions(); as n) {
+            <button class="mentions" (click)="showMentions.set(true)">
+              {{ filtered().length ? 'Also mentioned in' : 'No decision has this ID, but it is mentioned in' }} {{ n }} {{ n === 1 ? 'other decision' : 'other decisions' }} · <span class="link">Show</span>
+            </button>
           }
         </nav>
         <div class="keys meta"><span class="kbd">↑</span><span class="kbd">↓</span> move · <span class="kbd">Enter</span> read · <span class="kbd">Esc</span> close · <span class="kbd">/</span> search</div>
