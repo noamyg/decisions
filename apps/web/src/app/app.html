@@ -22,7 +22,7 @@
       <app-icon name="alert" [size]="20" />
       <div>
         <b>The local API isn’t running.</b>
-        <p class="muted">Decisions Lens reads GitHub through a NestJS API on your machine. From the repo root, run <span class="kbd">npm run api</span>, then retry.</p>
+        <p class="muted">Decisions Lens reads GitHub through a NestJS API on your machine. From the repo root, run <span class="kbd">npm run api</span>, then retry.@if (onPages) { On this GitHub Pages site, also allow <b>local network access</b> when the browser asks. }</p>
       </div>
       <button class="btn btn-sm" (click)="ping()"><app-icon name="refresh" /> Retry</button>
     </div>
