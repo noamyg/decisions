@@ -6,7 +6,7 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 
 **Status:** `Decided`, `Proposed` (Claude recommends, Noam decides), `Open`, `Superseded`, `Withdrawn`, `Closed`. **⚠** = the direction pulls against the brief ([BRIEF.md](BRIEF.md)); decided on purpose.
 
-**Next free ID: D-025**. Only the main session assigns IDs.
+**Next free ID: D-026**. Only the main session assigns IDs.
 
 | ID | Decision | Status |
 |----|----------|--------|
@@ -32,4 +32,6 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 | [D-020](decisions/D-020-ui-served-on-decisions-sdlc-experts-com.md) | The UI is served on decisions.sdlc-experts.com (GitHub Pages custom domain) | Decided |
 | [D-021](decisions/D-021-security-hardening-after-the-secrets-audit.md) | Security hardening after the secrets audit: the shared github.io origin is dropped, the app setup script is localhost-only | Decided |
 | [D-022](decisions/D-022-design-follows-the-sdlc-experts-site.md) | Design follows the SDLC Experts site: light colour blocks, ink outlines, offset shadows, the site's fonts and colour roles | Decided |
-| [D-024](decisions/D-024-the-ui-uses-the-shared-design-system.md) | The UI takes its look from the shared SDLC Experts design system, linked from sdlc-experts/design, not from local styles | Decided |
+| [D-023](decisions/D-023-the-app-does-not-read-or-show-stage-or-brief-conflict.md) | The app does not read or show stage or brief conflict | Decided |
+| [D-024](decisions/D-024-waiting-status-changes-are-read-from-open-pull-requests.md) | Waiting status changes are read from GitHub's open pull requests; nothing is stored | Decided |
+| [D-025](decisions/D-025-the-ui-uses-the-shared-design-system.md) | The UI takes its look from the shared SDLC Experts design system, linked from sdlc-experts/design, not from local styles | Decided |

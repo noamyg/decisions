@@ -1,17 +1,17 @@
 :host { display: block; }
-.rec-head { padding-bottom: 24px; border-bottom: var(--line); }
+/* One rule only, above the body: the head has none, so an empty middle never shows two lines. */
 .id-line { font-size: var(--text-sm); color: var(--muted); }
 h2 { margin-top: 6px; line-height: 1.1; max-width: 32ch; }
 h2:focus-visible { outline-offset: 4px; }
 h2.dim { color: var(--muted); }
 .meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 12px; font-size: var(--text-sm); color: var(--muted); }
-.warn { color: var(--warn); }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 
 /* Notes are .callout from the design system; mint marks a status pull request waiting on a person. */
 .note { margin-top: 16px; max-width: 72ch; }
 
-app-lineage { display: block; margin-top: 16px; }
+app-lineage { display: block; }
+app-lineage:not(:empty) { margin-top: 16px; }
 .analysis-ph { margin-top: 16px; }
 .gap { margin-top: 16px; }
 .body { margin-top: 24px; padding-top: 24px; border-top: var(--line); }

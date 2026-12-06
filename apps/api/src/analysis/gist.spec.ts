@@ -29,8 +29,20 @@ describe('gistOf', () => {
     expect(g('Revises D-095 and D-021.\n\nRules always decide, and the admin sets each outcome.')).toBe('Rules always decide, and the admin sets each outcome.');
   });
 
-  it('falls back to the title when the body has nothing usable', () => {
-    expect(g('- **Brief:** "Live and public."\n- **Gap:** none.', 'Evaluators sign in with seeded accounts')).toBe('Evaluators sign in with seeded accounts');
+  it('returns nothing, never the title, when the body has nothing usable', () => {
+    expect(g('- **Brief:** "Live and public."\n- **Gap:** none.', 'Evaluators sign in with seeded accounts')).toBe('');
+  });
+
+  it('uses the latest "Update:" line when every other line is context (regression: the summary repeated the title)', () => {
+    const body =
+      '# D-019 — Evaluator access · Decided\n\n- **Brief:** "Live and public. A URL we can open."\n- **Noam:** the URL opens a login page; users are pre-seeded.\n- **Gap:** evaluators can open the URL but cannot get past it.\n- **Options:** (a) seed evaluator accounts; (b) a shared demo account.\n- **Update:** Noam will ask the task creator for the list of addresses → option (a). Evaluators should get all three roles.';
+    expect(g(body, 'Evaluator access behind a login wall → 4 seeded accounts (D-040)')).toBe(
+      'Noam will ask the task creator for the list of addresses → option (a). Evaluators should get all three roles.',
+    );
+  });
+
+  it('drops a summary that only restates the title', () => {
+    expect(g('## Decision\n\n**Use Postgres for everything we store.**', 'Use Postgres for everything we store')).toBe('');
   });
 
   it('removes markup and links', () => {

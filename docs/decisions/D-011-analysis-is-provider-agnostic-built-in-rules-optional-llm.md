@@ -31,3 +31,10 @@ Noam asked the analysis to start with one or two sentences on what the decision 
 4. the title.
 
 It was tuned against every Madlan (136) and Ricky (52) decision, and only one falls back to its title. With an LLM configured, the model writes `gist` instead, cleaned and length-bounded like its other fields (D-017).
+
+### The summary never repeats the title (2026-12-06)
+Noam saw "What this decision does" show the title again (Madlan D-019, where every line is a labelled context bullet). Step 4 above is replaced:
+4. the latest **Update:** line, which holds the outcome when every other line is context;
+5. nothing. An empty summary is not shown.
+
+A summary that only restates the title is dropped, whether it comes from the rules or from an LLM.

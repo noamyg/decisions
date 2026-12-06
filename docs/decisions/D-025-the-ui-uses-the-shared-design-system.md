@@ -1,5 +1,5 @@
 ---
-id: "D-024"
+id: "D-025"
 title: "The UI takes its look from the shared SDLC Experts design system, linked from sdlc-experts/design, not from local styles"
 status: "Decided"
 status_note: null
@@ -11,11 +11,10 @@ brief_conflict: false
 tags: ["design", "ui"]
 ---
 
-# D-024 — The UI uses the shared design system · Decided
+# D-025 — The UI uses the shared design system · Decided
 
 Context: D-022 made the app look like sdlc-experts.com by copying the site's palette, fonts and component styles into `apps/web/src/styles.scss`. The look now has one home, the `sdlc-experts/design` repository (tokens, components, rules in DESIGN.md, a reference page). Noam asked to connect this app to it and to move anything design-related that existed only here into it.
 
-The ID is D-024 because another change in progress had already taken D-023.
 
 ## Decision
 - **The app links the design system, it does not copy it.** `index.html` loads `tokens.css` and `components.css` from `https://sdlc-experts.github.io/design/v1/`. The fonts, the logo mark and the favicon come from there too; the local copies are removed.

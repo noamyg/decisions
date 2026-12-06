@@ -90,7 +90,6 @@
             <a class="row" [routerLink]="['/r/' + full(), d.id]" [class.active]="d.id === id()" [attr.aria-current]="d.id === id() ? 'true' : null" [attr.data-id]="d.id">
               <div class="row-top">
                 <span class="mono id">{{ d.id }}</span>
-                @if (d.briefConflict) { <span class="sticker sun">Brief conflict</span> }
                 <span class="spacer"></span>
                 <app-status-pill [status]="d.status" />
               </div>
@@ -101,6 +100,7 @@
               <div class="row-meta small">
                 @if (d.date) { <span>{{ d.date }}</span> }
                 @if (d.supersededBy.length) { <span>Superseded by {{ d.supersededBy.join(', ') }}</span> }
+                @if (pendingTo().get(d.id); as to) { <span class="waiting">PR open: → {{ to }}</span> }
               </div>
             </a>
           } @empty {

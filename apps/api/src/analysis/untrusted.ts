@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import type { Decision } from '../decisions/decision.model.js';
 import { MD_LINK, UNSAFE_CHARS } from '../github/safe-text.js';
 import type { Analysis, ConflictFinding, PracticeFinding } from './analysis.model.js';
+import { repeatsTitle } from './gist.js';
 
 /**
  * Prompt-injection defences for the optional LLM analysis (D-017).
@@ -131,7 +132,8 @@ export function validateLlmAnalysis(raw: string, d: Decision, all: Decision[], b
 
   const score = typeof o.score === 'number' && Number.isFinite(o.score) ? Math.round(Math.min(100, Math.max(0, o.score))) : base.score;
   const summary = cleanText(o.summary, 300) ?? base.summary;
-  const gist = cleanText(o.gist, 260) ?? base.gist;
+  const modelGist = cleanText(o.gist, 260);
+  const gist = modelGist && !repeatsTitle(modelGist, d.title) ? modelGist : base.gist; // a model that echoes the title adds nothing
   if (!practices.length) return null; // an answer without checks is not an analysis; keep the built-in one
   return { ...base, engine, gist, summary, score, conflicts, practices };
 }

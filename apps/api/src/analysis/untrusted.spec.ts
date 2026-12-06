@@ -58,6 +58,8 @@ describe('validateLlmAnalysis', () => {
     const noGist = validateLlmAnalysis(JSON.stringify({ practices }), evil, all, base, 'm')!;
     expect(noGist.gist).toBe(base.gist);
     expect(base.gist.length).toBeGreaterThan(0);
+    const echo = validateLlmAnalysis(JSON.stringify({ gist: evil.title, practices }), evil, all, base, 'm')!;
+    expect(echo.gist).toBe(base.gist);
   });
 
   it('rejects non-JSON or check-less answers so the built-in analysis stands', () => {
