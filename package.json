@@ -9,7 +9,7 @@
     "web": "npm --prefix apps/web start",
     "typecheck": "npm --prefix apps/api run typecheck && npx --prefix apps/web tsc --noEmit -p apps/web/tsconfig.app.json",
     "lint": "npm --prefix apps/api run lint",
-    "test": "npm --prefix apps/api test",
+    "test": "npm --prefix apps/api test && npm --prefix apps/web test -- --watch=false",
     "build": "npm --prefix apps/api run build && npm --prefix apps/web run build -- --base-href /decisions/",
     "decisions": "node scripts/decisions.mjs"
   }
