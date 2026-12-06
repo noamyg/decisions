@@ -41,6 +41,16 @@ describe('gistOf', () => {
     );
   });
 
+  it('skips where the decision came from and a bare link (regression: the summary was the "Source: a side session…" note)', () => {
+    const body =
+      "# D-066 — AWS spend limit replaces budget actions · Decided (relayed, revises D-027)\n\n*Source: a side session with Noam ([its conversation](#local_abc)), relayed to this session. Pending Noam's confirmation here.* AWS doc: https://docs.aws.amazon.com/accounts/latest/reference/create-spend-limit.html\n- **Replaces the D-027 budget *actions*** (Deny policy + stop RDS) with an AWS **spend limit** at project level. **Noam sets it himself** in the console.\n- **Limit: $30/month** (AWS only).";
+    expect(g(body)).toBe('Replaces the D-027 budget actions (Deny policy + stop RDS) with an AWS spend limit at project level. Noam sets it himself in the console.');
+    expect(g('Decided by Noam in a side session (he chose option 2), relayed and approved. Refines D-092.\n\n- Fixes that rest on a database row count under the AI label.')).toBe(
+      'Fixes that rest on a database row count under the AI label.',
+    );
+    expect(g('**From the UI/design side session.** Noam asked for the icon to say what fixed it.\n\n- Page titles are not required on the map screen.')).toBe('Page titles are not required on the map screen.');
+  });
+
   it('drops a summary that only restates the title', () => {
     expect(g('## Decision\n\n**Use Postgres for everything we store.**', 'Use Postgres for everything we store')).toBe('');
   });

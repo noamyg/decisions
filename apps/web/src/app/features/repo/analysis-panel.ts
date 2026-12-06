@@ -23,6 +23,7 @@ const SEVERITY: Record<string, string> = { high: 'High', medium: 'Medium', low: 
         <div class="gist">
           <h3 class="gist-label">What this decision does</h3>
           <p>{{ a.gist }}</p>
+          <p class="gist-by">{{ a.gistBy === 'rules' ? 'Picked from the text by built-in rules' : 'Written by ' + a.gistBy }}</p>
         </div>
       }
       <header>
@@ -68,6 +69,7 @@ const SEVERITY: Record<string, string> = { high: 'High', medium: 'Medium', low: 
     .panel { margin-top: 16px; padding: 24px; }
     .gist { margin-bottom: 24px; padding: 16px 20px; border: var(--line); border-radius: var(--radius-sm); background: var(--lilac-soft); }
     .gist-label { font-size: var(--fs-meta); font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+    .gist .gist-by { margin-top: 8px; font-size: var(--fs-meta); color: var(--text-3); }
     .gist p { margin: 0; font-size: var(--fs-body); line-height: 1.5; color: var(--text); max-width: 65ch; }
     header { display: flex; gap: 16px; align-items: flex-start; }
     .score { flex: none; display: flex; align-items: baseline; gap: 2px; min-width: 72px; }

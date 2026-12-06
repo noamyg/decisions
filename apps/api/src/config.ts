@@ -45,8 +45,9 @@ export const config = {
     .split(',')
     .map((s) => s.trim()),
   llm: {
+    /** Read only by analysis/claude-client.ts. Never log, return or serialise it (D-006). */
     anthropicKey: optional('ANTHROPIC_API_KEY'),
-    anthropicModel: optional('ANTHROPIC_MODEL') ?? 'claude-haiku-5-5',
+    /** Read only by analysis/openai-client.ts. Never log, return or serialise it (D-006). */
     openaiKey: optional('OPENAI_API_KEY'),
     openaiBaseUrl: optional('OPENAI_BASE_URL') ?? 'https://api.openai.com/v1',
     openaiModel: optional('OPENAI_MODEL') ?? 'gpt-5-mini',

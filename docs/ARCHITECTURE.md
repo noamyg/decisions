@@ -21,12 +21,13 @@ Browser (GitHub Pages or localhost:4200)            noamyg's machine            
 ## 3. Boundaries
 - `GithubService` is the only thing that talks to GitHub.
 - `decision-parser.ts` and `status-change.ts` are pure functions with unit tests. They are the only code that understands the log format, and it is tolerant: non-JSON values and missing front matter are accepted.
-- The analysis is an interface with two implementations: built-in rules (always on) and an LLM adapter (Anthropic or any OpenAI-compatible endpoint, used when a key is set) ([D-011](decisions/D-011-analysis-is-provider-agnostic-built-in-rules-optional-llm.md)).
+- The analysis is an interface with two implementations: built-in rules (always on) and an LLM adapter. With `ANTHROPIC_API_KEY` set, Claude Opus 5.5 at low effort finds conflicts and checks best practices ([D-026](decisions/D-026-claude-finds-conflicts-and-checks-best-practices.md)); an OpenAI-compatible endpoint is used only when it is the only key ([D-011](decisions/D-011-analysis-is-provider-agnostic-built-in-rules-optional-llm.md)).
+- "What this decision does" is a separate, small request to Claude Opus 5.5 at low effort when `ANTHROPIC_API_KEY` is set. It is Claude only, not swappable (⚠ brief constraint 5, Noam's call). `claude-client.ts` is the only code that holds that key ([D-025](decisions/D-025-claude-writes-what-this-decision-does.md)).
 
 ## 4. Failure handling
 - Scans are cached for 60 s per repo on the API and for the session in the UI. "Refresh" re-reads from GitHub.
 - A status change builds a single commit (Git Data API) and only then creates the branch and the PR, so a failure leaves nothing behind.
-- If the LLM fails, the built-in result is returned.
+- If the LLM fails, the built-in result is returned. This holds for the summary too: no key, an error or an unusable reply shows the built-in sentence.
 
 ## 5. Where the next phase plugs in
 - **Sign-in:** the App already has a client id, a client secret and an OAuth callback URL (`http://localhost:3000/api/auth/callback`). Phase 2 replaces the env token with per-user tokens in `GithubService`.

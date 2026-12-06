@@ -8,7 +8,8 @@ import { MD_LINK, UNSAFE_CHARS } from '../github/safe-text.js';
  * "- **Decided:** …" bullets. So, in order of preference:
  *   1. the first content under a decision-like heading;
  *   2. the content of a decision-like bold label;
- *   3. the first paragraph or bullet that isn't the requester's quote, context, findings or a note;
+ *   3. the first paragraph or bullet that isn't the requester's quote, context, findings, a note,
+ *      or a line about where the decision came from ("Source: a side session…, relayed to this session");
  *   4. the latest "Update:" line, which holds the outcome when every other line is context;
  *   5. nothing. The title is never returned: it is already on screen, so repeating it says nothing.
  * The result is plain text: markup removed, at most two sentences and MAX characters.
@@ -21,6 +22,15 @@ const SKIP_LABEL = /^(noam|context|found|background|why|problem|question|questio
 const UPDATE_LABEL = /^updates?$/i;
 /** Meta lines about other decisions, not about what this one does. */
 const META_LINE = /^(revises|amends|replaces|supersedes|same (format )?as|see|decided in)\b/i;
+/** Not a meta line: "Replaces the D-027 budget actions with a spend limit…" says what changed, at some length. */
+const CHANGE_LINE = /^(revises|amends|replaces|supersedes) (the|a|an|our|its)\b/i;
+const CHANGE_MIN = 60;
+/** Where a decision came from, not what it does ("Source: a side session with Noam, relayed to this session."). */
+const PROVENANCE = /^source\b|\b(side|main) session\b|\brelayed\b/i;
+const PROVENANCE_MAX = 200;
+/** A leading italic note sentence ("*Source: …, relayed to this session.* The rest…"). */
+const LEAD_NOTE = /^([*_])(?!\1)(?:(?!\1).){20,}[.!?]\1\s+(?=\S)/;
+const URL = /https?:\/\/\S+/g;
 /** An option that lost ("WhatsApp — rejected: …") describes what was not chosen. */
 const REJECTED_ITEM = /^.{0,40}\brejected\b\s*[:.]/i;
 /** A short leading tag sentence that points elsewhere ("Brief constraint #7.", "Per D-012."). */
@@ -82,7 +92,7 @@ function blocks(body: string): Block[] {
 
 /** A leading bold label such as "**Decided:**", "**The gate:**" or "**Noam:**", and the text after it. */
 function label(text: string): { name: string; rest: string } | null {
-  const m = text.match(/^\*\*([^*]{1,60}?)\*\*\s*[:.\-–—]?\s*(.*)$/) ?? text.match(/^([A-Z][A-Za-z ]{1,30}):\s+(.*)$/);
+  const m = text.match(/^\*\*([^*]{1,90}?)\*\*\s*[:.\-–—]?\s*(.*)$/) ?? text.match(/^([A-Z][A-Za-z ]{1,30}):\s+(.*)$/);
   if (!m) return null;
   return { name: m[1].replace(/[:.]\s*$/, '').trim(), rest: m[2].trim() };
 }
@@ -93,7 +103,10 @@ function isItalicNote(text: string): boolean {
 
 function usable(text: string): boolean {
   const t = plain(text);
-  if (t.length < 20 || /[;,]$/.test(t) || /^["']/.test(t) || META_LINE.test(t) || REJECTED_ITEM.test(t)) return false;
+  if (t.length < 20 || /[;,]$/.test(t) || /^["']/.test(t) || REJECTED_ITEM.test(t)) return false;
+  if (META_LINE.test(t) && !(CHANGE_LINE.test(t) && t.length >= CHANGE_MIN)) return false;
+  if (PROVENANCE.test(t) && t.length < PROVENANCE_MAX) return false;
+  if (t.replace(URL, '').trim().length < 20) return false; // a bare link ("AWS doc: https://…") says nothing
   return !/:$/.test(t) || t.length >= 40; // a long line that introduces a list still states the decision
 }
 
@@ -138,7 +151,9 @@ function finish(text: string): string {
 }
 
 export function gistOf(d: Pick<Decision, 'title' | 'body'>): string {
-  const bs = blocks(d.body).filter((b) => !(b.kind === 'heading' && /^D-\d+\b/.test(b.text)));
+  const bs = blocks(d.body)
+    .filter((b) => !(b.kind === 'heading' && /^D-\d+\b/.test(b.text)))
+    .map((b) => (b.kind === 'para' || b.kind === 'item' ? { ...b, text: b.text.replace(LEAD_NOTE, '') } : b));
   const content = (b: Block) => b.kind === 'para' || b.kind === 'item';
 
   // 1. A decision-like heading: its first usable paragraph or bullet.
@@ -169,7 +184,7 @@ export function gistOf(d: Pick<Decision, 'title' | 'body'>): string {
     }
     if (skipping || !content(b) || isItalicNote(b.text)) continue;
     const l = label(b.text);
-    if (l && SKIP_LABEL.test(l.name)) continue;
+    if (l && (SKIP_LABEL.test(l.name) || PROVENANCE.test(l.name))) continue;
     if (usable(b.text)) return notTitle(finish(b.text), d.title);
   }
 

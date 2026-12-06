@@ -85,7 +85,7 @@ export function analyzeHeuristically(d: Decision, all: Decision[]): Analysis {
     `${practices.length - fails}/${practices.length} practice checks without a failure.`;
 
   conflicts.sort((a, b) => rank(a.severity) - rank(b.severity));
-  return { decisionId: d.id, engine: 'heuristic', score, gist: gistOf(d), summary, conflicts: conflicts.slice(0, 12), practices, generatedAt: new Date().toISOString() };
+  return { decisionId: d.id, engine: 'heuristic', score, gist: gistOf(d), gistBy: 'rules', summary, conflicts: conflicts.slice(0, 12), practices, generatedAt: new Date().toISOString() };
 }
 
 const rank = (s: string) => (s === 'high' ? 0 : s === 'medium' ? 1 : 2);

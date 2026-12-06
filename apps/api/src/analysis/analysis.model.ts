@@ -21,6 +21,8 @@ export interface Analysis {
   score: number;
   /** One or two plain sentences on what the decision does. */
   gist: string;
+  /** Who wrote `gist`: a model's display name, or 'rules' when the built-in rules picked it from the text. */
+  gistBy: string;
   /** What the analysis found. */
   summary: string;
   conflicts: ConflictFinding[];

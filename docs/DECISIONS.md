@@ -6,7 +6,7 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 
 **Status:** `Decided`, `Proposed` (Claude recommends, Noam decides), `Open`, `Superseded`, `Withdrawn`, `Closed`. **⚠** = the direction pulls against the brief ([BRIEF.md](BRIEF.md)); decided on purpose.
 
-**Next free ID: D-025**. Only the main session assigns IDs.
+**Next free ID: D-027**. Only the main session assigns IDs.
 
 | ID | Decision | Status |
 |----|----------|--------|
@@ -34,3 +34,5 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 | [D-022](decisions/D-022-design-follows-the-sdlc-experts-site.md) | Design follows the SDLC Experts site: light colour blocks, ink outlines, offset shadows, the site's fonts and colour roles | Decided |
 | [D-023](decisions/D-023-the-app-does-not-read-or-show-stage-or-brief-conflict.md) | The app does not read or show stage or brief conflict | Decided |
 | [D-024](decisions/D-024-waiting-status-changes-are-read-from-open-pull-requests.md) | Waiting status changes are read from GitHub's open pull requests; nothing is stored | Decided |
+| [D-025](decisions/D-025-claude-writes-what-this-decision-does.md) | Claude Opus 5.5 writes "What this decision does" (not swappable) | Decided ⚠ |
+| [D-026](decisions/D-026-claude-finds-conflicts-and-checks-best-practices.md) | Claude Opus 5.5 finds conflicts and checks best practices when its key is set | Decided |
