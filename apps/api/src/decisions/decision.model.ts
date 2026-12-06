@@ -1,3 +1,5 @@
+import type { PendingStatusChange } from './status-change.js';
+
 export const KNOWN_STATUSES = ['Decided', 'Proposed', 'Open', 'Superseded', 'Withdrawn', 'Closed'] as const;
 
 export interface Decision {
@@ -26,4 +28,4 @@ export interface DecisionSource {
 export type ScanResult =
   | { state: 'no-access'; repo: string; installUrl: string | null }
   | { state: 'empty'; repo: string; branch: string }
-  | { state: 'ok'; repo: string; branch: string; sources: DecisionSource[]; decisions: Decision[]; scannedAt: string };
+  | { state: 'ok'; repo: string; branch: string; sources: DecisionSource[]; decisions: Decision[]; pending: PendingStatusChange[]; scannedAt: string };

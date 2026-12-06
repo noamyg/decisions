@@ -46,6 +46,7 @@ legend { padding: 8px 0 4px; font-size: var(--fs-meta); font-weight: 600; color:
 .row-title { margin-top: 4px; font-size: var(--fs-2); font-weight: 500; line-height: 1.4; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .row-title.dim { color: var(--text-2); }
 .row-meta { display: flex; gap: 12px; margin-top: 4px; }
+.waiting { font-weight: 600; color: var(--ink); }
 .empty { padding: 40px 16px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .empty h2 { font-size: var(--fs-h3); }
 .empty p { margin: 0 0 8px; font-size: var(--fs-2); }

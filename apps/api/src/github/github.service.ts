@@ -92,6 +92,11 @@ export class GithubService {
     return !!config.app;
   }
 
+  /** The account name GitHub shows for pull requests the App opens, or null when it is not known. */
+  get appLogin(): string | null {
+    return config.app?.slug ? `${config.app.slug}[bot]` : null;
+  }
+
   get installUrl(): string | null {
     return config.app?.slug ? `https://github.com/apps/${config.app.slug}/installations/new` : null;
   }

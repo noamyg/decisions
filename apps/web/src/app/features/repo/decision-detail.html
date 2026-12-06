@@ -36,9 +36,9 @@
       }.
     </div>
   }
-  @if (pendingChange(); as pc) {
+  @for (pc of pendingChanges(); track pc.number) {
     <div class="note pending">
-      Pull request <a [href]="pc.url" target="_blank" rel="noopener">#{{ pc.number }}</a> is open to change the status from {{ pc.from }} to <b>{{ pc.to }}</b>. Merge it on GitHub to apply the change.
+      Pull request <a [href]="pc.url" target="_blank" rel="noopener">#{{ pc.number }}</a> is open to change the status from {{ d.status }} to <b>{{ pc.to }}</b>. Merge it on GitHub to apply the change.
     </div>
   }
 
