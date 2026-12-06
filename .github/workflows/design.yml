@@ -1,0 +1,7 @@
+name: Design
+
+on: pull_request
+
+jobs:
+  design:
+    uses: sdlc-experts/design/.github/workflows/design-check.yml@main

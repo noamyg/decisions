@@ -8,20 +8,19 @@ import { Icon } from './icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Icon],
   template: `
-    <div class="err" role="alert">
+    <div class="err callout danger" role="alert">
       <app-icon name="alert" [size]="16" />
       <p>{{ error().message }}</p>
-      <div class="actions">
-        @if (retryLabel()) { <button class="btn" (click)="retry.emit()">{{ retryLabel() }}</button> }
+      <div class="acts">
+        @if (retryLabel()) { <button class="btn btn-light" (click)="retry.emit()">{{ retryLabel() }}</button> }
         <button class="btn btn-ghost" (click)="copy()">{{ copied() ? 'Copied' : 'Copy error details' }}</button>
       </div>
     </div>`,
   styles: `
-    .err { display: grid; grid-template-columns: 16px 1fr; gap: 8px 12px; align-items: start; padding: 16px; border-radius: var(--radius);
-      border: var(--line); background: #ffe9ec; box-shadow: var(--pop-sm); }
+    .err { display: grid; grid-template-columns: 16px 1fr; gap: 8px 12px; align-items: start; }
     app-icon { color: var(--danger); margin-top: 2px; }
-    p { margin: 0; font-size: var(--fs-2); color: var(--text); }
-    .actions { grid-column: 2; display: flex; gap: 8px; flex-wrap: wrap; }
+    p { margin: 0; }
+    .acts { grid-column: 2; display: flex; gap: 8px; flex-wrap: wrap; }
   `,
 })
 export class ErrorNote {

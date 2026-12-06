@@ -1,0 +1,6 @@
+{
+  "extraKnownMarketplaces": {
+    "sdlc-experts": { "source": { "source": "github", "repo": "sdlc-experts/design" }, "autoUpdate": true }
+  },
+  "enabledPlugins": { "sdlc-design@sdlc-experts": true }
+}

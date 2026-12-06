@@ -25,3 +25,9 @@ These rules are set by Noam and apply to every session working in this repo.
 ## Secrets (D-006)
 - **Never commit, print, log or mention a secret or API key** in code, docs, commits, PRs or chat.
 - `.env*` is git-ignored (`.env.example` lists names only).
+
+## Design (D-024)
+- This app uses the shared SDLC Experts design system ([sdlc-experts/design](https://github.com/sdlc-experts/design)). Its `tokens.css` and `components.css` are linked in [apps/web/src/index.html](apps/web/src/index.html), never copied.
+- Use the `sdlc-design` skill before any UI change (templates, styles, components).
+- Never hardcode a colour or a font: use `var(--token)` and the shared classes. This app's own styles hold page and component layout only.
+- Anything new (a token, a component, a variant) goes to sdlc-experts/design first, in a pull request there. Use it here once it exists.

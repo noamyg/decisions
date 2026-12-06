@@ -1,0 +1,221 @@
+/* TODO(design PR #1): remove after merge */
+/*
+ * Temporary copy of what sdlc-experts/design pull request #1 adds to v1/tokens.css and
+ * v1/components.css, so the app looks right before that pull request is merged and deployed.
+ * Do not edit: change it in sdlc-experts/design. After the merge, delete this file and its
+ * entry in angular.json ("styles").
+ */
+
+/* ---------- Additions, v1.1: tokens for tools and apps (rules: DESIGN.md) ---------- */
+:root{
+  /* Meaning colors. The first three are text-safe (4.5:1 or better) on white, paper and their -soft surface. */
+  --danger:#C4253A;       /* error text and icons; "fail" */
+  --ok:#11734A;           /* success text; "pass". (Mint is the success surface.) */
+  --warn:#8F5A00;         /* warning text; "check this" */
+  --danger-soft:#FFE9EC;  /* error surface: error notes, removed lines */
+  --ok-soft:#DCFAEB;      /* success surface: added lines */
+
+  /* Status markers: outlined dots, bar segments and sticker fills only. Never text. */
+  --sun:#FFD45C;          /* waiting, proposed, needs attention */
+  --rose:#FF8FA3;         /* stopped, withdrawn, offline */
+  --stone:#B9B5C6;        /* closed, inactive */
+  --stone-soft:#DEDBE6;   /* unknown, empty */
+
+  /* Quiet surfaces and lines */
+  --paper-deep:#ECEBF3;   /* inset areas, loading placeholders */
+  --lilac-wash:#F6F3FF;   /* hover on rows and quiet buttons */
+  --hairline:rgba(23,21,31,.14);  /* dividers inside a card (the card itself has --line) */
+  --scrim:rgba(23,21,31,.45);     /* backdrop behind a dialog */
+
+  /* Small type (the base size comes from body, or body.compact) */
+  --text-xs:.8125rem;     /* metadata, table headers, chips */
+  --text-sm:.9375rem;     /* controls, dense rows */
+  --text-md:1rem;
+  --text-lg:1.2rem;       /* compact h3, panel titles */
+  --text-xl:1.6rem;       /* compact h2 */
+
+  /* Shape and motion */
+  --radius-sm:10px;       /* small panels: callouts, popovers, toasts */
+  --radius-field:12px;    /* inputs and selects */
+  --hit:44px;             /* smallest target for anything clickable */
+  --t-1:120ms;            /* hover, press */
+  --t-2:200ms;            /* enter, slide */
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --ease-in:cubic-bezier(.7,0,.84,0);
+}
+@media (prefers-contrast:more){
+  :root{--hairline:var(--ink)}
+}
+
+/* ====================================================================================
+   Additions, v1.1: building blocks for tools and apps. Nothing above this line changed.
+   ==================================================================================== */
+
+/* ---------- Compact density: <body class="compact"> for tools and dashboards ---------- */
+body.compact{font-size:16px;line-height:1.5}
+.compact h1{font-size:clamp(2rem,4vw,2.75rem);line-height:1.1;max-width:none}
+.compact h2{font-size:var(--text-xl);line-height:1.15;max-width:none}
+.compact h3{font-size:var(--text-lg)}
+.compact h4{font-family:var(--display);font-weight:800;font-size:var(--text-md);line-height:1.2;letter-spacing:-.02em;margin:0}
+.compact a{text-decoration:none}
+.compact a.link,.compact .prose a,.compact .callout a,.compact .toast a{text-decoration:underline}
+.compact .btn{min-height:var(--hit);padding:0 20px;font-size:var(--text-sm);line-height:1;white-space:nowrap}
+.compact .logo{font-size:1.35rem}
+.compact .prose h2{font-size:var(--text-lg);margin-top:14px}
+.compact .prose h3,.compact .prose h4{font-size:var(--text-md);font-weight:600;margin-top:14px}
+.site-header.ruled{border-bottom:var(--line)}
+
+/* ---------- Text helpers ---------- */
+::selection{background:var(--lilac);color:var(--ink)}
+mark{background:var(--lilac);color:var(--ink);border-radius:3px;padding:0 2px}
+.mono{font-family:var(--mono);font-size:.875em}
+.muted{color:var(--muted)}
+.small{font-size:var(--text-xs);color:var(--muted)}
+.link{display:inline-flex;align-items:center;min-height:var(--hit);padding:0;border:0;background:none;cursor:pointer;font:600 var(--text-sm) var(--body);color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.link:hover{text-decoration-thickness:3px}
+
+/* ---------- Buttons: small, quiet, disabled, with an icon, and the AI action ---------- */
+.btn{gap:8px}
+button.btn{cursor:pointer}
+.btn svg{flex:none}
+.btn-sm{min-height:var(--hit);padding:0 20px;font-size:var(--text-sm);line-height:1;white-space:nowrap}
+.btn:disabled,.btn:disabled:hover,.btn:disabled:active,.btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed;transform:none;box-shadow:var(--pop-sm)}
+.btn-ghost,.btn-ghost:disabled,.btn-ghost:disabled:hover{background:transparent;border-color:transparent;box-shadow:none;color:var(--muted)}
+.btn-ghost:hover,.btn-ghost:active{transform:none;box-shadow:none}
+.btn-ghost:hover:not(:disabled){background:var(--lilac-wash);border-color:var(--ink);color:var(--ink)}
+/* AI action: a flat lilac pill like any other button, over a soft turning halo of the brand pastels.
+   The one place a gradient and a blur are allowed, and only to mark work done by AI. */
+@property --ai-angle{syntax:'<angle>';inherits:false;initial-value:0deg}
+.btn-ai,.btn-ai:disabled,.btn-ai:disabled:hover{position:relative;isolation:isolate;border-color:transparent;background:transparent;box-shadow:none;color:var(--ink)}
+.btn-ai:hover,.btn-ai:active{transform:none;box-shadow:none}
+.btn-ai::before,.btn-ai::after{content:"";position:absolute;border-radius:inherit;z-index:-1;pointer-events:none}
+.btn-ai::before{inset:-7px;background:conic-gradient(from var(--ai-angle),var(--lilac),var(--mint),color-mix(in srgb,var(--blue) 42%,var(--white)),color-mix(in srgb,var(--tangerine) 50%,var(--white)),var(--lilac));filter:blur(12px);opacity:.85;animation:ai-turn 6s linear infinite;transition:opacity var(--t-2) ease,inset var(--t-2) ease}
+.btn-ai::after{inset:-2px;border:var(--line);background:var(--lilac);box-shadow:var(--pop-sm);transition:box-shadow var(--t-1) ease}
+.btn-ai:hover:not(:disabled)::after{box-shadow:var(--pop)}
+.btn-ai:hover:not(:disabled)::before,.btn-ai:focus-visible::before{opacity:1;inset:-10px}
+.btn-ai:active:not(:disabled)::after{box-shadow:0 0 0 var(--ink)}
+.btn-ai.busy,.btn-ai.busy:disabled{opacity:1;cursor:progress}
+.btn-ai.busy::before{opacity:1;inset:-10px;animation-duration:1.4s}
+@keyframes ai-turn{to{--ai-angle:360deg}}
+
+/* ---------- Labels: sticker fills, count badge, removable chip, key hint, status dot ---------- */
+.sticker.sun{background:var(--sun)}
+.sticker .status-dot{margin-right:6px;vertical-align:-1px}
+.badge{display:inline-block;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--ink);color:var(--white);font-size:var(--text-xs);font-weight:700;line-height:20px;text-align:center}
+.chip{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 10px 0 14px;border:var(--line);border-radius:var(--radius-pill);background:var(--lilac-soft);color:var(--ink);font:600 var(--text-xs) var(--body);cursor:pointer}
+.chip::before{content:"";position:absolute;inset:-6px 0} /* 44px target around a 32px chip */
+.chip:hover{background:var(--lilac)}
+.chip .x{font-size:var(--text-sm);line-height:1}
+.kbd{display:inline-block;min-width:22px;padding:0 5px;border:var(--line);border-radius:6px;background:var(--white);color:var(--ink);box-shadow:2px 2px 0 var(--ink);font:600 var(--text-xs)/20px var(--mono);text-align:center}
+/* Status is always a dot plus a word, never the dot alone. Fill it with a modifier or style="--dot:var(--token)". */
+.status-dot{display:inline-block;flex:none;width:11px;height:11px;border:2px solid var(--ink);border-radius:50%;background:var(--dot,var(--stone-soft))}
+.status-dot.mint{--dot:var(--mint)}
+.status-dot.sun{--dot:var(--sun)}
+.status-dot.blue{--dot:var(--blue)}
+.status-dot.lilac{--dot:var(--lilac)}
+.status-dot.rose{--dot:var(--rose)}
+.status-dot.stone{--dot:var(--stone)}
+/* Segmented bar: one child per segment, sized with flex-grow, filled like a status dot. Give it an aria-label. */
+.seg-bar{display:flex;height:12px;border:2px solid var(--ink);border-radius:var(--radius-pill);overflow:hidden;background:var(--white)}
+.seg-bar > *{min-width:4px;background:var(--dot,var(--stone-soft))}
+.seg-bar > * + *{border-left:2px solid var(--ink)}
+
+/* ---------- Form fields ---------- */
+.field-label{display:block;margin-bottom:6px;font-size:var(--text-sm);font-weight:600;color:var(--ink)}
+.input,.select{width:100%;height:var(--hit);padding:0 14px;border:var(--line);border-radius:var(--radius-field);background:var(--white);color:var(--ink);font:400 var(--text-sm) var(--body);transition:box-shadow var(--t-1) ease}
+.input::placeholder{color:var(--muted);opacity:1}
+.input:hover,.select:hover{box-shadow:var(--pop-sm)}
+.input:focus-visible,.select:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:var(--radius-field);box-shadow:var(--pop-sm)}
+.search{position:relative}
+.search svg{position:absolute;left:14px;top:14px;color:var(--muted);pointer-events:none}
+.search .input{padding-left:40px}
+
+/* ---------- Cards and small panels ---------- */
+.card.lilac-soft{background:var(--lilac-soft)}
+.card.lilac-soft p,.card.lilac-soft li{color:var(--ink)}
+.card.lilac-soft .card.ink p,.card.lilac-soft .card.ink li{color:var(--ink-soft)}
+.card.flush{padding:0;gap:0;overflow:hidden}
+.callout{padding:12px 16px;border:var(--line);border-radius:var(--radius-sm);background:var(--white);color:var(--ink);box-shadow:var(--pop-sm);font-size:var(--text-sm)}
+.callout.lilac-soft{background:var(--lilac-soft)}
+.callout.mint{background:var(--mint)}
+.callout.danger{background:var(--danger-soft)}
+.callout a,.toast a{color:var(--ink);font-weight:600}
+.card .callout p,.card .toast p{color:var(--ink)}
+.popover{padding:12px 16px;border:var(--line);border-radius:var(--radius-sm);background:var(--white);color:var(--ink);box-shadow:var(--pop-sm)}
+.toasts{position:fixed;right:24px;bottom:24px;z-index:400;display:flex;flex-direction:column;gap:12px;width:min(400px,calc(100vw - 32px))}
+.toast{display:flex;align-items:flex-start;gap:12px;padding:12px 8px 12px 16px;border:var(--line);border-radius:var(--radius-sm);background:var(--white);color:var(--ink);box-shadow:var(--pop-sm);font-size:var(--text-sm)}
+.toast.success{background:var(--mint)}
+.toast-icon{flex:none;margin-top:2px;color:var(--muted)}
+.toast.success .toast-icon{color:var(--ink)}
+.toast.error .toast-icon{color:var(--danger)}
+.toast-body{flex:1;display:flex;flex-direction:column;gap:4px;padding-top:1px}
+
+/* ---------- Data: table, row list, empty state ---------- */
+.table{width:100%;border-collapse:collapse;font-size:var(--text-sm)}
+.table th{height:var(--hit);padding:0 16px;border-bottom:var(--line);background:var(--lilac-soft);color:var(--ink);font-size:var(--text-xs);font-weight:600;text-align:left;white-space:nowrap}
+.table td{padding:12px 16px;border-bottom:1px solid var(--hairline);vertical-align:middle}
+.table tbody tr:last-child td{border-bottom:0}
+.table tbody tr:hover{background:var(--lilac-wash)}
+.table .num{text-align:right}
+.rows{list-style:none;margin:0;padding:0;border:var(--line);border-radius:var(--radius-sm);background:var(--white);overflow:hidden}
+.rows > li{padding:12px 16px;border-bottom:1px solid var(--hairline)}
+.rows > li:last-child{border-bottom:0}
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 16px;text-align:center}
+.empty h2,.empty h3{font-size:var(--text-lg);max-width:none}
+.empty p{margin-bottom:8px;font-size:var(--text-sm);color:var(--muted)}
+
+/* ---------- Sheet: a <dialog class="sheet"> that slides in from the right ---------- */
+.sheet{margin:0 0 0 auto;padding:0;border:0;width:min(440px,100vw);max-width:100vw;height:100vh;max-height:100vh;background:transparent;color:var(--ink);overflow:visible}
+.sheet::backdrop{background:var(--scrim)}
+.sheet[open]{animation:sheet-in var(--t-2) var(--ease-out) both}
+.sheet[open]::backdrop{animation:fade-in var(--t-2) var(--ease-out) both}
+.sheet.closing{animation:sheet-out var(--t-1) var(--ease-in) both}
+.sheet.closing::backdrop{animation:fade-out var(--t-1) var(--ease-in) both}
+.sheet-panel{display:flex;flex-direction:column;height:100%;background:var(--paper);border-left:var(--line)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 16px 16px 24px;border-bottom:var(--line);background:var(--lilac)}
+.sheet-head h2{font-size:var(--text-lg);max-width:none}
+.sheet-body{flex:1;overflow:auto;padding:24px}
+.sheet-foot{display:flex;justify-content:flex-end;gap:12px;padding:16px 24px;border-top:var(--line);background:var(--white)}
+@keyframes sheet-in{from{transform:translateX(24px);opacity:0}}
+@keyframes sheet-out{to{transform:translateX(24px);opacity:0}}
+
+/* ---------- Loading and motion (transform and opacity only) ---------- */
+.skeleton{position:relative;overflow:hidden;border-radius:var(--radius-sm);background:var(--paper-deep)}
+.skeleton::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,var(--white),transparent);opacity:.7;animation:shimmer 1.2s linear infinite}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid color-mix(in srgb,currentColor 20%,transparent);border-top-color:currentColor;border-radius:50%;animation:spin .8s linear infinite}
+.enter-fade{animation:fade-in var(--t-2) var(--ease-out) both}
+.enter-up{animation:up-in var(--t-2) var(--ease-out) both}
+.leave-fade{animation:fade-out var(--t-1) var(--ease-in) both}
+@keyframes shimmer{to{transform:translateX(100%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fade-in{from{opacity:0}}
+@keyframes fade-out{to{opacity:0}}
+@keyframes up-in{from{opacity:0;transform:translateY(6px)}}
+
+/* ---------- Prose: the rest of what Markdown produces ---------- */
+.prose code{padding:1px 5px;border-radius:6px;background:var(--lilac-soft);color:var(--ink);font-family:var(--mono);font-size:.875em}
+.prose pre{margin:0;padding:12px 16px;border:var(--line);border-radius:var(--radius-sm);background:var(--ink);color:var(--ink-soft);overflow:auto}
+.prose pre code{padding:0;background:none;color:inherit}
+/* Lists with no class of their own (so .list and .steps inside .prose stay as they are). */
+.prose ul:not([class]),.prose ol:not([class]){margin:0;padding-left:24px}
+.prose ul:not([class]) > li + li,.prose ol:not([class]) > li + li{margin-top:4px}
+.prose blockquote{margin:0;padding:4px 16px;border-left:4px solid var(--lilac);color:var(--muted)}
+.prose table{display:block;width:100%;border-collapse:collapse;overflow-x:auto;font-size:var(--text-sm)}
+.prose th,.prose td{padding:8px 12px;border-bottom:1px solid var(--hairline);text-align:left;vertical-align:top}
+.prose th{border-bottom:var(--line);color:var(--ink);font-weight:600}
+.prose td{color:var(--muted)}
+.prose hr{width:100%;height:2px;margin:14px 0;border:0;background:var(--ink)}
+.prose del{color:var(--muted)}
+
+/* ---------- Additions: focus, motion and contrast modes ---------- */
+.sheet-head :focus-visible{outline-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){
+  .btn-ai::before,.spinner{animation:none}
+  .skeleton::after{display:none}
+  .enter-fade,.enter-up,.leave-fade,.sheet[open],.sheet.closing,.sheet[open]::backdrop,.sheet.closing::backdrop{animation-duration:.01ms}
+}
+@media (forced-colors:active){
+  .btn-ai{border-color:ButtonText}
+  .btn-ai::before,.btn-ai::after{display:none}
+  .status-dot,.seg-bar > *{forced-color-adjust:none}
+}

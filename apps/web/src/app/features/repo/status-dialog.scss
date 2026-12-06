@@ -1,43 +1,26 @@
-/* Slide-over (L3): fixed width on the right, horizontal translate on enter/exit, opaque surface + border. */
-.sheet {
-  margin: 0 0 0 auto; padding: 0; border: 0; height: 100vh; max-height: 100vh; width: min(440px, 100vw); max-width: 100vw;
-  background: transparent; color: var(--text); overflow: visible;
-}
-.sheet[open] { animation: sheet-in var(--t-2) var(--ease-out) both; }
-.sheet.closing { animation: sheet-out var(--t-1) var(--ease-in) both; }
-.sheet::backdrop { background: rgba(23, 21, 31, 0.45); animation: fade-in var(--t-2) var(--ease-out) both; }
-.sheet.closing::backdrop { animation: fade-out var(--t-1) var(--ease-in) both; }
-@keyframes sheet-in { from { transform: translateX(24px); opacity: 0; } }
-@keyframes sheet-out { to { transform: translateX(24px); opacity: 0; } }
-
-.panel { height: 100%; display: flex; flex-direction: column; background: var(--paper); border-left: var(--line); }
-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 16px 16px 24px; border-bottom: var(--line); background: var(--lilac); }
-h2 { font-size: var(--fs-h3); }
-.body { flex: 1; overflow: auto; padding: 24px; }
-.intro { margin: 0 0 16px; font-size: var(--fs-2); color: var(--text); }
-.intro .sticker { margin-right: 6px; }
+/* The slide-over is .sheet from the design system. Here: the status options and the diff preview. */
+.lead-in { margin: 0 0 16px; font-size: var(--text-sm); color: var(--ink); }
 fieldset { border: 0; margin: 0; padding: 0; }
 .opt {
   display: grid; grid-template-columns: 16px 11px 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center;
-  padding: 12px; min-height: var(--hit); border-radius: var(--radius); cursor: pointer; border: 2px solid transparent;
+  padding: 12px; min-height: var(--hit); border-radius: var(--radius-card); cursor: pointer; border: 2px solid transparent;
   transition: background-color var(--t-1) var(--ease-out);
 }
-.opt:hover:not(.disabled) { background: var(--hover); }
+.opt:hover:not(.disabled) { background: var(--lilac-wash); }
 .opt:has(input:checked) { background: var(--white); border-color: var(--ink); box-shadow: var(--pop-sm); }
 .opt input { margin: 0; width: 16px; height: 16px; accent-color: var(--ink); }
-.opt .name { font-size: var(--fs-2); font-weight: 600; }
-.opt .cur { color: var(--text-3); font-weight: 400; }
-.opt .hint { grid-column: 3; font-size: var(--fs-meta); color: var(--text-3); }
+.opt .name { font-size: var(--text-sm); font-weight: 600; }
+.opt .cur { color: var(--muted); font-weight: 400; }
+.opt .hint { grid-column: 3; font-size: var(--text-xs); color: var(--muted); }
 .opt.disabled { cursor: not-allowed; opacity: 0.55; }
-.diff { margin-top: 16px; border-radius: var(--radius-sm); border: var(--line); background: var(--white); overflow: hidden; font-size: var(--fs-meta); }
-.file { padding: 8px 12px; color: var(--text-2); border-bottom: 1px solid var(--border); word-break: break-all; }
-.ln + .file { border-top: 1px solid var(--border); border-bottom: 0; }
+.diff { margin-top: 16px; border-radius: var(--radius-sm); border: var(--line); background: var(--white); overflow: hidden; font-size: var(--text-xs); }
+.file { padding: 8px 12px; color: var(--muted); border-bottom: 1px solid var(--hairline); word-break: break-all; }
+.ln + .file { border-top: 1px solid var(--hairline); border-bottom: 0; }
 .ln { padding: 4px 12px; }
-.del { color: #9b1c2c; background: #ffe3e7; }
-.add { color: #0c5a37; background: #dcfaeb; }
-.warnmsg { margin: 12px 0 0; font-size: var(--fs-2); color: var(--warn); }
+.del { color: var(--danger); background: var(--danger-soft); }
+.add { color: var(--ok); background: var(--ok-soft); }
+.warnmsg { margin: 12px 0 0; font-size: var(--text-sm); color: var(--warn); }
 .gap { margin-top: 16px; }
-.done { margin: 0; font-size: var(--fs-body); line-height: 1.5; }
+.done { margin: 0; line-height: 1.5; color: var(--ink); }
 .done b { font-weight: 600; }
-.files { list-style: none; padding: 0; margin: 16px 0 0; font-size: var(--fs-meta); color: var(--text-2); display: flex; flex-direction: column; gap: 4px; }
-footer { display: flex; justify-content: flex-end; gap: 12px; padding: 16px 24px; border-top: var(--line); background: var(--white); }
+.files { list-style: none; padding: 0; margin: 16px 0 0; font-size: var(--text-xs); display: flex; flex-direction: column; gap: 4px; }

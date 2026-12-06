@@ -10,18 +10,18 @@
       @if (d.tags.length) { <span>{{ tagLine() }}</span> }
       @if (d.briefConflict) { <span class="warn">Pulls against the brief (decided on purpose)</span> }
     </div>
-    <div class="actions">
+    <div class="acts">
       <button class="btn btn-ai" [class.busy]="analysis().state === 'loading'" (click)="analyze()" [disabled]="analysis().state === 'loading'">
         <app-icon name="sparkles" [size]="18" />
         @if (analysis().state === 'loading') { Analyzing… } @else { Analyze decision }
       </button>
-      <button #statusBtn class="btn" (click)="openStatus()">Change status</button>
+      <button #statusBtn class="btn btn-light" (click)="openStatus()">Change status</button>
       <a class="btn btn-ghost" [href]="d.url" target="_blank" rel="noopener"><app-icon name="github" /> Open on GitHub</a>
     </div>
   </header>
 
   @if (successors().length) {
-    <div class="note superseded">
+    <div class="note callout lilac-soft">
       <b>Superseded.</b> Replaced by
       @for (s of successors(); track s.id; let last = $last) {
         <a [routerLink]="['/r/' + repo(), s.id]"><span class="mono">{{ s.id }}</span> {{ s.title }}</a>@if (!last) {, }
@@ -29,7 +29,7 @@
     </div>
   }
   @if (predecessors().length) {
-    <div class="note">
+    <div class="note callout">
       Replaces
       @for (p of predecessors(); track p.id; let last = $last) {
         <a [routerLink]="['/r/' + repo(), p.id]"><span class="mono">{{ p.id }}</span> {{ p.title }}</a>@if (!last) {, }
@@ -37,7 +37,7 @@
     </div>
   }
   @if (pendingChange(); as pc) {
-    <div class="note pending">
+    <div class="note callout mint">
       Pull request <a [href]="pc.url" target="_blank" rel="noopener">#{{ pc.number }}</a> is open to change the status from {{ pc.from }} to <b>{{ pc.to }}</b>. Merge it on GitHub to apply the change.
     </div>
   }
@@ -46,7 +46,7 @@
 
   @switch (analysis().state) {
     @case ('loading') {
-      <div class="analysis-ph surface" aria-busy="true">
+      <div class="analysis-ph card" aria-busy="true">
         <div class="skeleton" style="height: 16px; width: 30%"></div>
         <div class="skeleton" style="height: 14px; width: 70%; margin-top: 12px"></div>
         <div class="skeleton" style="height: 14px; width: 55%; margin-top: 8px"></div>
@@ -60,19 +60,19 @@
     }
   }
 
-  <div class="prose body" [innerHTML]="html()" (click)="onBodyClick($event)"></div>
+  <div class="prose md body" [innerHTML]="html()" (click)="onBodyClick($event)"></div>
 
   @if (referencedBy().length) {
     <section class="refs">
       <h3>Referenced by</h3>
-      <ul>
+      <ul class="rows">
         @for (r of referencedBy(); track r.id) {
           <li><a [routerLink]="['/r/' + repo(), r.id]"><span class="mono">{{ r.id }}</span><span class="rt">{{ r.title }}</span></a><app-status-pill [status]="r.status" /></li>
         }
       </ul>
     </section>
   }
-  <p class="meta path mono">{{ d.path }}</p>
+  <p class="small path mono">{{ d.path }}</p>
 </article>
 
 <app-status-dialog [decision]="d" [repo]="repo()" [indexPath]="indexPath()" [returnFocus]="statusBtn" (created)="onCreated($event)" />

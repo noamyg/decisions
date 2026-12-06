@@ -1,11 +1,11 @@
-<header class="head" [class.has-selection]="!!id()">
-  <nav class="crumbs meta" aria-label="Breadcrumb"><a routerLink="/">Repositories</a> <span aria-hidden="true">/</span> <span>{{ owner() }}</span> <span aria-hidden="true">/</span> <span>{{ repo() }}</span></nav>
+<header class="page-head" [class.has-selection]="!!id()">
+  <nav class="crumbs small" aria-label="Breadcrumb"><a routerLink="/">Repositories</a> <span aria-hidden="true">/</span> <span>{{ owner() }}</span> <span aria-hidden="true">/</span> <span>{{ repo() }}</span></nav>
   <div class="head-row">
     <div>
       <h1>{{ repo() }}</h1>
       @if (summary()) { <p class="lede">{{ summary() }}</p> }
     </div>
-    <button class="btn" (click)="refresh()" [disabled]="scan().loading">
+    <button class="btn btn-light" (click)="refresh()" [disabled]="scan().loading">
       @if (scan().loading && result()) { <span class="spinner"></span> Refreshing } @else { Refresh from GitHub }
     </button>
   </div>
@@ -13,32 +13,32 @@
 
 @if (scan().loading && !result()) {
   <div class="split">
-    <div class="list-pane surface">
+    <div class="list-pane card flush">
       <div class="tools"><div class="skeleton" style="height: 44px"></div></div>
       @for (i of [1, 2, 3, 4, 5, 6, 7]; track i) {
         <div class="row-ph"><div class="skeleton" style="height: 12px; width: 30%"></div><div class="skeleton" style="height: 14px; width: 85%; margin-top: 8px"></div></div>
       }
     </div>
-    <div class="detail-pane surface"><div class="skeleton" style="height: 24px; width: 45%"></div><div class="skeleton" style="height: 160px; margin-top: 24px"></div></div>
+    <div class="detail-pane card"><div class="skeleton" style="height: 24px; width: 45%"></div><div class="skeleton" style="height: 160px; margin-top: 24px"></div></div>
   </div>
 } @else if (scan().error; as err) {
   <div class="notice-wrap"><app-error-note [error]="err" retryLabel="Retry scan" (retry)="refresh()" /></div>
 } @else if (result(); as r) {
   @if (r.state === 'no-access') {
-    <div class="notice surface">
+    <div class="notice card">
       <h2>The GitHub App can’t read this repository yet</h2>
       <p class="muted">Grant the Decisions Lens app access to {{ full() }} (for an organization, an org owner installs it) so its decision log shows up here. Then refresh this page.</p>
-      @if (r.installUrl) { <a class="btn btn-primary" [href]="r.installUrl" target="_blank" rel="noopener">Grant app access</a> }
+      @if (r.installUrl) { <a class="btn btn-cta" [href]="r.installUrl" target="_blank" rel="noopener">Grant app access</a> }
     </div>
   } @else if (r.state === 'empty') {
-    <div class="notice surface">
+    <div class="notice card">
       <h2>No decision log in this repository</h2>
       <p class="muted">A log is one Markdown file per decision, like <span class="mono">docs/decisions/D-001-use-postgres.md</span>. Add the first one and every later decision gets a status, history and links here.</p>
-      <a class="btn btn-primary" [href]="'https://github.com/' + r.repo + '/new/' + r.branch + '?filename=docs/decisions/D-001-first-decision.md'" target="_blank" rel="noopener">Create the first decision on GitHub</a>
+      <a class="btn btn-cta" [href]="'https://github.com/' + r.repo + '/new/' + r.branch + '?filename=docs/decisions/D-001-first-decision.md'" target="_blank" rel="noopener">Create the first decision on GitHub</a>
     </div>
   } @else {
     <div class="split" [class.has-selection]="!!id()">
-      <aside class="list-pane surface" aria-label="Decisions">
+      <aside class="list-pane card flush" aria-label="Decisions">
         <div class="tools">
           <div class="tool-row">
             <div class="grow">
@@ -49,15 +49,15 @@
               </div>
             </div>
             <div class="filters-wrap">
-              <button #filtersBtn class="btn" (click)="toggleFilters()" [attr.aria-expanded]="filtersOpen()" aria-controls="filters-panel">
-                <app-icon name="filter" /> Filters @if (activeFilterCount()) { <span class="count">{{ activeFilterCount() }}</span> }
+              <button #filtersBtn class="btn btn-light" (click)="toggleFilters()" [attr.aria-expanded]="filtersOpen()" aria-controls="filters-panel">
+                <app-icon name="filter" /> Filters @if (activeFilterCount()) { <span class="badge">{{ activeFilterCount() }}</span> }
               </button>
               @if (filtersOpen()) {
                 <div #filtersPanel id="filters-panel" class="popover" role="group" aria-label="Filter decisions" animate.enter="enter-fade" animate.leave="leave-fade">
                   <fieldset>
                     <legend>Status</legend>
                     @for (o of statusOptions(); track o.status) {
-                      <label class="check"><input type="checkbox" [checked]="statusFilter().has(o.status)" (change)="toggle('status', o.status)" /><span class="dot" [style.background]="o.color"></span>{{ o.status }}<span class="n">{{ o.count }}</span></label>
+                      <label class="check"><input type="checkbox" [checked]="statusFilter().has(o.status)" (change)="toggle('status', o.status)" /><span class="status-dot" [style.background]="o.color"></span>{{ o.status }}<span class="n">{{ o.count }}</span></label>
                     }
                   </fieldset>
                   @if (tagOptions().length) {
@@ -82,15 +82,15 @@
               <button class="link" (click)="clearFilters()">Clear all</button>
             </div>
           }
-          <div class="meta list-count" aria-live="polite">{{ filtered().length }} of {{ all().length }} · {{ ranked() ? 'best match first' : 'newest first' }}</div>
+          <div class="small list-count" aria-live="polite">{{ filtered().length }} of {{ all().length }} · {{ ranked() ? 'best match first' : 'newest first' }}</div>
         </div>
 
-        <nav class="list" #list aria-label="Decision list">
+        <nav class="dlist" #list aria-label="Decision list">
           @for (d of filtered(); track d.id) {
             <a class="row" [routerLink]="['/r/' + full(), d.id]" [class.active]="d.id === id()" [attr.aria-current]="d.id === id() ? 'true' : null" [attr.data-id]="d.id">
               <div class="row-top">
                 <span class="mono id">{{ d.id }}</span>
-                @if (d.briefConflict) { <span class="flag">Brief conflict</span> }
+                @if (d.briefConflict) { <span class="sticker sun">Brief conflict</span> }
                 <span class="spacer"></span>
                 <app-status-pill [status]="d.status" />
               </div>
@@ -98,7 +98,7 @@
               @if (snippetParts(d); as sn) {
                 <div class="row-snippet">@for (p of sn; track $index) {@if (p.hit) {<mark>{{ p.text }}</mark>} @else {{{ p.text }}}}</div>
               }
-              <div class="row-meta meta">
+              <div class="row-meta small">
                 @if (d.date) { <span>{{ d.date }}</span> }
                 @if (d.supersededBy.length) { <span>Superseded by {{ d.supersededBy.join(', ') }}</span> }
               </div>
@@ -109,11 +109,11 @@
                 @if (query().trim()) {
                   <h2>No decisions match “{{ query().trim() }}”</h2>
                   <p class="muted">Every word must match. Try fewer words, the start of a word, or a decision ID such as D-111.</p>
-                  <button class="btn btn-primary" (click)="clearFilters()">Clear search and filters</button>
+                  <button class="btn btn-cta" (click)="clearFilters()">Clear search and filters</button>
                 } @else {
                   <h2>No decisions match these filters</h2>
                   <p class="muted">Clear the filters to see all {{ all().length }} decisions again.</p>
-                  <button class="btn btn-primary" (click)="clearFilters()">Clear all filters</button>
+                  <button class="btn btn-cta" (click)="clearFilters()">Clear all filters</button>
                 }
               </div>
             }
@@ -124,10 +124,10 @@
             </button>
           }
         </nav>
-        <div class="keys meta"><span class="kbd">↑</span><span class="kbd">↓</span> move · <span class="kbd">Enter</span> read · <span class="kbd">Esc</span> close · <span class="kbd">/</span> search</div>
+        <div class="keys small"><span class="kbd">↑</span><span class="kbd">↓</span> move · <span class="kbd">Enter</span> read · <span class="kbd">Esc</span> close · <span class="kbd">/</span> search</div>
       </aside>
 
-      <section class="detail-pane surface" #detail aria-label="Decision detail">
+      <section class="detail-pane card" #detail aria-label="Decision detail">
         @if (selected(); as d) {
           <a class="back link" [routerLink]="['/r/' + full()]">← Back to decisions</a>
           <app-decision-detail [decision]="d" [all]="all()" [repo]="full()" [result]="r" />
