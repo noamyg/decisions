@@ -9,7 +9,8 @@ import { repeatsTitle } from './gist.js';
  * Decision logs are written by whoever controls a repository, so every byte of them is untrusted:
  * - it reaches the model only inside a per-request random fence it cannot guess or close,
  *   with a system prompt that says the fenced text is data and never instructions;
- * - the model has no tools and sees no secrets, only the decision text of that same repository;
+ * - the model has no tools and sees no secrets (credential-shaped strings are redacted first), only the decision
+ *   text of that same repository;
  * - its answer is parsed as data and validated field by field. Anything off-schema is dropped,
  *   conflicts may only cite decisions that exist in the log (titles and statuses come from our data,
  *   not the model), and URLs, mentions and markup are stripped from every string.
@@ -34,6 +35,26 @@ export function fence(label: string, text: string, nonce: string): string {
   return `<untrusted-${nonce} source="${label}">\n${neutralize(text, nonce)}\n</untrusted-${nonce}>`;
 }
 
+const SECRETS: RegExp[] = [
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(-----END [A-Z ]*PRIVATE KEY-----|$)/g,
+  /\bgh[pousr]_[A-Za-z0-9]{20,}\b/g,
+  /\bgithub_pat_[A-Za-z0-9_]{20,}\b/g,
+  /\bsk-[A-Za-z0-9_-]{20,}\b/g,
+  /\bAKIA[0-9A-Z]{16}\b/g,
+  /\bxox[abprs]-[A-Za-z0-9-]{10,}\b/g,
+  /\bBearer\s+[A-Za-z0-9._~+/-]{20,}=*/g,
+  /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g,
+];
+/** `password = hunter2hunter2`, `API_KEY: abc…`: the name stays, the value goes. */
+const ASSIGNED_SECRET = /\b((?:api[_-]?key|secret|token|password|passwd|private[_-]?key)\w*["']?\s*[:=]\s*["']?)[^\s"'`,;]{12,}/gi;
+
+/** Removes anything shaped like a credential, so a secret pasted into a decision never reaches the model. */
+export function redactSecrets(text: string): string {
+  let out = text;
+  for (const re of SECRETS) out = out.replace(re, '[redacted]');
+  return out.replace(ASSIGNED_SECRET, '$1[redacted]');
+}
+
 export function buildPrompt(d: Decision, all: Decision[], nonce: string): { system: string; user: string } {
   const system = [
     'You review architecture decision records (ADRs) and reply with JSON only.',
@@ -49,7 +70,7 @@ export function buildPrompt(d: Decision, all: Decision[], nonce: string): { syst
 
   const others = all
     .filter((o) => o.id !== d.id)
-    .map((o) => `${o.id} [${o.status}] ${o.title}${o.tags.length ? ` (tags: ${o.tags.join(', ')})` : ''}`)
+    .map((o) => `${o.id} [${o.status}] ${redactSecrets(o.title)}${o.tags.length ? ` (tags: ${o.tags.join(', ')})` : ''}`)
     .join('\n')
     .slice(0, MAX_OTHERS);
 
@@ -59,7 +80,7 @@ export function buildPrompt(d: Decision, all: Decision[], nonce: string): { syst
     '2) Practices: check it against modern software development best practices (ADR quality, security, testing, delivery, operability, simplicity, cost, reversibility).',
     '',
     `TARGET ${d.id}, status ${d.status}; supersedes: ${d.supersedes.join(', ') || '-'}; superseded_by: ${d.supersededBy.join(', ') || '-'}`,
-    fence('target-decision', `${d.title}\n\n${d.body}`.slice(0, MAX_TARGET), nonce),
+    fence('target-decision', redactSecrets(`${d.title}\n\n${d.body}`).slice(0, MAX_TARGET), nonce),
     '',
     'OTHER DECISIONS IN THE SAME LOG (id, status, title):',
     fence('decision-index', others, nonce),
@@ -68,6 +89,41 @@ export function buildPrompt(d: Decision, all: Decision[], nonce: string): { syst
   ].join('\n');
   return { system, user };
 }
+
+/** The reply shape, enforced by structured outputs on Claude. Lengths and ids are still checked by validateLlmAnalysis. */
+export const ANALYSIS_SCHEMA = {
+  type: 'object',
+  properties: {
+    gist: { type: 'string' },
+    summary: { type: 'string' },
+    score: { type: 'integer' },
+    conflicts: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          kind: { type: 'string', enum: ['contradiction', 'overlap', 'link', 'stale-reference'] },
+          severity: { type: 'string', enum: ['high', 'medium', 'low'] },
+          reason: { type: 'string' },
+        },
+        required: ['id', 'kind', 'severity', 'reason'],
+        additionalProperties: false,
+      },
+    },
+    practices: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { practice: { type: 'string' }, verdict: { type: 'string', enum: ['pass', 'warn', 'fail'] }, note: { type: 'string' } },
+        required: ['practice', 'verdict', 'note'],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ['gist', 'summary', 'score', 'conflicts', 'practices'],
+  additionalProperties: false,
+} as const;
 
 const KINDS = new Set(['contradiction', 'overlap', 'link', 'stale-reference']);
 const SEVERITIES = new Set(['high', 'medium', 'low']);
@@ -135,5 +191,5 @@ export function validateLlmAnalysis(raw: string, d: Decision, all: Decision[], b
   const modelGist = cleanText(o.gist, 260);
   const gist = modelGist && !repeatsTitle(modelGist, d.title) ? modelGist : base.gist; // a model that echoes the title adds nothing
   if (!practices.length) return null; // an answer without checks is not an analysis; keep the built-in one
-  return { ...base, engine, gist, summary, score, conflicts, practices };
+  return { ...base, engine, gist, gistBy: gist === base.gist ? base.gistBy : engine, summary, score, conflicts, practices };
 }

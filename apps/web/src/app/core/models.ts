@@ -83,6 +83,8 @@ export interface Analysis {
   score: number;
   /** One or two plain sentences on what the decision does. */
   gist: string;
+  /** A model's name, or 'rules' when the built-in rules picked the sentence. */
+  gistBy: string;
   summary: string;
   conflicts: ConflictFinding[];
   practices: PracticeFinding[];
