@@ -1,4 +1,5 @@
-:host { display: block; padding: 32px 0 48px; }
+:host { display: flex; flex-direction: column; padding: 32px 0 24px; }
+.head, .toolbar, .active-filters { flex: none; }
 .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 h1 { font-size: var(--fs-h1); line-height: 1.2; }
 .lede { margin: 8px 0 0; color: var(--text-2); font-size: var(--fs-body); max-width: 65ch; }
@@ -9,11 +10,12 @@ h1 { font-size: var(--fs-h1); line-height: 1.2; }
 .status-line { display: inline-flex; align-items: center; gap: 8px; min-height: var(--hit); margin-left: auto; }
 .active-filters { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 
-.frame { margin-top: 16px; overflow: hidden; }
+/* The table fills the rest of the viewport and scrolls inside its frame; the header row stays put. */
+.frame { margin-top: 16px; overflow: hidden; flex: 1; min-height: 240px; display: flex; flex-direction: column; }
 .pad { padding: 16px; }
-.scroll { overflow-x: auto; position: relative; }
+.scroll { flex: 1; min-height: 0; overflow: auto; position: relative; }
 table { width: 100%; border-collapse: collapse; min-width: 720px; }
-th { text-align: left; font-size: var(--fs-meta); font-weight: 600; color: var(--text); padding: 0 16px; height: var(--hit); border-bottom: var(--line); background: var(--lilac-soft); white-space: nowrap; }
+th { text-align: left; font-size: var(--fs-meta); font-weight: 600; color: var(--text); padding: 0 16px; height: var(--hit); border-bottom: var(--line); background: var(--lilac-soft); white-space: nowrap; position: sticky; top: 0; z-index: 2; }
 th.num, td.num { text-align: right; }
 .th { border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; min-height: var(--hit); display: inline-flex; align-items: center; gap: 4px; }
 .th:hover { color: var(--text); }
@@ -42,7 +44,7 @@ td.num app-status-bar { display: block; width: 96px; margin-left: auto; }
 .empty h2 { font-size: var(--fs-h3); }
 .empty p { margin: 0 0 8px; font-size: var(--fs-2); }
 
-.pager { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 16px; border-top: var(--line); font-size: var(--fs-2); background: var(--paper); }
+.pager { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 16px; border-top: var(--line); font-size: var(--fs-2); background: var(--paper); }
 .pager-btns { display: flex; gap: 8px; }
 
 @media (max-width: 767.98px) {

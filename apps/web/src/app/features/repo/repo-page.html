@@ -45,7 +45,7 @@
               <label class="field-label" for="dec-search">Search</label>
               <div class="search">
                 <app-icon name="search" />
-                <input #searchBox id="dec-search" class="input" type="search" placeholder="e.g. D-111 or ai intake" [value]="query()" (input)="query.set($any($event.target).value)" />
+                <input #searchBox id="dec-search" class="input" type="search" placeholder="Search by ID or words" [value]="query()" (input)="query.set($any($event.target).value)" />
               </div>
             </div>
             <div class="filters-wrap">
