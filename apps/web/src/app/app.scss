@@ -1,7 +1,7 @@
-:host { display: block; min-height: 100vh; }
+:host { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
 /* Lilac header block with an ink rule, as on sdlc-experts.com. */
 .bar {
-  position: sticky; top: 0; z-index: 10; min-height: 68px; padding: 0 32px;
+  position: relative; z-index: 10; flex: none; min-height: 68px; padding: 0 32px;
   display: flex; align-items: center; gap: 16px;
   background: var(--lilac); border-bottom: var(--line);
 }
@@ -10,9 +10,13 @@
 .user { display: inline-flex; align-items: center; gap: 8px; min-height: var(--hit); padding: 0 12px 0 6px; border-radius: 999px; font-size: var(--fs-2); font-weight: 600; border: 2px solid transparent; }
 .user:hover { border-color: var(--ink); background: var(--white); }
 .user img { border-radius: 50%; border: var(--line); width: 28px; height: 28px; }
-.page { display: block; max-width: var(--vp-wide); margin: 0 auto; padding: 0 32px; }
+/* The one region under the header. Pages fill it; it scrolls only as a fallback on very small screens. */
+.page {
+  flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column;
+  padding: 0 max(32px, calc((100% - var(--vp-wide)) / 2 + 32px));
+}
 .page:focus { outline: none; }
-.offline { max-width: var(--vp-wide); margin: 24px auto 0; padding: 0 32px; }
+.offline { flex: none; width: 100%; max-width: var(--vp-wide); margin: 24px auto 0; padding: 0 32px; }
 .box { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); gap: 24px; align-items: center; padding: 24px 28px; background: var(--lilac-soft); }
 .copy { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .copy h2 { font-size: var(--fs-h3); }

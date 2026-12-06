@@ -94,10 +94,12 @@
   box-sizing: border-box;
 }
 
+/* The page never scrolls: the shell is exactly one viewport tall and only inner regions scroll. */
 html,
 body {
   margin: 0;
-  min-height: 100%;
+  height: 100%;
+  overflow: hidden;
   background: var(--l0);
   color: var(--text);
   font-family: var(--font);
@@ -105,6 +107,9 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
+
+/* Routed pages fill the region under the header (global: routed hosts carry no parent scope). */
+main.page > :not(router-outlet) { flex: 1; min-height: 0; }
 
 h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; margin: 0; }
 h1 { font-weight: 800; letter-spacing: -0.03em; line-height: 1; }

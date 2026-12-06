@@ -11,7 +11,7 @@
     <label class="field-label" for="repo-search">Search</label>
     <div class="search">
       <app-icon name="search" />
-      <input #searchBox id="repo-search" class="input" type="search" placeholder="e.g. madlan" [value]="query()" (input)="setQuery($any($event.target).value)" />
+      <input #searchBox id="repo-search" class="input" type="search" placeholder="Search repositories by name" [value]="query()" (input)="setQuery($any($event.target).value)" />
     </div>
   </div>
   <div class="field">
