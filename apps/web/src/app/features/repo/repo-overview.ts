@@ -57,7 +57,7 @@ import { StatusPill } from '../../shared/status-pill';
     .legend .n { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
     .items li { display: flex; flex-direction: column; gap: 2px; }
     .items a { font-size: var(--text-sm); font-weight: 600; color: var(--ink); }
-    .items a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+    .items a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--tangerine); }
     .items a .mono { color: var(--muted); }
     .why { font-size: var(--text-xs); font-weight: 600; color: var(--warn); }
     .items .rec { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }

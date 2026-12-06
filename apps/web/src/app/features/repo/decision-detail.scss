@@ -21,5 +21,6 @@ app-lineage:not(:empty) { margin-top: 16px; }
 .refs li { display: flex; align-items: center; gap: 12px; }
 .refs li a { flex: 1; min-width: 0; display: flex; gap: 12px; align-items: center; font-size: var(--text-sm); font-weight: 600; color: var(--ink); }
 .refs .mono { color: var(--muted); flex: none; }
-.rt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.refs li a:hover .rt { text-decoration-color: var(--tangerine); } /* same as the other links: ink underline, orange on hover */
 .path { margin-top: 32px; }

@@ -59,6 +59,7 @@ body.compact{font-size:16px;line-height:1.5}
 .compact h4{font-family:var(--display);font-weight:800;font-size:var(--text-md);line-height:1.2;letter-spacing:-.02em;margin:0}
 .compact a{text-decoration:none}
 .compact a.link,.compact .prose a,.compact .callout a,.compact .toast a{text-decoration:underline}
+.compact .prose a:hover,.compact .callout a:hover,.compact .toast a:hover{text-decoration-color:var(--tangerine)}
 .compact .btn{min-height:var(--hit);padding:0 20px;font-size:var(--text-sm);line-height:1;white-space:nowrap}
 .compact .logo{font-size:1.35rem}
 .compact .prose h2{font-size:var(--text-lg);margin-top:14px}
@@ -72,7 +73,7 @@ mark{background:var(--lilac);color:var(--ink);border-radius:3px;padding:0 2px}
 .muted{color:var(--muted)}
 .small{font-size:var(--text-xs);color:var(--muted)}
 .link{display:inline-flex;align-items:center;min-height:var(--hit);padding:0;border:0;background:none;cursor:pointer;font:600 var(--text-sm) var(--body);color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
-.link:hover{text-decoration-thickness:3px}
+.link:hover{text-decoration-color:var(--tangerine)}
 
 /* ---------- Buttons: small, quiet, disabled, with an icon, and the AI action ---------- */
 .btn{gap:8px}

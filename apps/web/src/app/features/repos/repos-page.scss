@@ -22,7 +22,7 @@ tbody tr.ph:hover, tbody tr.none:hover { background: transparent; }
 .name-cell { max-width: 420px; }
 /* Row hit target: the name link stretches over the whole row. */
 .row-link { color: var(--ink); font-weight: 600; font-size: var(--text-md); }
-tbody tr:hover .row-link .nm { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+tbody tr:hover .row-link .nm { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--tangerine); }
 .row-link .owner { color: var(--muted); font-weight: 400; }
 .row-link::after { content: ''; position: absolute; inset: 0; }
 .row-link:focus-visible { outline: none; }

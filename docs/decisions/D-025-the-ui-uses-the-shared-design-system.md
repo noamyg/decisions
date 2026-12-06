@@ -23,7 +23,7 @@ Context: D-022 made the app look like sdlc-experts.com by copying the site's pal
 - **App density stays (D-022).** The design system gains a compact mode (`<body class="compact">`: 16px text, 44px buttons), so the app does not take the site's 18px text and 56px buttons.
 - **Until that pull request is merged**, `apps/web/src/design-fallback.css` carries a copy of its additions, marked `TODO(design PR #1)`. It is deleted after the merge.
 - **Guard rails:** the `Design` workflow fails a pull request that adds a hardcoded colour or font; `.claude/settings.json` enables the `sdlc-design` skill; CLAUDE.md has a Design section.
-- **Colour roles follow DESIGN.md where D-022 differed.** Tangerine is only the primary action: the filter count is now ink, the selected row has an ink edge, and link hovers no longer turn tangerine.
+- **Colour roles follow DESIGN.md where D-022 differed.** Tangerine is only the primary action: the filter count is now ink and the selected row has an ink edge. A link's underline still turns tangerine on hover.
 
 ## Rejected
 - **Keeping a local copy in step by hand.** Two copies drift; that is what the design system exists to stop.
