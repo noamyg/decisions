@@ -1,6 +1,6 @@
 ---
 id: "D-027"
-title: "Claude Opus 5.5 finds conflicts and checks best practices when its key is set"
+title: "Claude finds conflicts and checks best practices when its key is set"
 status: "Decided"
 status_note: null
 date: "2026-12-06"
@@ -32,3 +32,8 @@ The same rules as D-026: the key stays in `claude-client.ts`, and credential-sha
 
 ## Verified
 Checked in the running API on Madlan D-066 and D-069 (2026-12-06): both came back from Claude Opus 5.5 with real findings the rules had missed, such as D-027's title still pointing to the withdrawn D-066, and services D-069 has not yet confirmed. No failures or fallbacks were logged.
+
+## Updates
+
+### Claude Haiku 5.5, and the model is not named in the UI (2026-12-06)
+D-028: the conflicts and checks now run on Claude Haiku 5.5 at low effort with thinking off, and the panel says "Engine: AI". A fresh decision takes 4.5–10 s, and a repeat comes from the cache.

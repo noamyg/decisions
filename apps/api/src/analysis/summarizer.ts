@@ -4,7 +4,7 @@ import { repeatsTitle } from './gist.js';
 import { cleanText, fence, newNonce, redactSecrets } from './untrusted.js';
 
 /**
- * "What this decision does", written by Claude Opus 5.5 at low effort (D-026). The built-in rules can only pick a sentence
+ * "What this decision does", written by Claude Haiku 5.5 (D-026, D-028). The built-in rules can only pick a sentence
  * out of the text; this asks the model to actually summarise it.
  *
  * Safety (D-017 applies in full):
@@ -16,9 +16,11 @@ import { cleanText, fence, newNonce, redactSecrets } from './untrusted.js';
  * - this module never sees the API key. The caller passes the function that makes the request (claude-client.ts).
  */
 
-export const SUMMARY_MODEL = 'claude-opus-5-5';
+/** The model for the summary and the analysis (D-028): fast and cheap, thinking off. */
+export const SUMMARY_MODEL = 'claude-haiku-5-5';
 export const SUMMARY_EFFORT = 'low';
-export const SUMMARY_LABEL = 'Claude Opus 5.5';
+/** What the API reports as the author of AI output. Never the model's name: the frontend does not show it (D-028). */
+export const AI_ENGINE = 'ai';
 /** Longer decisions are cut here and the model is told so. Far above any decision in Madlan or Ricky. */
 const MAX_BODY = 24_000;
 const MAX_SUMMARY = 320;

@@ -6,7 +6,7 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 
 **Status:** `Decided`, `Proposed` (Claude recommends, Noam decides), `Open`, `Superseded`, `Withdrawn`, `Closed`. **⚠** = the direction pulls against the brief ([BRIEF.md](BRIEF.md)); decided on purpose.
 
-**Next free ID: D-028**. Only the main session assigns IDs.
+**Next free ID: D-029**. Only the main session assigns IDs.
 
 | ID | Decision | Status |
 |----|----------|--------|
@@ -35,5 +35,6 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 | [D-023](decisions/D-023-the-app-does-not-read-or-show-stage-or-brief-conflict.md) | The app does not read or show stage or brief conflict | Decided |
 | [D-024](decisions/D-024-waiting-status-changes-are-read-from-open-pull-requests.md) | Waiting status changes are read from GitHub's open pull requests; nothing is stored | Decided |
 | [D-025](decisions/D-025-the-ui-uses-the-shared-design-system.md) | The UI takes its look from the shared SDLC Experts design system, linked from sdlc-experts/design, not from local styles | Decided |
-| [D-026](decisions/D-026-claude-writes-what-this-decision-does.md) | Claude Opus 5.5 writes "What this decision does" (not swappable) | Decided ⚠ |
-| [D-027](decisions/D-027-claude-finds-conflicts-and-checks-best-practices.md) | Claude Opus 5.5 finds conflicts and checks best practices when its key is set | Decided |
+| [D-026](decisions/D-026-claude-writes-what-this-decision-does.md) | Claude writes "What this decision does" (not swappable) | Decided ⚠ |
+| [D-027](decisions/D-027-claude-finds-conflicts-and-checks-best-practices.md) | Claude finds conflicts and checks best practices when its key is set | Decided |
+| [D-028](decisions/D-028-analysis-runs-on-claude-haiku-and-the-ui-does-not-name-the-model.md) | The AI analysis runs on Claude Haiku 5.5, and the UI does not name the model | Decided |

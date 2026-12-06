@@ -4,7 +4,7 @@ import type { Analysis } from './analysis.model.js';
 import { callClaudeForSummary, claudeConfigured, describeLlmError, llmLog } from './claude-client.js';
 import { analyzeHeuristically } from './heuristic-analyzer.js';
 import { analyzeWithLlm } from './llm-analyzer.js';
-import { SUMMARY_LABEL, summarize } from './summarizer.js';
+import { AI_ENGINE, summarize } from './summarizer.js';
 
 @Injectable()
 export class AnalysisService {
@@ -23,6 +23,6 @@ export class AnalysisService {
         : null,
     ]);
     const analysis = llm ?? base;
-    return summary ? { ...analysis, gist: summary, gistBy: SUMMARY_LABEL } : analysis;
+    return summary ? { ...analysis, gist: summary, gistBy: AI_ENGINE } : analysis;
   }
 }

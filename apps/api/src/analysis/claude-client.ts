@@ -25,11 +25,12 @@ function textOf(message: Anthropic.Message): string | null {
   return message.content.map((b) => (b.type === 'text' ? b.text : '')).join('');
 }
 
-/** One summary request: Claude Opus 5.5 at low effort, no tools, reply constrained to {"summary": string}. */
+/** One summary request: Claude Haiku 5.5, low effort, thinking off, no tools, reply constrained to {"summary": string}. */
 export const callClaudeForSummary: SummaryCall = async ({ system, user }) => {
   const message = await claude().messages.create({
     model: SUMMARY_MODEL,
-    max_tokens: 4000, // thinking is always on for this model and counts here; the summary itself is ~80 tokens
+    max_tokens: 1000, // the summary itself is ~80 tokens
+    thinking: { type: 'disabled' },
     system,
     messages: [{ role: 'user', content: user }],
     output_config: { effort: SUMMARY_EFFORT, format: { type: 'json_schema', schema: SUMMARY_SCHEMA } },
@@ -37,12 +38,13 @@ export const callClaudeForSummary: SummaryCall = async ({ system, user }) => {
   return textOf(message);
 };
 
-/** Conflicts and best-practice checks (D-027): the same model and effort as the summary, reply constrained to ANALYSIS_SCHEMA. */
+/** Conflicts and best-practice checks (D-027, D-028): the same model and settings as the summary, reply constrained to ANALYSIS_SCHEMA. */
 export async function callClaudeForAnalysis(system: string, user: string): Promise<string | null> {
   const message = await claude().messages.create(
     {
       model: SUMMARY_MODEL,
-      max_tokens: 16000,
+      max_tokens: 6000,
+      thinking: { type: 'disabled' },
       system,
       messages: [{ role: 'user', content: user }],
       output_config: { effort: SUMMARY_EFFORT, format: { type: 'json_schema', schema: ANALYSIS_SCHEMA } },
