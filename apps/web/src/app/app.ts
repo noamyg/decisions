@@ -19,6 +19,7 @@ export class App {
   protected readonly me = signal<{ login: string } | null>(null);
   protected readonly apiDown = signal(false);
   protected readonly apiUrl = environment.apiUrl;
+  protected readonly onPages = location.hostname.endsWith('github.io');
 
   constructor() {
     this.ping();
