@@ -54,3 +54,6 @@ D-027: with `ANTHROPIC_API_KEY` set, conflicts and best-practice checks come fro
 
 ### Claude Haiku 5.5 (2026-12-06)
 D-028: the summary, conflicts and checks run on Claude Haiku 5.5 with thinking off. The UI says "AI", not the model's name.
+
+### Conflicts on request (2026-12-06)
+D-029: "Analyze decision" now gives the summary and the checks only. Conflicts come from a separate request behind a "Find conflicts" button, and no longer lower the score.

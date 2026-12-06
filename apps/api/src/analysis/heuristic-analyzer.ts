@@ -27,8 +27,19 @@ function negated(text: string): Set<string> {
 
 const decisionSection = (body: string) => body.replace(/\*\*Rejected[\s\S]*?(?=\n\s*[-*]\s\*\*|\n#|$)/gi, '');
 
-export function analyzeHeuristically(d: Decision, all: Decision[]): Analysis {
+/** Best-practice checks of one decision by the built-in rules (D-029). No conflicts: those are found on request. */
+export function checkHeuristically(d: Decision, all: Decision[]): Analysis {
   const byId = new Map(all.map((x) => [x.id, x]));
+  const practices = checkPractices(d, byId);
+  const weights = { pass: 1, warn: 0.5, fail: 0 } as const;
+  const score = Math.round((practices.reduce((s, p) => s + weights[p.verdict], 0) / practices.length) * 100);
+  const fails = practices.filter((p) => p.verdict === 'fail').length;
+  const summary = `${practices.length - fails}/${practices.length} practice checks without a failure.`;
+  return { decisionId: d.id, engine: 'heuristic', score, gist: gistOf(d), gistBy: 'rules', summary, practices, generatedAt: new Date().toISOString() };
+}
+
+/** Possible conflicts with the rest of the log, by the built-in rules: word overlap, ruled-out terms, links and stale references. */
+export function findConflictsHeuristically(d: Decision, all: Decision[]): ConflictFinding[] {
   const conflicts: ConflictFinding[] = [];
   const me = new Set([...words(d.title), ...d.tags.map((t) => t.toLowerCase())]);
   const meBody = new Set(words(d.body).slice(0, 600));
@@ -73,19 +84,8 @@ export function analyzeHeuristically(d: Decision, all: Decision[]): Analysis {
     }
   }
 
-  const practices = checkPractices(d, byId);
-  const weights = { pass: 1, warn: 0.5, fail: 0 } as const;
-  const practiceScore = practices.reduce((s, p) => s + weights[p.verdict], 0) / practices.length;
-  const penalty = conflicts.reduce((s, c) => s + (c.severity === 'high' ? 0.2 : c.severity === 'medium' ? 0.08 : 0.03), 0);
-  const score = Math.max(0, Math.round((practiceScore - penalty) * 100));
-  const fails = practices.filter((p) => p.verdict === 'fail').length;
-  const high = conflicts.filter((c) => c.severity === 'high').length;
-  const summary =
-    `${conflicts.length ? `${conflicts.length} possible conflict${conflicts.length > 1 ? 's' : ''}${high ? ` (${high} high)` : ''}` : 'No conflicts found'} with other decisions; ` +
-    `${practices.length - fails}/${practices.length} practice checks without a failure.`;
-
   conflicts.sort((a, b) => rank(a.severity) - rank(b.severity));
-  return { decisionId: d.id, engine: 'heuristic', score, gist: gistOf(d), gistBy: 'rules', summary, conflicts: conflicts.slice(0, 12), practices, generatedAt: new Date().toISOString() };
+  return conflicts.slice(0, 12);
 }
 
 const rank = (s: string) => (s === 'high' ? 0 : s === 'medium' ? 1 : 2);

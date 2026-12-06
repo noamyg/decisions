@@ -51,7 +51,25 @@
       </div>
     }
     @case ('done') {
-      @if (analysis(); as a) { @if (a.state === 'done') { <app-analysis-panel [analysis]="a.data" [repo]="repo()" /> } }
+      @if (analysis(); as a) { @if (a.state === 'done') { <app-analysis-panel [analysis]="a.data" /> } }
+      @switch (conflicts().state) {
+        @case ('idle') {
+          <div class="more"><button class="btn btn-light" (click)="findConflicts()"><app-icon name="sparkles" [size]="18" /> Find conflicts</button></div>
+        }
+        @case ('loading') {
+          <div class="more"><button class="btn btn-light busy" disabled><app-icon name="sparkles" [size]="18" /> Finding conflicts…</button></div>
+          <div class="analysis-ph card" aria-busy="true">
+            <div class="skeleton" style="height: 16px; width: 30%"></div>
+            <div class="skeleton" style="height: 14px; width: 60%; margin-top: 12px"></div>
+          </div>
+        }
+        @case ('done') {
+          @if (conflicts(); as c) { @if (c.state === 'done') { <app-conflicts-panel [result]="c.data" [repo]="repo()" /> } }
+        }
+        @case ('error') {
+          @if (conflicts(); as c) { @if (c.state === 'error') { <div class="gap"><app-error-note [error]="c.error" retryLabel="Retry" (retry)="findConflicts()" /></div> } }
+        }
+      }
     }
     @case ('error') {
       @if (analysis(); as a) { @if (a.state === 'error') { <div class="gap"><app-error-note [error]="a.error" retryLabel="Retry analysis" (retry)="analyze()" /></div> } }

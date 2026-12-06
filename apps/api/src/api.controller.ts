@@ -52,4 +52,9 @@ export class ApiController {
   async analyze(@Param('owner') owner: string, @Param('repo') repo: string, @Param('id') id: string) {
     return this.analysis.analyze(await this.full(owner, repo), check(id, ID, 'id'));
   }
+
+  @Post('repos/:owner/:repo/decisions/:id/conflicts')
+  async conflicts(@Param('owner') owner: string, @Param('repo') repo: string, @Param('id') id: string) {
+    return this.analysis.conflicts(await this.full(owner, repo), check(id, ID, 'id'));
+  }
 }

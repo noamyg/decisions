@@ -37,3 +37,6 @@ Checked in the running API on Madlan D-066 and D-069 (2026-12-06): both came bac
 
 ### Claude Haiku 5.5, and the model is not named in the UI (2026-12-06)
 D-028: the conflicts and checks now run on Claude Haiku 5.5 at low effort with thinking off, and the panel says "Engine: AI". A fresh decision takes 4.5–10 s, and a repeat comes from the cache.
+
+### Conflicts on request (2026-12-06)
+D-029: "Analyze decision" now gives the summary and the checks only. Conflicts come from a separate request behind a "Find conflicts" button, and no longer lower the score.

@@ -23,9 +23,17 @@ export interface Analysis {
   gist: string;
   /** Who wrote `gist`: 'ai', or 'rules' when the built-in rules picked it from the text. Never a model name (D-028). */
   gistBy: string;
-  /** What the analysis found. */
+  /** What the checks found. */
   summary: string;
-  conflicts: ConflictFinding[];
   practices: PracticeFinding[];
+  generatedAt: string;
+}
+
+/** Conflicts with the rest of the log, found only when asked for (D-029). */
+export interface Conflicts {
+  decisionId: string;
+  /** 'ai', or 'heuristic' for the built-in rules. Never a model name (D-028). */
+  engine: string;
+  conflicts: ConflictFinding[];
   generatedAt: string;
 }
