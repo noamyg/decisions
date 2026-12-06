@@ -19,6 +19,9 @@ export interface Analysis {
   decisionId: string;
   engine: string;
   score: number;
+  /** One or two plain sentences on what the decision does. */
+  gist: string;
+  /** What the analysis found. */
   summary: string;
   conflicts: ConflictFinding[];
   practices: PracticeFinding[];
