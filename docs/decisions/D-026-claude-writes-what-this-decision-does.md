@@ -1,6 +1,6 @@
 ---
 id: "D-026"
-title: "Claude Opus 5.5 writes \"What this decision does\" (not swappable)"
+title: "Claude writes \"What this decision does\" (not swappable)"
 status: "Decided"
 status_note: null
 date: "2026-12-06"
@@ -41,3 +41,8 @@ Context: the built-in summary picks a sentence out of the decision by rules (D-0
 
 ## Not verified
 No Anthropic key is set on this machine, so no real request has been made yet. The prompt, the cleaning, the cache and the fallback are covered by tests with a stand-in for the call.
+
+## Updates
+
+### Claude Haiku 5.5, and the model is not named in the UI (2026-12-06)
+D-028: Noam found Opus 5.5 "way too slow and expensive". The summary now runs on Claude Haiku 5.5 at low effort with thinking off, and the panel says "Written by AI" instead of the model's name.

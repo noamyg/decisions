@@ -23,7 +23,7 @@ const SEVERITY: Record<string, string> = { high: 'High', medium: 'Medium', low: 
         <div class="gist callout lilac-soft">
           <h3 class="gist-label">What this decision does</h3>
           <p>{{ a.gist }}</p>
-          <p class="gist-by small">{{ a.gistBy === 'rules' ? 'Picked from the text by built-in rules' : 'Written by ' + a.gistBy }}</p>
+          <p class="gist-by small">{{ a.gistBy === 'rules' ? 'Picked from the text by built-in rules' : 'Written by AI' }}</p>
         </div>
       }
       <header>
@@ -31,7 +31,7 @@ const SEVERITY: Record<string, string> = { high: 'High', medium: 'Medium', low: 
         <div>
           <h3 id="an-title">Analysis</h3>
           <p>{{ a.summary }}</p>
-          <p class="small">Engine: {{ a.engine === 'heuristic' ? 'built-in rules' : a.engine }} · {{ a.generatedAt.slice(0, 16).replace('T', ' ') }}</p>
+          <p class="small">Engine: {{ a.engine === 'heuristic' ? 'built-in rules' : 'AI' }} · {{ a.generatedAt.slice(0, 16).replace('T', ' ') }}</p>
         </div>
       </header>
 

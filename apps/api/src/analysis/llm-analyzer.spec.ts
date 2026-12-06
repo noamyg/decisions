@@ -28,10 +28,11 @@ describe('analyzeWithLlm', () => {
     llm.openaiKey = undefined;
   });
 
-  it("uses Claude's conflicts and checks, labelled as Claude's", async () => {
+  it("uses Claude's conflicts and checks, labelled only as AI: the model is never named (D-028)", async () => {
     const call = vi.fn(async () => answer);
     const r = (await analyzeWithLlm(a, all, base, call))!;
-    expect(r.engine).toBe('Claude Opus 5.5');
+    expect(r.engine).toBe('ai');
+    expect(JSON.stringify(r)).not.toMatch(/claude|haiku|opus|sonnet|anthropic/i);
     expect(r.conflicts).toEqual([expect.objectContaining({ id: 'D-002', kind: 'contradiction', title: 'Store sessions in Redis' })]);
     expect(r.practices).toHaveLength(1);
   });

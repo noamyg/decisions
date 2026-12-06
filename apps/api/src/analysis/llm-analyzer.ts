@@ -4,7 +4,7 @@ import type { Decision } from '../decisions/decision.model.js';
 import type { Analysis } from './analysis.model.js';
 import { callClaudeForAnalysis, claudeConfigured, describeLlmError, llmLog } from './claude-client.js';
 import { callOpenAi, openAiConfigured } from './openai-client.js';
-import { SUMMARY_LABEL } from './summarizer.js';
+import { AI_ENGINE, SUMMARY_MODEL } from './summarizer.js';
 import { buildPrompt, newNonce, validateLlmAnalysis } from './untrusted.js';
 
 /** Sends the analysis prompt to a model and returns its raw text, or null when it declined or was cut off. */
@@ -49,17 +49,19 @@ function cachedCall(key: string, run: () => Promise<string | null>, keep: (text:
 
 /**
  * Conflicts and best-practice checks by a model (D-011, D-027), hardened against prompt injection from
- * decision text (D-017). Claude Opus 5.5 at low effort when ANTHROPIC_API_KEY is set; an OpenAI-compatible
+ * decision text (D-017). Claude Haiku 5.5 when ANTHROPIC_API_KEY is set (D-028); an OpenAI-compatible
  * endpoint only when OPENAI_API_KEY is the sole key. Returns null when no key is set, the call fails, or the
  * answer does not validate, so the built-in result stands.
  */
 export async function analyzeWithLlm(d: Decision, all: Decision[], base: Analysis, claudeCall: AnalysisCall = callClaudeForAnalysis): Promise<Analysis | null> {
-  const engine = claudeConfigured() ? SUMMARY_LABEL : openAiConfigured() ? config.llm.openaiModel : null;
-  if (!engine) return null;
+  const model = claudeConfigured() ? SUMMARY_MODEL : openAiConfigured() ? config.llm.openaiModel : null;
+  if (!model) return null;
+  const provider = claudeConfigured() ? 'Claude' : 'OpenAI-compatible';
   const call: AnalysisCall = claudeConfigured() ? claudeCall : callOpenAi;
+  const engine = AI_ENGINE; // the API never names the model (D-028)
   try {
     const text = await cachedCall(
-      inputKey(engine, d, all),
+      inputKey(model, d, all),
       () => {
         const { system, user } = buildPrompt(d, all, newNonce());
         return call(system, user);
@@ -67,10 +69,10 @@ export async function analyzeWithLlm(d: Decision, all: Decision[], base: Analysi
       (t) => validateLlmAnalysis(t, d, all, base, engine) !== null,
     );
     const result = text ? validateLlmAnalysis(text, d, all, base, engine) : null;
-    if (!result) llmLog.warn(`${engine} analysis was declined or did not validate; using the built-in analysis`);
+    if (!result) llmLog.warn(`${provider} analysis was declined or did not validate; using the built-in analysis`);
     return result;
   } catch (e) {
-    llmLog.warn(`${engine} analysis failed (${describeLlmError(e)}); using the built-in analysis`);
+    llmLog.warn(`${provider} analysis failed (${describeLlmError(e)}); using the built-in analysis`);
     return null;
   }
 }

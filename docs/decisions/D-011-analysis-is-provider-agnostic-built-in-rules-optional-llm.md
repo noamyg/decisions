@@ -51,3 +51,6 @@ D-026: Claude Opus 5.5 writes the summary in its own small request. The full LLM
 
 ### Claude does the conflicts and checks (2026-12-06)
 D-027: with `ANTHROPIC_API_KEY` set, conflicts and best-practice checks come from Claude Opus 5.5 at low effort. `LLM_ANALYSIS` and `ANTHROPIC_MODEL` are removed. An OpenAI-compatible endpoint is used only when it is the only key set. The rules stay the fallback.
+
+### Claude Haiku 5.5 (2026-12-06)
+D-028: the summary, conflicts and checks run on Claude Haiku 5.5 with thinking off. The UI says "AI", not the model's name.
