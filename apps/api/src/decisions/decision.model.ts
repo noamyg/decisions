@@ -24,6 +24,6 @@ export interface DecisionSource {
 }
 
 export type ScanResult =
-  | { state: 'no-access'; repo: string }
+  | { state: 'no-access'; repo: string; installUrl: string | null }
   | { state: 'empty'; repo: string; branch: string }
   | { state: 'ok'; repo: string; branch: string; sources: DecisionSource[]; decisions: Decision[]; scannedAt: string };

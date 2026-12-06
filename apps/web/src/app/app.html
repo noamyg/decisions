@@ -1,48 +1,45 @@
 <header class="bar">
-  <div class="inner">
-    <a routerLink="/" class="brand" aria-label="Decisions Lens home"><app-logo /></a>
-    <span class="spacer"></span>
-    @if (apiDown()) {
-      <button class="api down" (click)="ping()" title="Retry"><span class="dot"></span> API offline</button>
-    } @else if (me()) {
-      <span class="api up" [title]="apiUrl"><span class="dot"></span> localhost API</span>
-    }
-    @if (me(); as m) {
-      <a class="user" [href]="'https://github.com/' + m.login" target="_blank" rel="noopener">
-        <img [src]="'https://github.com/' + m.login + '.png?size=64'" alt="" width="28" height="28" />
-        <span>{{ m.login }}</span>
-      </a>
-    }
-  </div>
+  <a routerLink="/" class="brand" aria-label="Decisions Lens, all repositories"><app-logo /></a>
+  <span class="spacer"></span>
+  @if (apiDown()) {
+    <span class="api"><span class="dot" style="background: var(--danger)"></span>API offline</span>
+  } @else if (me()) {
+    <span class="api" [attr.title]="apiUrl"><span class="dot" style="background: var(--ok)"></span>Local API</span>
+  }
+  @if (me(); as m) {
+    <a class="user" [href]="'https://github.com/' + m.login" target="_blank" rel="noopener">
+      <img [src]="'https://github.com/' + m.login + '.png?size=48'" alt="" width="24" height="24" />
+      <span class="name">{{ m.login }}</span>
+    </a>
+  }
 </header>
 
 @if (apiDown()) {
-  <div class="offline enter-pop">
-    <div class="glass box">
-      <app-icon name="alert" [size]="20" />
+  <div class="offline">
+    <div class="box" role="alert">
       <div>
-        <b>The local API isn’t running.</b>
-        <p class="muted">Decisions Lens reads GitHub through a NestJS API on your machine. From the repo root, run <span class="kbd">npm run api</span>, then retry.@if (onPages) { On this GitHub Pages site, also allow <b>local network access</b> when the browser asks. }</p>
+        <b>Can’t reach the local API.</b>
+        <p>Decisions load through a NestJS API on this computer, so nothing can show until it runs. Start it with <span class="kbd">npm run api</span> from the repo root, then retry.@if (onPages) { On this GitHub Pages site, also allow local network access when the browser asks. }</p>
       </div>
-      <button class="btn btn-sm" (click)="ping()"><app-icon name="refresh" /> Retry</button>
+      <button class="btn" (click)="ping()">Retry connection</button>
     </div>
   </div>
 }
 
-<div class="page">
+<main class="page">
   <router-outlet />
-</div>
+</main>
 
 <div class="toasts" aria-live="polite">
   @for (t of toasts.toasts(); track t.id) {
-    <div class="toast glass" [class]="'toast glass ' + t.kind" animate.enter="enter-rise" animate.leave="leave-drop">
-      <app-icon [name]="t.kind === 'error' ? 'alert' : t.kind === 'success' ? 'check' : 'info'" [size]="18" />
+    <div class="toast" [class]="'toast ' + t.kind" animate.enter="enter-up" animate.leave="leave-fade">
+      <app-icon [name]="t.kind === 'error' ? 'alert' : t.kind === 'success' ? 'check' : 'info'" [size]="16" />
       <div class="tb">
         <b>{{ t.title }}</b>
         @if (t.body) { <span>{{ t.body }}</span> }
-        @if (t.link) { <a [href]="t.link.href" target="_blank" rel="noopener">{{ t.link.label }} <app-icon name="external" [size]="12" /></a> }
+        @if (t.link) { <a [href]="t.link.href" target="_blank" rel="noopener">{{ t.link.label }}</a> }
       </div>
-      <button class="btn btn-ghost btn-icon btn-sm" (click)="toasts.dismiss(t.id)" aria-label="Dismiss"><app-icon name="x" [size]="14" /></button>
+      <button class="btn btn-ghost" (click)="toasts.dismiss(t.id)">Dismiss</button>
     </div>
   }
 </div>

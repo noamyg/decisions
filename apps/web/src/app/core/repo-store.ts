@@ -1,11 +1,11 @@
 import { Injectable, WritableSignal, inject, signal } from '@angular/core';
-import { ApiService, errorMessage } from './api.service';
+import { ApiService, UiError, toUiError } from './api.service';
 import { ScanResult } from './models';
 
 export interface ScanState {
   loading: boolean;
   result?: ScanResult;
-  error?: string;
+  error?: UiError;
 }
 
 /** Caches scans per repo for the session, so moving between pages is instant. */
@@ -38,7 +38,7 @@ export class RepoStore {
     this.api
       .scan(repo, fresh)
       .then((result) => s.set({ loading: false, result }))
-      .catch((e) => s.set({ loading: false, error: errorMessage(e) }));
+      .catch((e) => s.set({ loading: false, error: toUiError(e, 'this repository') }));
   }
 }
 

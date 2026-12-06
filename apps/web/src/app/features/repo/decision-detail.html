@@ -1,67 +1,61 @@
 @let d = decision();
-<article class="enter-rise" [attr.aria-labelledby]="'t-' + d.id">
-  <div class="meta">
-    <span class="mono big-id">{{ d.id }}</span>
-    <app-status-pill [status]="d.status" [note]="d.statusNote" size="lg" />
-    @if (d.briefConflict) { <span class="flag" title="The direction pulls against the brief; decided on purpose">⚠ brief conflict</span> }
-    @if (d.date) { <span class="faint date">{{ d.date }}</span> }
-    @if (d.stage) { <span class="tag">{{ d.stage }}</span> }
-  </div>
-  <h2 [id]="'t-' + d.id" [class.struck]="d.status === 'Superseded' || d.status === 'Withdrawn'">{{ d.title }}</h2>
-  @if (d.tags.length) { <div class="tags">@for (t of d.tags; track t) { <span class="tag">#{{ t }}</span> }</div> }
+<article [attr.aria-labelledby]="'t-' + d.id">
+  <header class="rec-head">
+    <div class="id-line"><span class="mono">{{ d.id }}</span></div>
+    <h2 [id]="'t-' + d.id" tabindex="-1" [class.dim]="d.status === 'Superseded' || d.status === 'Withdrawn'">{{ d.title }}</h2>
+    <div class="meta-line">
+      <app-status-pill [status]="d.status" [note]="d.statusNote" size="lg" />
+      @if (d.date) { <span class="mono">{{ d.date }}</span> }
+      @if (d.stage) { <span>Stage {{ d.stage }}</span> }
+      @if (d.tags.length) { <span>{{ tagLine() }}</span> }
+      @if (d.briefConflict) { <span class="warn">Pulls against the brief (decided on purpose)</span> }
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" (click)="analyze()" [disabled]="analysis().state === 'loading'">
+        @if (analysis().state === 'loading') { <span class="spinner"></span> Analyzing } @else { Analyze decision }
+      </button>
+      <button #statusBtn class="btn" (click)="openStatus()">Change status</button>
+      <a class="btn btn-ghost" [href]="d.url" target="_blank" rel="noopener"><app-icon name="github" /> Open on GitHub</a>
+    </div>
+  </header>
 
   @if (successors().length) {
-    <div class="banner superseded">
-      <app-icon name="arrowRight" [size]="18" />
-      <div>
-        <b>Superseded.</b> This decision was replaced by
-        @for (s of successors(); track s.id; let last = $last) {
-          <a [routerLink]="['/r', repo(), s.id]" class="sref"><span class="mono">{{ s.id }}</span> {{ s.title }}</a>@if (!last) {, }
-        }
-      </div>
+    <div class="note superseded">
+      <b>Superseded.</b> Replaced by
+      @for (s of successors(); track s.id; let last = $last) {
+        <a [routerLink]="['/r', repo(), s.id]"><span class="mono">{{ s.id }}</span> {{ s.title }}</a>@if (!last) {, }
+      }.
     </div>
   }
   @if (predecessors().length) {
-    <div class="banner replaces">
-      <app-icon name="link" [size]="16" />
-      <div>
-        Replaces
-        @for (p of predecessors(); track p.id; let last = $last) {
-          <a [routerLink]="['/r', repo(), p.id]" class="sref"><span class="mono">{{ p.id }}</span> {{ p.title }}</a>@if (!last) {, }
-        }
-      </div>
+    <div class="note">
+      Replaces
+      @for (p of predecessors(); track p.id; let last = $last) {
+        <a [routerLink]="['/r', repo(), p.id]"><span class="mono">{{ p.id }}</span> {{ p.title }}</a>@if (!last) {, }
+      }.
     </div>
   }
   @if (pendingChange(); as pc) {
-    <a class="banner pending" [href]="pc.url" target="_blank" rel="noopener">
-      <app-icon name="pr" [size]="16" />
-      <div>Pull request <b>#{{ pc.number }}</b> is open: {{ pc.from }} → <b>{{ pc.to }}</b>. Merge it to apply the change.</div>
-      <app-icon name="external" [size]="14" />
-    </a>
+    <div class="note pending">
+      Pull request <a [href]="pc.url" target="_blank" rel="noopener">#{{ pc.number }}</a> is open to change the status from {{ pc.from }} to <b>{{ pc.to }}</b>. Merge it on GitHub to apply the change.
+    </div>
   }
 
   <app-lineage [decision]="d" [all]="all()" [repo]="repo()" />
 
-  <div class="actions">
-    <button class="btn btn-primary" (click)="analyze()" [disabled]="analysis().state === 'loading'">
-      @if (analysis().state === 'loading') { <span class="spinner"></span> Analyzing… } @else { <app-icon name="sparkles" /> Analyze decision }
-    </button>
-    <button class="btn" (click)="openStatus()"><app-icon name="flag" /> Change status</button>
-    <a class="btn btn-ghost" [href]="d.url" target="_blank" rel="noopener"><app-icon name="github" /> View on GitHub</a>
-  </div>
-
   @switch (analysis().state) {
     @case ('loading') {
-      <div class="analyzing">
-        <div class="skeleton" style="height: 64px; width: 64px; border-radius: 50%"></div>
-        <div style="flex: 1"><div class="skeleton" style="height: 14px; width: 30%"></div><div class="skeleton" style="height: 14px; width: 70%; margin-top: 10px"></div></div>
+      <div class="analysis-ph surface" aria-busy="true">
+        <div class="skeleton" style="height: 16px; width: 30%"></div>
+        <div class="skeleton" style="height: 14px; width: 70%; margin-top: 12px"></div>
+        <div class="skeleton" style="height: 14px; width: 55%; margin-top: 8px"></div>
       </div>
     }
     @case ('done') {
       @if (analysis(); as a) { @if (a.state === 'done') { <app-analysis-panel [analysis]="a.data" [repo]="repo()" /> } }
     }
     @case ('error') {
-      @if (analysis(); as a) { @if (a.state === 'error') { <p class="err"><app-icon name="alert" [size]="14" /> {{ a.message }}</p> } }
+      @if (analysis(); as a) { @if (a.state === 'error') { <div class="gap"><app-error-note [error]="a.error" retryLabel="Retry analysis" (retry)="analyze()" /></div> } }
     }
   }
 
@@ -69,15 +63,15 @@
 
   @if (referencedBy().length) {
     <section class="refs">
-      <h4>Referenced by</h4>
-      <div class="ref-list">
+      <h3>Referenced by</h3>
+      <ul>
         @for (r of referencedBy(); track r.id) {
-          <a [routerLink]="['/r', repo(), r.id]" class="ref"><span class="mono">{{ r.id }}</span><span class="rt">{{ r.title }}</span><app-status-pill [status]="r.status" /></a>
+          <li><a [routerLink]="['/r', repo(), r.id]"><span class="mono">{{ r.id }}</span><span class="rt">{{ r.title }}</span></a><app-status-pill [status]="r.status" /></li>
         }
-      </div>
+      </ul>
     </section>
   }
-  <p class="path faint mono">{{ d.path }}</p>
+  <p class="meta path mono">{{ d.path }}</p>
 </article>
 
-<app-status-dialog [decision]="d" [repo]="repo()" [indexPath]="indexPath()" (created)="onCreated($event)" />
+<app-status-dialog [decision]="d" [repo]="repo()" [indexPath]="indexPath()" [returnFocus]="statusBtn" (created)="onCreated($event)" />

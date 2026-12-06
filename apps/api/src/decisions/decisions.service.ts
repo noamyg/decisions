@@ -27,7 +27,7 @@ export class DecisionsService {
 
   private async doScan(full: string): Promise<ScanResult> {
     const appRepos = await this.gh.appRepos();
-    if (this.gh.appConfigured && !appRepos.has(full.toLowerCase())) return { state: 'no-access', repo: full };
+    if (this.gh.appConfigured && !appRepos.has(full.toLowerCase())) return { state: 'no-access', repo: full, installUrl: this.gh.installUrl };
     const repo = await this.gh.request<GhRepo>(`/repos/${full}`);
     const branch = repo.default_branch;
     let paths: string[] = [];

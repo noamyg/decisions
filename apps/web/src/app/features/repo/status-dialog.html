@@ -1,58 +1,53 @@
-<dialog #dialog (click)="onBackdrop($event)" (cancel)="busy() && $event.preventDefault()" aria-labelledby="sd-title">
+<dialog #dialog class="sheet" [class.closing]="closing()" (click)="onBackdrop($event)" (cancel)="onCancel($event)" aria-labelledby="sd-title">
   <div class="panel">
+    <header>
+      <h2 id="sd-title">Change status of {{ decision().id }}</h2>
+      <button class="btn btn-ghost" (click)="close()" [disabled]="busy()">Close</button>
+    </header>
+
     @if (pr(); as p) {
-      <div class="done">
-        <div class="check"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" /><path d="m15 27 7 7 15-16" /></svg></div>
-        <h2>Pull request #{{ p.number }} opened</h2>
-        <p class="muted">
-          {{ decision().id }}: <b>{{ decision().status }}</b> → <b>{{ choice() }}</b>.
-          {{ p.asApp ? 'Opened by the GitHub App.' : 'Opened with the owner token.' }} Merge it to apply the change.
-        </p>
-        <div class="files">@for (f of p.files; track f) { <span class="mono">{{ f }}</span> }</div>
-        <div class="actions">
-          <button class="btn" (click)="close()">Done</button>
-          <a class="btn btn-primary" [href]="p.url" target="_blank" rel="noopener"><app-icon name="pr" /> View pull request</a>
-        </div>
+      <div class="body">
+        <p class="done"><b>Pull request #{{ p.number }} is open.</b> It changes {{ decision().id }} from {{ decision().status }} to {{ choice() }}. {{ p.asApp ? 'The GitHub App opened it.' : 'It was opened with the owner token.' }} Merge it on GitHub to apply the change.</p>
+        <ul class="files">@for (f of p.files; track f) { <li class="mono">{{ f }}</li> }</ul>
       </div>
+      <footer>
+        <button class="btn" (click)="close()">Close</button>
+        <a class="btn btn-primary" [href]="p.url" target="_blank" rel="noopener">Open pull request on GitHub</a>
+      </footer>
     } @else {
-      <header>
-        <div>
-          <h2 id="sd-title">Change status</h2>
-          <p class="muted"><span class="mono">{{ decision().id }}</span> · this opens a pull request. Only the status changes.</p>
-        </div>
-        <button class="btn btn-ghost btn-icon" (click)="close()" aria-label="Close" [disabled]="busy()"><app-icon name="x" /></button>
-      </header>
-
-      <div class="options" role="radiogroup">
-        @for (o of options(); track o.status) {
-          <button role="radio" class="opt" [class.on]="choice() === o.status" [disabled]="o.disabled" [attr.aria-checked]="choice() === o.status"
-            [style.--c]="o.color" (click)="choice.set(o.status)">
-            <span class="dot"></span>
-            <span class="name">{{ o.status }} @if (o.current) { <span class="cur">current</span> }</span>
-            <span class="hint">{{ o.hint }}</span>
-          </button>
-        }
-      </div>
-
-      @if (choice()) {
-        <div class="diff enter-fade">
-          <div class="file mono">{{ decision().path }}</div>
-          <div class="ln del mono">- status: "{{ decision().status }}"</div>
-          <div class="ln add mono">+ status: "{{ choice() }}"</div>
-          @if (indexPath()) {
-            <div class="file mono">{{ indexPath() }} <span class="faint">· status cell of the {{ decision().id }} row</span></div>
+      <div class="body">
+        <p class="muted intro">Opens a pull request that changes only the status. Nothing changes until you merge it.</p>
+        <fieldset>
+          <legend class="field-label">New status</legend>
+          @for (o of options(); track o.status) {
+            <label class="opt" [class.disabled]="o.disabled">
+              <input type="radio" name="status" [value]="o.status" [disabled]="o.disabled" [checked]="choice() === o.status" (change)="choice.set(o.status)" />
+              <span class="dot" [style.background]="o.color"></span>
+              <span class="name">{{ o.status }}@if (o.current) { <span class="cur"> (current)</span> }</span>
+              <span class="hint">{{ o.hint }}</span>
+            </label>
           }
-        </div>
-      }
-      @if (warning()) { <p class="warnmsg"><app-icon name="info" [size]="14" /> {{ warning() }}</p> }
-      @if (error()) { <p class="err"><app-icon name="alert" [size]="14" /> {{ error() }}</p> }
+        </fieldset>
 
-      <div class="actions">
-        <button class="btn btn-ghost" (click)="close()" [disabled]="busy()">Cancel</button>
-        <button class="btn btn-primary" (click)="submit()" [disabled]="!choice() || busy()">
-          @if (busy()) { <span class="spinner"></span> Opening PR… } @else { <app-icon name="pr" /> Open pull request }
-        </button>
+        <div class="diff" [class.empty]="!choice()" aria-live="polite">
+          <div class="file mono">{{ decision().path }}</div>
+          @if (choice()) {
+            <div class="ln del mono">- status: "{{ decision().status }}"</div>
+            <div class="ln add mono">+ status: "{{ choice() }}"</div>
+          } @else {
+            <div class="ln mono faint">Pick a status to preview the change.</div>
+          }
+          @if (indexPath()) { <div class="file mono">{{ indexPath() }} <span class="faint">(status cell of the {{ decision().id }} row)</span></div> }
+        </div>
+        @if (warning()) { <p class="warnmsg">{{ warning() }}</p> }
+        @if (error(); as err) { <div class="gap"><app-error-note [error]="err" /></div> }
       </div>
+      <footer>
+        <button class="btn" (click)="close()" [disabled]="busy()">Cancel</button>
+        <button class="btn btn-primary" (click)="submit()" [disabled]="!choice() || busy()">
+          @if (busy()) { <span class="spinner"></span> Opening pull request } @else { Open pull request }
+        </button>
+      </footer>
     }
   </div>
 </dialog>

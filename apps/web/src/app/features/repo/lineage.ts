@@ -12,7 +12,7 @@ interface Node { id: string; title: string; status: string; color: string; curre
   imports: [RouterLink],
   template: `
     @if (columns().length > 1) {
-      <div class="lineage">
+      <div class="lineage" role="group" aria-label="Supersede chain">
         @for (col of columns(); track $index; let last = $last) {
           <div class="col">
             @for (n of col; track n.id) {
@@ -28,26 +28,27 @@ interface Node { id: string; title: string; status: string; color: string; curre
             }
           </div>
           @if (!last) {
-            <svg class="arrow" viewBox="0 0 40 12" aria-hidden="true"><path d="M0 6h36M31 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <svg class="arrow" viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h20M15 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
           }
         }
       </div>
     }`,
   styles: `
-    .lineage { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; row-gap: 8px; padding: 4px 2px 6px; }
-    .col { display: flex; flex-direction: column; gap: 6px; }
-    .arrow { width: 28px; flex: none; color: var(--text-3); }
+    .lineage { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
+    .col { display: flex; flex-direction: column; gap: 8px; }
+    .arrow { width: 24px; flex: none; color: var(--text-3); }
     .node {
-      display: flex; flex-direction: column; gap: 2px; width: 168px; padding: 9px 12px; border-radius: 12px;
-      background: color-mix(in srgb, var(--c) 8%, rgba(255,255,255,.02)); border: 1px solid color-mix(in srgb, var(--c) 28%, transparent);
-      transition: transform .3s var(--ease), border-color .3s;
+      display: flex; flex-direction: column; gap: 2px; width: 184px; padding: 8px 12px; border-radius: var(--radius);
+      background: var(--l2); border: 1px solid var(--border); border-left: 2px solid var(--c);
+      transition: background-color var(--t-1) var(--ease-out);
     }
-    a.node:hover { transform: translateY(-2px); border-color: var(--c); }
-    .node .mono { color: var(--c); font-weight: 600; }
-    .nt { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .current { box-shadow: 0 0 0 1px var(--c), 0 10px 30px -10px var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
+    a.node:hover { background: var(--l3); }
+    .node .mono { font-size: var(--fs-meta); color: var(--text-2); }
+    .nt { font-size: var(--fs-meta); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    a.node .nt { color: var(--accent-text); }
+    .current { background: var(--selected); border-color: var(--border-l2); border-left-color: var(--c); }
     .current .nt { color: var(--text); }
-    .missing { opacity: .55; border-style: dashed; }
+    .missing { border-style: dashed; }
   `,
 })
 export class Lineage {

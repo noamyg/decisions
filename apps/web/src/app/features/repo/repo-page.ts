@@ -1,32 +1,38 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Decision, STATUSES } from '../../core/models';
 import { RepoStore } from '../../core/repo-store';
 import { statusMeta } from '../../core/status';
+import { ErrorNote } from '../../shared/error-note';
 import { Icon } from '../../shared/icon';
-import { countByStatus } from '../../shared/status-bar';
 import { StatusPill } from '../../shared/status-pill';
+import { countByStatus } from '../../shared/status-bar';
 import { DecisionDetail } from './decision-detail';
 import { RepoOverview } from './repo-overview';
 
+/** Page pattern: Split Pane (page-patterns #8): compact list left, record detail right. */
 @Component({
   selector: 'app-repo-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Icon, StatusPill, DecisionDetail, RepoOverview],
+  imports: [RouterLink, Icon, StatusPill, ErrorNote, DecisionDetail, RepoOverview],
   templateUrl: './repo-page.html',
   styleUrl: './repo-page.scss',
-  host: { '(document:keydown)': 'onKey($event)' },
+  host: { '(document:keydown)': 'onKey($event)', '(document:click)': 'onDocClick($event)' },
 })
 export class RepoPage {
   private readonly store = inject(RepoStore);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
 
-  /** Route params, bound by withComponentInputBinding. */
+  /** Route params (withComponentInputBinding). */
   readonly repo = input.required<string>();
   readonly id = input<string | undefined>();
 
   private readonly searchBox = viewChild<ElementRef<HTMLInputElement>>('searchBox');
   private readonly listEl = viewChild<ElementRef<HTMLElement>>('list');
+  private readonly filtersBtn = viewChild<ElementRef<HTMLButtonElement>>('filtersBtn');
+  private readonly filtersPanel = viewChild<ElementRef<HTMLElement>>('filtersPanel');
+  private readonly detailEl = viewChild<ElementRef<HTMLElement>>('detail');
 
   protected readonly scan = computed(() => this.store.scan(this.repo())());
   protected readonly result = computed(() => this.scan().result);
@@ -37,59 +43,86 @@ export class RepoPage {
 
   protected readonly query = signal('');
   protected readonly statusFilter = signal<Set<string>>(new Set());
-  protected readonly tagFilter = signal<string | null>(null);
-  protected readonly sortDesc = signal(true);
+  protected readonly tagFilter = signal<Set<string>>(new Set());
+  protected readonly filtersOpen = signal(false);
 
   protected readonly counts = computed(() => countByStatus(this.all()));
-  protected readonly statusChips = computed(() => {
+  protected readonly statusOptions = computed(() => {
     const c = this.counts();
     return [...STATUSES, ...Object.keys(c).filter((k) => !(STATUSES as readonly string[]).includes(k))]
       .filter((s) => c[s])
       .map((s) => ({ status: s, count: c[s], color: statusMeta(s).color }));
   });
-  protected readonly tags = computed(() => {
+  protected readonly tagOptions = computed(() => {
     const m = new Map<string, number>();
     for (const d of this.all()) for (const t of d.tags) m.set(t, (m.get(t) ?? 0) + 1);
-    return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 14);
+    return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   });
+  protected readonly activeFilterCount = computed(() => this.statusFilter().size + this.tagFilter().size);
 
+  /** Newest first: the default order, no sort control (split-pane lists have none). */
   protected readonly filtered = computed(() => {
     const q = this.query().trim().toLowerCase();
     const sf = this.statusFilter();
     const tf = this.tagFilter();
-    const list = this.all().filter(
-      (d) =>
-        (!sf.size || sf.has(d.status)) &&
-        (!tf || d.tags.includes(tf)) &&
-        (!q || d.id.toLowerCase().includes(q) || d.title.toLowerCase().includes(q) || d.tags.some((t) => t.toLowerCase().includes(q)) || d.body.toLowerCase().includes(q)),
-    );
-    return this.sortDesc() ? [...list].reverse() : list;
+    return this.all()
+      .filter(
+        (d) =>
+          (!sf.size || sf.has(d.status)) &&
+          (!tf.size || d.tags.some((t) => tf.has(t))) &&
+          (!q || d.id.toLowerCase().includes(q) || d.title.toLowerCase().includes(q) || d.tags.some((t) => t.toLowerCase().includes(q)) || d.body.toLowerCase().includes(q)),
+      )
+      .reverse();
   });
 
   protected readonly selected = computed(() => this.all().find((d) => d.id === this.id()) ?? null);
 
+  protected readonly summary = computed(() => {
+    const r = this.result();
+    if (r?.state !== 'ok') return '';
+    const dirs = r.sources.map((s) => s.dir).join(', ');
+    return `${r.decisions.length} decisions in ${dirs} on ${r.branch}.`;
+  });
+
   constructor() {
-    // Keep the selected row in view when navigating with the keyboard or via links.
     effect(() => {
       const id = this.id();
       const el = this.listEl()?.nativeElement;
       if (!id || !el) return;
-      queueMicrotask(() => el.querySelector(`[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+      queueMicrotask(() => el.querySelector(`[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' }));
     });
   }
 
-  protected toggleStatus(s: string) {
-    this.statusFilter.update((set) => {
-      const next = new Set(set);
-      next.has(s) ? next.delete(s) : next.add(s);
+  protected toggle(set: 'status' | 'tag', value: string) {
+    const sig = set === 'status' ? this.statusFilter : this.tagFilter;
+    sig.update((s) => {
+      const next = new Set(s);
+      next.has(value) ? next.delete(value) : next.add(value);
       return next;
     });
   }
 
   protected clearFilters() {
     this.statusFilter.set(new Set());
-    this.tagFilter.set(null);
+    this.tagFilter.set(new Set());
     this.query.set('');
+  }
+
+  protected toggleFilters() {
+    const open = !this.filtersOpen();
+    this.filtersOpen.set(open);
+    if (open) afterNextRender(() => this.filtersPanel()?.nativeElement.querySelector<HTMLInputElement>('input')?.focus(), { injector: this.injector });
+  }
+
+  private closeFilters(restoreFocus: boolean) {
+    if (!this.filtersOpen()) return;
+    this.filtersOpen.set(false);
+    if (restoreFocus) this.filtersBtn()?.nativeElement.focus();
+  }
+
+  protected onDocClick(e: MouseEvent) {
+    const t = e.target as Node;
+    if (this.filtersOpen() && !this.filtersPanel()?.nativeElement.contains(t) && !this.filtersBtn()?.nativeElement.contains(t)) this.closeFilters(false);
   }
 
   protected refresh() {
@@ -98,25 +131,32 @@ export class RepoPage {
 
   protected onKey(e: KeyboardEvent) {
     const target = e.target as HTMLElement;
-    const typing = /INPUT|TEXTAREA|SELECT/.test(target.tagName) || target.isContentEditable;
+    const typing = /INPUT|TEXTAREA|SELECT/.test(target.tagName) && (target as HTMLInputElement).type !== 'checkbox';
+    if (e.key === 'Escape' && this.filtersOpen()) {
+      this.closeFilters(true);
+      return;
+    }
     if (e.key === '/' && !typing) {
       e.preventDefault();
       this.searchBox()?.nativeElement.focus();
       return;
     }
-    if (e.key === 'Escape' && typing) {
-      (target as HTMLInputElement).blur();
-      return;
-    }
-    if (typing || document.querySelector('dialog[open]')) return;
-    if (e.key === 'j' || e.key === 'k' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (typing || this.filtersOpen() || document.querySelector('dialog[open]')) return;
+    const inList = !!this.listEl()?.nativeElement.contains(target) || target === document.body;
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'j' || e.key === 'k') && inList) {
       const list = this.filtered();
       if (!list.length) return;
       e.preventDefault();
       const i = list.findIndex((d) => d.id === this.id());
-      const next = e.key === 'j' || e.key === 'ArrowDown' ? Math.min(list.length - 1, i + 1) : Math.max(0, i < 0 ? 0 : i - 1);
-      this.router.navigate(['/r', this.repo(), list[next].id]);
+      const down = e.key === 'ArrowDown' || e.key === 'j';
+      const next = list[down ? Math.min(list.length - 1, i + 1) : Math.max(0, i < 0 ? 0 : i - 1)];
+      this.router.navigate(['/r', this.repo(), next.id]).then(() => this.listEl()?.nativeElement.querySelector<HTMLElement>(`[data-id="${next.id}"]`)?.focus());
+    } else if (e.key === 'Enter' && inList && this.id() && target.dataset['id'] === this.id()) {
+      // Enter on the selected row moves focus into the detail pane.
+      e.preventDefault();
+      this.detailEl()?.nativeElement.querySelector<HTMLElement>('h2')?.focus();
+    } else if (e.key === 'Escape' && this.id()) {
+      this.router.navigate(['/r', this.repo()]);
     }
-    if (e.key === 'Escape' && this.id()) this.router.navigate(['/r', this.repo()]);
   }
 }
