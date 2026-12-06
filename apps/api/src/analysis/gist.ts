@@ -9,7 +9,8 @@ import { MD_LINK, UNSAFE_CHARS } from '../github/safe-text.js';
  *   1. the first content under a decision-like heading;
  *   2. the content of a decision-like bold label;
  *   3. the first paragraph or bullet that isn't the requester's quote, context, findings or a note;
- *   4. the title.
+ *   4. the latest "Update:" line, which holds the outcome when every other line is context;
+ *   5. nothing. The title is never returned: it is already on screen, so repeating it says nothing.
  * The result is plain text: markup removed, at most two sentences and MAX characters.
  */
 const MAX = 260;
@@ -17,6 +18,7 @@ const MAX = 260;
 const DECISION_HEADING = /^(the )?(decision|decided|outcome|what we decided|resolution|the rule|rule)\b/i;
 const PREFER_LABEL = /^(decided|decision|the decision|proposed|now|the gate|the rule|rule|we decided|outcome|resolution|in short|summary|tl;?dr)\b/i;
 const SKIP_LABEL = /^(noam|context|found|background|why|problem|question|questions|note|notes|asked|request|requested|evidence|rejected|alternatives|consequences|updates?|open question|brief|gap|options|conflict|to decide|cause|symptom)\b/i;
+const UPDATE_LABEL = /^updates?$/i;
 /** Meta lines about other decisions, not about what this one does. */
 const META_LINE = /^(revises|amends|replaces|supersedes|same (format )?as|see|decided in)\b/i;
 /** An option that lost ("WhatsApp — rejected: …") describes what was not chosen. */
@@ -143,7 +145,7 @@ export function gistOf(d: Pick<Decision, 'title' | 'body'>): string {
   for (let i = 0; i < bs.length; i++) {
     if (bs[i].kind !== 'heading' || !DECISION_HEADING.test(plain(bs[i].text))) continue;
     for (let j = i + 1; j < bs.length && bs[j].kind !== 'heading'; j++) {
-      if (content(bs[j]) && usable(bs[j].text) && !isItalicNote(bs[j].text)) return finish(stripPreferLabel(bs[j].text));
+      if (content(bs[j]) && usable(bs[j].text) && !isItalicNote(bs[j].text)) return notTitle(finish(stripPreferLabel(bs[j].text)), d.title);
     }
   }
 
@@ -152,9 +154,9 @@ export function gistOf(d: Pick<Decision, 'title' | 'body'>): string {
     if (!content(bs[i])) continue;
     const l = label(bs[i].text);
     if (!l || !PREFER_LABEL.test(l.name)) continue;
-    if (usable(l.rest)) return finish(l.rest);
+    if (usable(l.rest)) return notTitle(finish(l.rest), d.title);
     for (let j = i + 1; j < bs.length && bs[j].kind !== 'heading'; j++) {
-      if (content(bs[j]) && usable(bs[j].text)) return finish(stripPreferLabel(bs[j].text));
+      if (content(bs[j]) && usable(bs[j].text)) return notTitle(finish(stripPreferLabel(bs[j].text)), d.title);
     }
   }
 
@@ -168,12 +170,27 @@ export function gistOf(d: Pick<Decision, 'title' | 'body'>): string {
     if (skipping || !content(b) || isItalicNote(b.text)) continue;
     const l = label(b.text);
     if (l && SKIP_LABEL.test(l.name)) continue;
-    if (usable(b.text)) return finish(b.text);
+    if (usable(b.text)) return notTitle(finish(b.text), d.title);
   }
 
-  // 4. Nothing better: the title is already phrased as the decision.
-  return clip(plain(d.title));
+  // 4. Only context, options and updates: the latest update says where the decision landed.
+  for (let i = bs.length - 1; i >= 0; i--) {
+    if (!content(bs[i])) continue;
+    const l = label(bs[i].text);
+    if (l && UPDATE_LABEL.test(l.name) && usable(l.rest)) return notTitle(finish(l.rest), d.title);
+  }
+
+  // 5. Nothing usable. An empty summary is not shown; the title is already on screen.
+  return '';
 }
+
+/** True when a summary only restates the title (case, markup and punctuation aside). */
+export function repeatsTitle(gist: string, title: string): boolean {
+  const norm = (t: string) => plain(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return norm(gist) === norm(title);
+}
+
+const notTitle = (gist: string, title: string) => (repeatsTitle(gist, title) ? '' : gist);
 
 function stripPreferLabel(text: string): string {
   const l = label(text);
