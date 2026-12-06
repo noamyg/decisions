@@ -13,7 +13,7 @@
   - **No decision log**, when no `D-NNN-*.md` files are found;
   - otherwise a status bar. The per-status numbers (and the total) appear only when the bar is hovered or focused.
 - **Decision log page** (`/r/:owner/:repo`). Shows all decisions with ranked search (`/`): an ID such as `D-111` jumps to that decision, other decisions that mention it can be shown on request, words match in any order by prefix with small typos tolerated, `"phrases"` match exactly, and matches are highlighted. It also has status and tag filters, and keyboard navigation (`j`/`k`/`esc`). With nothing selected, it shows an overview: a status donut, "worth a look" flags and the most recent decisions.
-- **Decision detail** (`/r/:owner/:repo/:id`). Shows the status, date, tags, brief-conflict flag and rendered body. Links to other decisions open in the app.
+- **Decision detail** (`/r/:owner/:repo/:id`). Shows the status, date, tags and rendered body. Links to other decisions open in the app.
   - **Supersede links are explicit**: a "Superseded by …" banner, a "Replaces …" banner, a lineage strip of the chain, and "Referenced by".
 - **Change status.** Pick a status. A preview shows the exact diff, then a **pull request is opened by the GitHub App** that changes only the status ([D-010](decisions/D-010-github-app-is-the-access-boundary-and-the-pr-author.md), brief #2). A decision that has `superseded_by` must stay `Superseded`, so other statuses are disabled for it.
 - **Analyze.** Opens with one or two sentences on what the decision does, then lists conflicts with other decisions (contradiction, overlap, broken supersede link, stale reference), and runs best-practice checks with a score ([D-011](decisions/D-011-analysis-is-provider-agnostic-built-in-rules-optional-llm.md)).
