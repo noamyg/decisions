@@ -1,0 +1,48 @@
+<header class="bar">
+  <div class="inner">
+    <a routerLink="/" class="brand" aria-label="Decisions Lens home"><app-logo /></a>
+    <span class="spacer"></span>
+    @if (apiDown()) {
+      <button class="api down" (click)="ping()" title="Retry"><span class="dot"></span> API offline</button>
+    } @else if (me()) {
+      <span class="api up" [title]="apiUrl"><span class="dot"></span> localhost API</span>
+    }
+    @if (me(); as m) {
+      <a class="user" [href]="'https://github.com/' + m.login" target="_blank" rel="noopener">
+        <img [src]="'https://github.com/' + m.login + '.png?size=64'" alt="" width="28" height="28" />
+        <span>{{ m.login }}</span>
+      </a>
+    }
+  </div>
+</header>
+
+@if (apiDown()) {
+  <div class="offline enter-pop">
+    <div class="glass box">
+      <app-icon name="alert" [size]="20" />
+      <div>
+        <b>The local API isn’t running.</b>
+        <p class="muted">Decisions Lens reads GitHub through a NestJS API on your machine. From the repo root, run <span class="kbd">npm run api</span>, then retry.</p>
+      </div>
+      <button class="btn btn-sm" (click)="ping()"><app-icon name="refresh" /> Retry</button>
+    </div>
+  </div>
+}
+
+<div class="page">
+  <router-outlet />
+</div>
+
+<div class="toasts" aria-live="polite">
+  @for (t of toasts.toasts(); track t.id) {
+    <div class="toast glass" [class]="'toast glass ' + t.kind" animate.enter="enter-rise" animate.leave="leave-drop">
+      <app-icon [name]="t.kind === 'error' ? 'alert' : t.kind === 'success' ? 'check' : 'info'" [size]="18" />
+      <div class="tb">
+        <b>{{ t.title }}</b>
+        @if (t.body) { <span>{{ t.body }}</span> }
+        @if (t.link) { <a [href]="t.link.href" target="_blank" rel="noopener">{{ t.link.label }} <app-icon name="external" [size]="12" /></a> }
+      </div>
+      <button class="btn btn-ghost btn-icon btn-sm" (click)="toasts.dismiss(t.id)" aria-label="Dismiss"><app-icon name="x" [size]="14" /></button>
+    </div>
+  }
+</div>

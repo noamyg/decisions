@@ -1,0 +1,63 @@
+:host { display: block; padding-bottom: 32px; }
+.top { display: flex; align-items: center; gap: 16px; padding: 26px 0 18px; }
+.title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+h1 { margin: 0; font-size: 28px; letter-spacing: -.03em; font-weight: 800; }
+.src { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.spin { animation: spin .8s linear infinite; }
+
+.layout { display: grid; grid-template-columns: minmax(320px, 420px) 1fr; gap: 16px; height: calc(100vh - 150px); min-height: 520px; }
+.list-col { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.detail-col { min-height: 0; overflow: auto; padding: 32px 36px; scroll-behavior: smooth; }
+.row-ph { height: 64px; margin: 10px 14px; }
+
+.filters { padding: 14px 14px 10px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+.search { position: relative; }
+.si { position: absolute; left: 13px; top: 12px; color: var(--text-3); }
+.hint { position: absolute; right: 10px; top: 10px; }
+.chips, .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 99px; cursor: pointer;
+  font: 600 12px var(--font); color: var(--text-2); background: var(--surface); border: 1px solid var(--border);
+  transition: all .25s var(--ease);
+}
+.chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.chip .n { font-variant-numeric: tabular-nums; color: var(--text-3); }
+.chip:hover { border-color: color-mix(in srgb, var(--c) 45%, transparent); color: var(--text); }
+.chip.on { color: var(--text); background: color-mix(in srgb, var(--c) 16%, transparent); border-color: color-mix(in srgb, var(--c) 55%, transparent); transform: translateY(-1px); }
+.chip.on .n { color: var(--text-2); }
+.tags .tag { cursor: pointer; transition: all .2s; }
+.tags .tag:hover { color: var(--text); }
+.tags .tag.on { color: #fff; background: rgba(139, 92, 246, .25); border-color: rgba(139, 92, 246, .55); }
+.list-meta { display: flex; gap: 12px; font-size: 12px; align-items: center; }
+.link { border: 0; background: none; color: #c4b5fd; font: 600 12px var(--font); cursor: pointer; padding: 0; }
+.sort { margin-left: auto; color: var(--text-2); }
+
+.list { flex: 1; overflow: auto; padding: 6px; }
+.row {
+  position: relative; display: block; padding: 11px 12px 11px 16px; border-radius: 12px; margin-bottom: 2px;
+  transition: background .2s, transform .25s var(--ease);
+}
+.row:hover { background: var(--surface-2); }
+.row.active { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 14%, transparent), rgba(255,255,255,.03)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent) inset; }
+.rail { position: absolute; left: 5px; top: 12px; bottom: 12px; width: 3px; border-radius: 3px; background: var(--c); opacity: .35; transition: opacity .25s, transform .3s var(--spring); transform: scaleY(.6); }
+.row:hover .rail { opacity: .7; transform: none; }
+.row.active .rail { opacity: 1; transform: none; box-shadow: 0 0 12px var(--c); }
+.row-top { display: flex; align-items: center; gap: 8px; }
+.id { color: var(--text-2); }
+.warn { color: var(--warn); font-size: 13px; }
+.spacer { flex: 1; }
+.row-title { margin-top: 5px; font-size: 13.5px; font-weight: 550; line-height: 1.4; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.row-title.struck { color: var(--text-2); }
+.row-link { margin-top: 5px; display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--s-superseded); }
+.none { padding: 40px 16px; text-align: center; font-size: 13.5px; }
+.keys { padding: 8px 14px; border-top: 1px solid var(--border); font-size: 11.5px; display: flex; gap: 6px; align-items: center; }
+
+.notice { display: flex; gap: 18px; align-items: flex-start; padding: 28px; max-width: 640px; margin-top: 20px; color: var(--accent-2); }
+.notice div { color: var(--text); }
+.notice p { margin: 4px 0 0; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; height: auto; }
+  .list-col { max-height: 55vh; }
+  .detail-col { padding: 22px; }
+}

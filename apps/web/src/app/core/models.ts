@@ -1,0 +1,82 @@
+export const STATUSES = ['Decided', 'Proposed', 'Open', 'Superseded', 'Withdrawn', 'Closed'] as const;
+export type Status = (typeof STATUSES)[number];
+
+export interface Decision {
+  id: string;
+  title: string;
+  status: string;
+  statusNote: string | null;
+  date: string | null;
+  stage: string | null;
+  supersedes: string[];
+  supersededBy: string[];
+  briefConflict: boolean;
+  tags: string[];
+  body: string;
+  file: string;
+  path: string;
+  url: string;
+}
+
+export interface DecisionSource {
+  dir: string;
+  indexPath: string | null;
+  count: number;
+}
+
+export type ScanResult =
+  | { state: 'no-access'; repo: string }
+  | { state: 'empty'; repo: string; branch: string }
+  | { state: 'ok'; repo: string; branch: string; sources: DecisionSource[]; decisions: Decision[]; scannedAt: string };
+
+export interface RepoSummary {
+  name: string;
+  fullName: string;
+  private: boolean;
+  description: string | null;
+  language: string | null;
+  pushedAt: string;
+  url: string;
+  archived: boolean;
+  fork: boolean;
+  appAccess: boolean;
+}
+
+export interface RepoList {
+  appConfigured: boolean;
+  installUrl: string | null;
+  repos: RepoSummary[];
+}
+
+export interface ConflictFinding {
+  id: string;
+  title: string;
+  status: string;
+  kind: 'contradiction' | 'overlap' | 'link' | 'stale-reference';
+  severity: 'high' | 'medium' | 'low';
+  reason: string;
+}
+
+export interface PracticeFinding {
+  practice: string;
+  verdict: 'pass' | 'warn' | 'fail';
+  note: string;
+}
+
+export interface Analysis {
+  decisionId: string;
+  engine: string;
+  score: number;
+  summary: string;
+  conflicts: ConflictFinding[];
+  practices: PracticeFinding[];
+  generatedAt: string;
+}
+
+export interface StatusPr {
+  url: string;
+  number: number;
+  branch: string;
+  files: string[];
+  asApp: boolean;
+}

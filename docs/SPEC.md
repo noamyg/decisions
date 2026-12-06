@@ -1,0 +1,29 @@
+# Spec — v1
+
+> What is built, in the user's terms. Every section cites the decisions behind it (D-xxx).
+> Serves [BRIEF.md](BRIEF.md).
+
+## 1. Users and surfaces
+- **One user for now: the owner (noamyg)** ([D-009](decisions/D-009-phase-1-auth-is-the-owners-env-token-github-sign-in-is-phase-2.md)). No sign-in screen. The local API acts as noamyg.
+- **Web UI** (Angular), served from GitHub Pages or `ng serve`. It talks to the API on `http://localhost:3000` ([D-008](decisions/D-008-stack-angular-ui-on-github-pages-nestjs-api-on-localhost.md)).
+
+## 2. Inputs and behaviour
+- **Repositories page.** Lists every repository noamyg owns. For each one it shows:
+  - **No app access**, when the Decisions Lens GitHub App is not installed on it, with a "Grant access" link ([D-010](decisions/D-010-github-app-is-the-access-boundary-and-the-pr-author.md));
+  - **No decision log**, when no `D-NNN-*.md` files are found;
+  - otherwise the count of decisions, the count of active ones, and a status bar.
+- **Decision log page** (`/r/:repo`). Shows all decisions with search (`/`), status and tag filters, and keyboard navigation (`j`/`k`/`esc`). With nothing selected, it shows an overview: a status donut, "worth a look" flags and the most recent decisions.
+- **Decision detail** (`/r/:repo/:id`). Shows the status, date, tags, brief-conflict flag and rendered body. Links to other decisions open in the app.
+  - **Supersede links are explicit**: a "Superseded by …" banner, a "Replaces …" banner, a lineage strip of the chain, and "Referenced by".
+- **Change status.** Pick a status. A preview shows the exact diff, then a **pull request is opened by the GitHub App** that changes only the status ([D-010](decisions/D-010-github-app-is-the-access-boundary-and-the-pr-author.md), brief #2). A decision that has `superseded_by` must stay `Superseded`, so other statuses are disabled for it.
+- **Analyze.** Lists conflicts with other decisions (contradiction, overlap, broken supersede link, stale reference), and runs best-practice checks with a score ([D-011](decisions/D-011-analysis-is-provider-agnostic-built-in-rules-optional-llm.md)).
+
+## 3. Failure handling
+- **API not running:** a banner in the UI explains how to start it, with a Retry button.
+- **GitHub errors:** shown inline, with GitHub's message (no secrets).
+- **The status PR fails:** the dialog stays open and shows the error, and nothing is half-written. The branch is created only after the commit exists.
+
+## 4. Out of scope (with reason)
+- Sign-in for other users, and the custom domain: Phase 2 ([D-009](decisions/D-009-phase-1-auth-is-the-owners-env-token-github-sign-in-is-phase-2.md), [D-013](decisions/D-013-custom-domain-decisions-noamyg-com-is-deferred-to-phase-2.md)).
+- Editing anything besides the status: brief #2.
+- Hosting the API anywhere but localhost: brief #3.

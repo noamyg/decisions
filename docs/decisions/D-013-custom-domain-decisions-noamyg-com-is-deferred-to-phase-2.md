@@ -1,0 +1,19 @@
+---
+id: "D-013"
+title: "Custom domain decisions.noamyg.com is deferred to Phase 2"
+status: "Proposed"
+status_note: null
+date: "2026-12-06"
+stage: null
+supersedes: []
+superseded_by: []
+brief_conflict: false
+tags: ["hosting", "scope"]
+---
+
+# D-013 — Domain deferred · Proposed
+
+Context: Noam: "what I wrote earlier about the domain keep for next milestone".
+
+- **Proposed:** the UI is served on `https://noamyg.github.io/decisions/` for now. M2 adds a `CNAME` for `decisions.noamyg.com`, together with GitHub sign-in (see D-009).
+- **Open question for M2:** whether the API moves off localhost at the same time. The domain is only useful to others once it does.

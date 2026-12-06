@@ -1,0 +1,32 @@
+:host { display: block; max-width: 900px; }
+.meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.big-id { font-size: 15px; font-weight: 600; color: var(--text-2); padding: 4px 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); }
+.flag { font-size: 12.5px; font-weight: 600; color: var(--warn); }
+.date { font-size: 13px; }
+h2 { margin: 16px 0 10px; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.2; letter-spacing: -.03em; font-weight: 750; }
+h2.struck { color: var(--text-2); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.banner { display: flex; align-items: flex-start; gap: 12px; margin-top: 16px; padding: 14px 16px; border-radius: 14px; font-size: 14px; line-height: 1.5; }
+.banner app-icon { margin-top: 2px; }
+.superseded { border: 1px solid rgba(167, 139, 250, .45); background: linear-gradient(90deg, rgba(167, 139, 250, .16), rgba(167, 139, 250, .04)); color: #ddd6fe; box-shadow: 0 10px 40px -20px rgba(167,139,250,.8); }
+.replaces { border: 1px solid var(--border); background: var(--surface); color: var(--text-2); }
+.pending { border: 1px solid rgba(34, 211, 238, .35); background: rgba(34, 211, 238, .07); color: #a5f3fc; transition: background .2s; }
+.pending:hover { background: rgba(34, 211, 238, .12); }
+.pending div { flex: 1; }
+.sref { color: #fff; font-weight: 600; border-bottom: 1px solid rgba(255,255,255,.3); transition: border-color .2s; }
+.sref:hover { border-color: #fff; }
+.sref .mono { color: #c4b5fd; }
+
+app-lineage { display: block; margin-top: 18px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-bottom: 4px; }
+.analyzing { display: flex; gap: 18px; align-items: center; margin-top: 18px; padding: 20px; border-radius: 16px; border: 1px solid var(--border); }
+.err { display: flex; gap: 8px; align-items: center; color: var(--danger); font-size: 13.5px; }
+.body { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--border); }
+.refs { margin-top: 30px; }
+.refs h4 { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--text-3); margin: 0 0 10px; }
+.ref-list { display: flex; flex-direction: column; }
+.ref { display: grid; grid-template-columns: 60px 1fr auto; gap: 12px; align-items: center; padding: 8px 10px; border-radius: 10px; font-size: 13.5px; transition: background .2s; }
+.ref:hover { background: var(--surface-2); }
+.rt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.path { margin-top: 30px; font-size: 12px; }

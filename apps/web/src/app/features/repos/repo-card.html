@@ -1,0 +1,52 @@
+@let r = repo();
+@if (hasLog()) {
+  <a class="card glass has-log" [routerLink]="['/r', r.name]">
+    <ng-container [ngTemplateOutlet]="head" />
+    <div class="stats">
+      <div class="big">{{ decisions().length }}<span>decisions</span></div>
+      <div class="side">
+        <span><b>{{ active() }}</b> active</span>
+        @if (latest()) { <span class="faint">latest {{ latest() }}</span> }
+      </div>
+    </div>
+    <app-status-bar [counts]="counts()" />
+    <div class="cta">Open log <app-icon name="arrowRight" /></div>
+  </a>
+} @else {
+  <div class="card glass" [class.dim]="!r.appAccess || result()?.state === 'empty'">
+    <ng-container [ngTemplateOutlet]="head" />
+    @if (!r.appAccess) {
+      <div class="state">
+        <span class="badge lock"><app-icon name="lock" [size]="13" /> No app access</span>
+        <p class="muted">The GitHub App can’t read this repository.</p>
+        @if (installUrl()) {
+          <a class="btn btn-sm" [href]="installUrl()" target="_blank" rel="noopener">Grant access <app-icon name="external" [size]="13" /></a>
+        }
+      </div>
+    } @else if (scan()?.loading) {
+      <div class="state">
+        <div class="skeleton" style="height: 34px; width: 46%"></div>
+        <div class="skeleton" style="height: 6px; width: 100%; margin-top: 14px"></div>
+      </div>
+    } @else if (scan()?.error) {
+      <div class="state"><span class="badge err"><app-icon name="alert" [size]="13" /> Scan failed</span><p class="muted small">{{ scan()?.error }}</p></div>
+    } @else {
+      <div class="state">
+        <span class="badge none"><app-icon name="folder" [size]="13" /> No decision log</span>
+        <p class="muted">No <span class="mono">D-NNN-*.md</span> files found.</p>
+      </div>
+    }
+  </div>
+}
+
+<ng-template #head>
+  <div class="head">
+    <div class="name">
+      <app-icon [name]="r.private ? 'lock' : 'globe'" [size]="14" />
+      <span>{{ r.name }}</span>
+    </div>
+    @if (r.language) { <span class="lang">{{ r.language }}</span> }
+  </div>
+  <p class="desc">{{ r.description || 'No description' }}</p>
+  <div class="meta faint">Pushed {{ pushed() }}@if (r.archived) { · archived }@if (r.fork) { · fork }</div>
+</ng-template>

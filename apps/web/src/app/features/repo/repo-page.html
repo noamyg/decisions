@@ -1,0 +1,90 @@
+<header class="top enter-fade">
+  <a routerLink="/" class="back btn btn-ghost btn-sm"><app-icon name="arrowLeft" /> Repositories</a>
+  <div class="title">
+    <h1>{{ repo() }}</h1>
+    @if (result(); as r) {
+      @if (r.state === 'ok') {
+        <span class="faint src">
+          <app-icon name="branch" [size]="13" /> {{ r.branch }}
+          @for (s of r.sources; track s.dir) { · <span class="mono">{{ s.dir }}</span> }
+        </span>
+      }
+    }
+  </div>
+  <button class="btn btn-sm btn-ghost" (click)="refresh()" [disabled]="scan().loading" title="Re-read from GitHub">
+    <app-icon name="refresh" [class.spin]="scan().loading" /> Refresh
+  </button>
+</header>
+
+@if (scan().loading && !result()) {
+  <div class="layout">
+    <div class="list-col glass">@for (i of [1,2,3,4,5,6,7,8]; track i) { <div class="skeleton row-ph"></div> }</div>
+    <div class="detail-col glass"><div class="skeleton" style="height: 28px; width: 40%"></div><div class="skeleton" style="height: 220px; margin-top: 24px"></div></div>
+  </div>
+} @else if (scan().error) {
+  <div class="notice glass enter-pop"><app-icon name="alert" [size]="22" /><div><b>Scan failed</b><p class="muted">{{ scan().error }}</p></div></div>
+} @else if (result()?.state === 'no-access') {
+  <div class="notice glass enter-pop"><app-icon name="lock" [size]="22" /><div><b>The GitHub App has no access to this repository</b><p class="muted">Grant the app access to {{ repo() }} on GitHub, then refresh.</p></div></div>
+} @else if (result()?.state === 'empty') {
+  <div class="notice glass enter-pop"><app-icon name="folder" [size]="22" /><div><b>No decision log found</b><p class="muted">This repository has no <span class="mono">D-NNN-*.md</span> decision files on its default branch.</p></div></div>
+} @else {
+  <div class="layout">
+    <aside class="list-col glass enter-rise">
+      <div class="filters">
+        <div class="search">
+          <app-icon name="search" class="si" />
+          <input #searchBox class="input" placeholder="Search decisions" [value]="query()" (input)="query.set($any($event.target).value)" aria-label="Search decisions" />
+          <span class="kbd hint">/</span>
+        </div>
+        <div class="chips">
+          @for (c of statusChips(); track c.status) {
+            <button class="chip" [class.on]="statusFilter().has(c.status)" [style.--c]="c.color" (click)="toggleStatus(c.status)">
+              <span class="dot"></span>{{ c.status }}<span class="n">{{ c.count }}</span>
+            </button>
+          }
+        </div>
+        @if (tags().length) {
+          <div class="tags">
+            @for (t of tags(); track t[0]) {
+              <button class="tag" [class.on]="tagFilter() === t[0]" (click)="tagFilter.set(tagFilter() === t[0] ? null : t[0])">#{{ t[0] }}</button>
+            }
+          </div>
+        }
+        <div class="list-meta faint">
+          <span>{{ filtered().length }} of {{ all().length }}</span>
+          @if (statusFilter().size || tagFilter() || query()) { <button class="link" (click)="clearFilters()">Clear filters</button> }
+          <button class="link sort" (click)="sortDesc.set(!sortDesc())">{{ sortDesc() ? 'Newest first' : 'Oldest first' }}</button>
+        </div>
+      </div>
+
+      <nav class="list" #list aria-label="Decisions">
+        @for (d of filtered(); track d.id) {
+          <a class="row" [routerLink]="['/r', repo(), d.id]" [class.active]="d.id === id()" [attr.data-id]="d.id" [style.--c]="'var(--s-' + d.status.toLowerCase() + ', var(--s-unknown))'">
+            <span class="rail"></span>
+            <div class="row-top">
+              <span class="mono id">{{ d.id }}</span>
+              @if (d.briefConflict) { <span class="warn" title="Pulls against the brief, decided on purpose">⚠</span> }
+              <span class="spacer"></span>
+              <app-status-pill [status]="d.status" />
+            </div>
+            <div class="row-title" [class.struck]="d.status === 'Superseded' || d.status === 'Withdrawn'">{{ d.title }}</div>
+            @if (d.supersededBy.length) {
+              <div class="row-link"><app-icon name="arrowRight" [size]="12" /> superseded by {{ d.supersededBy.join(', ') }}</div>
+            }
+          </a>
+        } @empty {
+          <div class="none muted">Nothing matches these filters.</div>
+        }
+      </nav>
+      <div class="keys faint"><span class="kbd">j</span><span class="kbd">k</span> navigate · <span class="kbd">esc</span> close</div>
+    </aside>
+
+    <main class="detail-col glass">
+      @if (selected(); as d) {
+        <app-decision-detail [decision]="d" [all]="all()" [repo]="repo()" [result]="result()!" />
+      } @else {
+        <app-repo-overview [decisions]="all()" [repo]="repo()" [counts]="counts()" />
+      }
+    </main>
+  </div>
+}
