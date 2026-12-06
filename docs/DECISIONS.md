@@ -6,7 +6,7 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 
 **Status:** `Decided`, `Proposed` (Claude recommends, Noam decides), `Open`, `Superseded`, `Withdrawn`, `Closed`. **⚠** = the direction pulls against the brief ([BRIEF.md](BRIEF.md)); decided on purpose.
 
-**Next free ID: D-020**. Only the main session assigns IDs.
+**Next free ID: D-021**. Only the main session assigns IDs.
 
 | ID | Decision | Status |
 |----|----------|--------|
@@ -22,10 +22,11 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 | [D-010](decisions/D-010-github-app-is-the-access-boundary-and-the-pr-author.md) | The GitHub App is the access boundary and the PR author | Decided |
 | [D-011](decisions/D-011-analysis-is-provider-agnostic-built-in-rules-optional-llm.md) | Analysis is provider-agnostic: built-in rules always, an LLM optionally | Decided |
 | [D-012](decisions/D-012-never-change-madlan-or-ricky-test-status-prs-on-this-repo.md) | Never change Madlan or Ricky; status PRs are tested on this repo | Decided |
-| [D-013](decisions/D-013-custom-domain-decisions-noamyg-com-is-deferred-to-phase-2.md) | Custom domain decisions.noamyg.com is deferred to Phase 2 | Proposed |
+| [D-013](decisions/D-013-custom-domain-decisions-noamyg-com-is-deferred-to-phase-2.md) | Custom domain decisions.noamyg.com is deferred to Phase 2 | Superseded |
 | [D-014](decisions/D-014-initial-commit-and-push-authorised-to-publish-pages.md) | Initial commit and push to main were authorised to publish GitHub Pages | Decided |
 | [D-015](decisions/D-015-design-direction-restrained-utility-ui-per-vectorlab-ux-skills.md) | Design direction: restrained utility UI per the VectorLab UX skills; no glass, gradients, glows or decorative motion | Decided |
 | [D-016](decisions/D-016-show-repos-from-the-owners-organizations.md) | Show repos from the owner's organizations too, keyed by owner/repo | Decided |
 | [D-017](decisions/D-017-decision-text-is-untrusted-prompt-injection-defences.md) | Decision text is untrusted: defences against prompt injection and content injection | Decided |
 | [D-018](decisions/D-018-localhost-api-refuses-cross-site-and-rebinding-requests.md) | The localhost API refuses cross-site and DNS-rebinding requests: Host check, Origin allow-list, JSON-only POSTs | Decided |
 | [D-019](decisions/D-019-repository-moves-to-the-sdlc-experts-organization.md) | The repository moves to the sdlc-experts organization; the UI is served from sdlc-experts.github.io | Decided |
+| [D-020](decisions/D-020-ui-served-on-decisions-sdlc-experts-com.md) | The UI is served on decisions.sdlc-experts.com (GitHub Pages custom domain) | Decided |

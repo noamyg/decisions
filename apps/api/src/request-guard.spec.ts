@@ -1,12 +1,12 @@
 import { checkRequest } from './request-guard.js';
 
-const allowed = ['http://localhost:4200', 'https://sdlc-experts.github.io'];
+const allowed = ['http://localhost:4200', 'https://decisions.sdlc-experts.com', 'https://sdlc-experts.github.io'];
 const base = { method: 'GET', host: 'localhost:3000', origin: undefined, contentType: undefined };
 
 describe('checkRequest', () => {
   it('lets same-machine tools (no Origin) and the allowed UIs through', () => {
     expect(checkRequest(base, allowed, 3000)).toBeNull();
-    expect(checkRequest({ ...base, origin: 'https://sdlc-experts.github.io' }, allowed, 3000)).toBeNull();
+    expect(checkRequest({ ...base, origin: 'https://decisions.sdlc-experts.com' }, allowed, 3000)).toBeNull();
     expect(checkRequest({ ...base, host: '127.0.0.1:3000', origin: 'http://localhost:4200' }, allowed, 3000)).toBeNull();
     expect(checkRequest({ ...base, method: 'POST', origin: 'https://sdlc-experts.github.io', contentType: 'application/json; charset=utf-8' }, allowed, 3000)).toBeNull();
   });
