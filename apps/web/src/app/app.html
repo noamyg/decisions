@@ -1,10 +1,11 @@
+<a class="skip" href="#main" (click)="skipToMain($event)">Skip to content</a>
 <header class="bar">
   <a routerLink="/" class="brand" aria-label="Decisions Lens, all repositories"><app-logo /></a>
   <span class="spacer"></span>
   @if (apiDown()) {
-    <span class="api"><span class="dot" style="background: var(--danger)"></span>API offline</span>
+    <span class="sticker api"><span class="dot" style="background: var(--s-withdrawn)"></span>API offline</span>
   } @else if (me()) {
-    <span class="api" [attr.title]="apiUrl"><span class="dot" style="background: var(--ok)"></span>Local API</span>
+    <span class="sticker api" [attr.title]="apiUrl"><span class="dot" style="background: var(--mint)"></span>Local API</span>
   }
   @if (me(); as m) {
     <a class="user" [href]="'https://github.com/' + m.login" target="_blank" rel="noopener">
@@ -16,17 +17,21 @@
 
 @if (apiDown()) {
   <div class="offline">
-    <div class="box" role="alert">
-      <div>
-        <b>Can’t reach the local API.</b>
-        <p>Decisions load through a NestJS API on this computer, so nothing can show until it runs. Start it with <span class="kbd">npm run api</span> from the repo root, then retry.@if (onPages) { On this GitHub Pages site, also allow local network access when the browser asks. }</p>
+    <div class="box surface" role="alert">
+      <div class="copy">
+        <h2>Can’t reach the local API.</h2>
+        <p>Decisions load through a NestJS API on this computer, so nothing can show until it runs. Start it from the repo root, then retry.@if (onPages) { On this site, also allow local network access when the browser asks. }</p>
+        <button class="btn btn-primary" (click)="ping()">Retry connection</button>
       </div>
-      <button class="btn" (click)="ping()">Retry connection</button>
+      <div class="term" aria-label="Command to run">
+        <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>~/decisions</span></div>
+        <div class="term-body"><span class="ps" aria-hidden="true">$</span><span class="cmd">npm run api</span><span class="cursor" aria-hidden="true"></span></div>
+      </div>
     </div>
   </div>
 }
 
-<main class="page">
+<main class="page" id="main" tabindex="-1">
   <router-outlet />
 </main>
 

@@ -50,17 +50,18 @@ import { StatusPill } from '../../shared/status-pill';
     .wrap { max-width: 72ch; }
     h2 { font-size: var(--fs-h2); line-height: 1.25; }
     .wrap > p { margin: 8px 0 16px; font-size: var(--fs-body); max-width: 65ch; }
-    h3 { font-size: var(--fs-2); font-weight: 500; color: var(--text-2); margin: 32px 0 8px; }
+    h3 { font-size: var(--fs-body); font-weight: 800; color: var(--text); margin: 32px 0 8px; }
     app-status-bar { display: block; }
     .legend { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px 24px; }
     .legend li { display: flex; align-items: center; gap: 8px; font-size: var(--fs-2); color: var(--text-2); }
     .legend .n { margin-left: auto; color: var(--text); font-variant-numeric: tabular-nums; }
-    .list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); }
+    .list { list-style: none; margin: 0; padding: 0; border: var(--line); border-radius: var(--radius-sm); overflow: hidden; }
     .list li { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
     .list li:last-child { border-bottom: 0; }
-    .list a { font-size: var(--fs-2); font-weight: 500; color: var(--accent-text); }
+    .list a { font-size: var(--fs-2); font-weight: 600; color: var(--ink); }
+    .list a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--tangerine); }
     .list a .mono { color: var(--text-3); }
-    .why { font-size: var(--fs-meta); color: var(--warn); }
+    .why { font-size: var(--fs-meta); font-weight: 600; color: var(--warn); }
     .rec { flex-direction: row !important; align-items: center; justify-content: space-between; gap: 16px; }
     .rec a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .side { display: flex; align-items: center; gap: 12px; flex: none; }

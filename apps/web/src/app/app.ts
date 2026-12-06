@@ -25,6 +25,12 @@ export class App {
     this.ping();
   }
 
+  /** Skip link: move focus to the main region without a route change (the base href would turn #main into a navigation). */
+  protected skipToMain(e: Event) {
+    e.preventDefault();
+    document.getElementById('main')?.focus();
+  }
+
   protected ping() {
     this.http.get<{ login: string }>(`${environment.apiUrl}/me`).subscribe({
       next: (me) => {
