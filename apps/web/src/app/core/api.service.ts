@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Analysis, RepoList, ScanResult, StatusPr } from './models';
+import { Analysis, Conflicts, RepoList, ScanResult, StatusPr } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -19,6 +19,10 @@ export class ApiService {
 
   analyze(repo: string, id: string): Promise<Analysis> {
     return firstValueFrom(this.http.post<Analysis>(`${this.base}/repos/${repo}/decisions/${id}/analysis`, {}));
+  }
+
+  conflicts(repo: string, id: string): Promise<Conflicts> {
+    return firstValueFrom(this.http.post<Conflicts>(`${this.base}/repos/${repo}/decisions/${id}/conflicts`, {}));
   }
 
   changeStatus(repo: string, id: string, status: string): Promise<StatusPr> {

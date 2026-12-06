@@ -3,7 +3,7 @@ import { Logger } from '@nestjs/common';
 import { config } from '../config.js';
 import { OpenAiHttpError } from './openai-client.js';
 import { SUMMARY_EFFORT, SUMMARY_MODEL, SUMMARY_SCHEMA, type SummaryCall } from './summarizer.js';
-import { ANALYSIS_SCHEMA } from './untrusted.js';
+import { CHECKS_SCHEMA, CONFLICTS_SCHEMA } from './untrusted.js';
 
 /**
  * The only place that holds the Anthropic key (D-006, D-026). It comes from ANTHROPIC_API_KEY in the
@@ -38,21 +38,24 @@ export const callClaudeForSummary: SummaryCall = async ({ system, user }) => {
   return textOf(message);
 };
 
-/** Conflicts and best-practice checks (D-027, D-028): the same model and settings as the summary, reply constrained to ANALYSIS_SCHEMA. */
-export async function callClaudeForAnalysis(system: string, user: string): Promise<string | null> {
-  const message = await claude().messages.create(
-    {
-      model: SUMMARY_MODEL,
-      max_tokens: 6000,
-      thinking: { type: 'disabled' },
-      system,
-      messages: [{ role: 'user', content: user }],
-      output_config: { effort: SUMMARY_EFFORT, format: { type: 'json_schema', schema: ANALYSIS_SCHEMA } },
-    },
-    { timeout: 120_000 },
-  );
+/** One JSON request on the same model and settings as the summary (D-028), reply constrained to `schema`. */
+async function callClaudeJson(system: string, user: string, schema: Record<string, unknown>, maxTokens: number): Promise<string | null> {
+  const message = await claude().messages.create({
+    model: SUMMARY_MODEL,
+    max_tokens: maxTokens,
+    thinking: { type: 'disabled' },
+    system,
+    messages: [{ role: 'user', content: user }],
+    output_config: { effort: SUMMARY_EFFORT, format: { type: 'json_schema', schema } },
+  });
   return textOf(message);
 }
+
+/** Best-practice checks of one decision (D-029). */
+export const callClaudeForChecks = (system: string, user: string) => callClaudeJson(system, user, CHECKS_SCHEMA, 2000);
+
+/** Conflicts with the rest of the log, on request (D-029). */
+export const callClaudeForConflicts = (system: string, user: string) => callClaudeJson(system, user, CONFLICTS_SCHEMA, 2000);
 
 /**
  * What went wrong, without the error's message: an API error text can quote the request, and nothing

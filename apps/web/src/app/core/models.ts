@@ -86,8 +86,16 @@ export interface Analysis {
   /** 'ai', or 'rules' when the built-in rules picked the sentence. The model is never named (D-028). */
   gistBy: string;
   summary: string;
-  conflicts: ConflictFinding[];
   practices: PracticeFinding[];
+  generatedAt: string;
+}
+
+/** Conflicts with the rest of the log, fetched only when the user asks (D-029). */
+export interface Conflicts {
+  decisionId: string;
+  /** 'ai', or 'heuristic' for the built-in rules. */
+  engine: string;
+  conflicts: ConflictFinding[];
   generatedAt: string;
 }
 

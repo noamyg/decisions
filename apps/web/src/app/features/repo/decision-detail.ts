@@ -2,22 +2,23 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSign
 import { Router, RouterLink } from '@angular/router';
 import { ApiService, UiError, toUiError } from '../../core/api.service';
 import { renderDecisionMarkdown } from '../../core/markdown';
-import { Analysis, Decision, ScanResult, StatusPr } from '../../core/models';
+import { Analysis, Conflicts, Decision, ScanResult, StatusPr } from '../../core/models';
 import { PendingChanges } from '../../core/repo-store';
 import { ToastService } from '../../core/toast.service';
 import { Icon } from '../../shared/icon';
 import { StatusPill } from '../../shared/status-pill';
 import { ErrorNote } from '../../shared/error-note';
 import { AnalysisPanel } from './analysis-panel';
+import { ConflictsPanel } from './conflicts-panel';
 import { Lineage } from './lineage';
 import { StatusDialog } from './status-dialog';
 
-type AnalysisState = { state: 'idle' } | { state: 'loading' } | { state: 'done'; data: Analysis } | { state: 'error'; error: UiError };
+type Loadable<T> = { state: 'idle' } | { state: 'loading' } | { state: 'done'; data: T } | { state: 'error'; error: UiError };
 
 @Component({
   selector: 'app-decision-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Icon, StatusPill, ErrorNote, Lineage, AnalysisPanel, StatusDialog],
+  imports: [RouterLink, Icon, StatusPill, ErrorNote, Lineage, AnalysisPanel, ConflictsPanel, StatusDialog],
   templateUrl: './decision-detail.html',
   styleUrl: './decision-detail.scss',
 })
@@ -35,7 +36,9 @@ export class DecisionDetail {
   private readonly dialog = viewChild.required(StatusDialog);
 
   /** Resets whenever another decision is shown. */
-  protected readonly analysis = linkedSignal<string, AnalysisState>({ source: () => this.decision().id, computation: () => ({ state: 'idle' }) });
+  protected readonly analysis = linkedSignal<string, Loadable<Analysis>>({ source: () => this.decision().id, computation: () => ({ state: 'idle' }) });
+  /** Conflicts are found only when asked for, after the analysis (D-029). Also resets with the decision. */
+  protected readonly conflicts = linkedSignal<string, Loadable<Conflicts>>({ source: () => this.decision().id, computation: () => ({ state: 'idle' }) });
 
   private readonly byId = computed(() => new Map(this.all().map((d) => [d.id, d])));
   protected readonly successors = computed(() => this.decision().supersededBy.map((id) => this.byId().get(id) ?? { id, title: 'Not in this log', status: '?' }));
@@ -79,6 +82,17 @@ export class DecisionDetail {
       if (this.decision().id === id) this.analysis.set({ state: 'done', data });
     } catch (e) {
       if (this.decision().id === id) this.analysis.set({ state: 'error', error: toUiError(e, 'the analysis') });
+    }
+  }
+
+  protected async findConflicts() {
+    const id = this.decision().id;
+    this.conflicts.set({ state: 'loading' });
+    try {
+      const data = await this.api.conflicts(this.repo(), id);
+      if (this.decision().id === id) this.conflicts.set({ state: 'done', data });
+    } catch (e) {
+      if (this.decision().id === id) this.conflicts.set({ state: 'error', error: toUiError(e, 'the conflict search') });
     }
   }
 

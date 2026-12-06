@@ -13,7 +13,7 @@ import { StatusPill } from '../../shared/status-pill';
   template: `
     <div class="overview">
       <h2>Select a decision to read it</h2>
-      <p class="muted">Each decision shows its status, what it replaced, and what replaced it. Analyze it to check it against other decisions.</p>
+      <p class="muted">Each decision shows its status, what it replaced, and what replaced it. Analyze it for a summary and best-practice checks, then find its conflicts with other decisions.</p>
       @if (newest(); as n) { <a class="btn btn-cta" [routerLink]="['/r/' + repo(), n.id]">Open the newest decision ({{ n.id }})</a> }
 
       <h3>Status</h3>
