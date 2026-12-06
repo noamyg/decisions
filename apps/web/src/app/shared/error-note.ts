@@ -18,7 +18,7 @@ import { Icon } from './icon';
     </div>`,
   styles: `
     .err { display: grid; grid-template-columns: 16px 1fr; gap: 8px 12px; align-items: start; padding: 16px; border-radius: var(--radius);
-      border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent); background: color-mix(in srgb, var(--danger) 6%, var(--l1)); }
+      border: var(--line); background: #ffe9ec; box-shadow: var(--pop-sm); }
     app-icon { color: var(--danger); margin-top: 2px; }
     p { margin: 0; font-size: var(--fs-2); color: var(--text); }
     .actions { grid-column: 2; display: flex; gap: 8px; flex-wrap: wrap; }

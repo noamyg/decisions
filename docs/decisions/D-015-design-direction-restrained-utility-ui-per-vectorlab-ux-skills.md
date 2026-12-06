@@ -1,17 +1,17 @@
 ---
 id: "D-015"
 title: "Design direction: restrained utility UI per the VectorLab UX skills; no glass, gradients, glows or decorative motion"
-status: "Decided"
-status_note: null
+status: "Superseded"
+status_note: "by D-022"
 date: "2026-12-06"
 stage: null
 supersedes: []
-superseded_by: []
+superseded_by: ["D-022"]
 brief_conflict: false
 tags: ["design", "ui"]
 ---
 
-# D-015 — Design direction · Decided
+# D-015 — Design direction · Superseded by D-022
 
 Context: the first UI was built to look sleek, and it collected the usual AI-generated clichés: an aurora background, glassmorphism, multi-hue gradient CTAs and gradient headings, glows, pill-wrapped metadata, a KPI strip on a list page, a card grid as the index, and blur/rise/spring entry animations. Those animations left content near-invisible in a background tab. Noam asked for the best anti-slop UI/UX skill to be applied. The pick was **VectorLab UI/UX Skills** (`anti-slop`, `ux-audit` and the domain skills), with no `.ux-profile.md`, so the catalog defaults apply (Stripe aesthetic, default ban list, WCAG AA).
 
@@ -34,3 +34,6 @@ Context: the first UI was built to look sleek, and it collected the usual AI-gen
 ## Consequences
 - The UI looks plainer. It reads as a tool rather than a landing page, and the data (status, lineage, conflicts) carries the visual weight.
 - New UI work runs `ux-audit` before it is called done.
+
+## Updates
+- 2026-12-06: superseded by [D-022](D-022-design-follows-the-sdlc-experts-site.md). The UI now follows the SDLC Experts site design. Page patterns, copy, hit targets and motion rules carry over.

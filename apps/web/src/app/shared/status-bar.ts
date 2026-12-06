@@ -43,18 +43,19 @@ let nextId = 0;
     :host { display: block; }
     /* A taller hit area than the 4px bar, and above the row's full-width link overlay. */
     :host(.has-details) { position: relative; z-index: 1; padding: 8px 0; cursor: default; border-radius: var(--radius-sm); }
-    :host(.has-details:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
-    .bar { display: flex; gap: 2px; height: 4px; border-radius: 2px; overflow: hidden; background: var(--l2); }
-    .seg { min-width: 2px; }
+    :host(.has-details:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .bar { display: flex; height: 12px; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: var(--white); }
+    .seg { min-width: 4px; }
+    .seg + .seg { border-left: 2px solid var(--ink); }
     .tip {
       position: fixed; inset: auto; margin: 0; min-width: 176px; padding: 8px 10px;
-      border: 1px solid var(--border-l3, var(--border)); border-radius: var(--radius);
-      background: var(--l3); color: var(--text); font-size: var(--fs-meta); line-height: 1.4;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, .45); text-align: left;
+      border: 2px solid var(--ink); border-radius: var(--radius-sm);
+      background: var(--white); color: var(--text); font-size: var(--fs-meta); line-height: 1.4;
+      box-shadow: var(--pop-sm); text-align: left;
     }
     ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
     li, .total { display: flex; align-items: center; gap: 8px; }
-    .dot { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); flex: none; }
     .name { flex: 1; color: var(--text-2); }
     .n { font-variant-numeric: tabular-nums; font-weight: 600; margin-left: auto; }
     .total { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); color: var(--text-2); }

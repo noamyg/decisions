@@ -66,30 +66,30 @@ const SEVERITY: Record<string, string> = { high: 'High', medium: 'Medium', low: 
     </section>`,
   styles: `
     .panel { margin-top: 16px; padding: 24px; }
-    .gist { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
-    .gist-label { font-size: var(--fs-meta); font-weight: 500; color: var(--text-3); margin-bottom: 4px; }
+    .gist { margin-bottom: 24px; padding: 16px 20px; border: var(--line); border-radius: var(--radius-sm); background: var(--lilac-soft); }
+    .gist-label { font-size: var(--fs-meta); font-weight: 600; color: var(--ink); margin-bottom: 4px; }
     .gist p { margin: 0; font-size: var(--fs-body); line-height: 1.5; color: var(--text); max-width: 65ch; }
     header { display: flex; gap: 16px; align-items: flex-start; }
     .score { flex: none; display: flex; align-items: baseline; gap: 2px; min-width: 72px; }
-    .score b { font-size: 2rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .score b { font-family: var(--display); font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
     .score span { font-size: var(--fs-meta); color: var(--text-3); }
     h3 { font-size: var(--fs-body); }
     header p { margin: 4px 0 0; font-size: var(--fs-2); color: var(--text-2); max-width: 65ch; }
     .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
-    h4 { font-size: var(--fs-2); font-weight: 500; color: var(--text-2); margin-bottom: 8px; }
+    h4 { font-size: var(--fs-body); font-weight: 800; color: var(--text); margin-bottom: 10px; }
     ul { list-style: none; margin: 0; padding: 0; }
-    .conflicts { border: 1px solid var(--border); border-radius: var(--radius); }
-    .conflicts li { padding: 12px 16px; border-bottom: 1px solid var(--border); border-left: 2px solid var(--sev); }
+    .conflicts { border: var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+    .conflicts li { padding: 12px 16px; border-bottom: 1px solid var(--border); border-left: 6px solid var(--sev); }
     .conflicts li:last-child { border-bottom: 0; }
     .sev-high { --sev: var(--danger); } .sev-medium { --sev: var(--warn); } .sev-low { --sev: var(--border-l3); }
     .ch { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .kind { font-size: var(--fs-meta); font-weight: 500; color: var(--text-2); }
     .sev-high .kind { color: var(--danger); } .sev-medium .kind { color: var(--warn); }
-    .conflicts a { display: block; margin-top: 4px; font-size: var(--fs-2); font-weight: 500; color: var(--accent-text); }
+    .conflicts a { display: block; margin-top: 4px; font-size: var(--fs-2); font-weight: 600; color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--lilac); }
     .conflicts a .mono { color: var(--text-3); }
     .conflicts p { margin: 4px 0 0; font-size: var(--fs-2); color: var(--text-2); }
-    .clear { display: flex; gap: 8px; align-items: center; margin: 0; font-size: var(--fs-2); color: var(--ok); }
-    .checks { border: 1px solid var(--border); border-radius: var(--radius); }
+    .clear { display: flex; gap: 8px; align-items: center; margin: 0; padding: 10px 14px; border: var(--line); border-radius: var(--radius-sm); background: var(--white); font-size: var(--fs-2); font-weight: 600; color: var(--ok); }
+    .checks { border: var(--line); border-radius: var(--radius-sm); overflow: hidden; }
     .checks li { display: flex; gap: 12px; align-items: flex-start; padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: var(--fs-2); }
     .checks li:last-child { border-bottom: 0; }
     .checks li div { display: flex; flex-direction: column; }

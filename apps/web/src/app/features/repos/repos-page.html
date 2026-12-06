@@ -65,7 +65,7 @@
             @for (r of pageRows(); track r.repo.fullName) {
               <tr>
                 <td class="name-cell">
-                  <a class="row-link" [routerLink]="['/r', r.repo.owner, r.repo.name]">@if (r.repo.owner !== me()) {<span class="owner">{{ r.repo.owner }} / </span>}{{ r.repo.name }}</a>
+                  <a class="row-link" [routerLink]="['/r', r.repo.owner, r.repo.name]">@if (r.repo.owner !== me()) {<span class="owner">{{ r.repo.owner }} / </span>}<span class="nm">{{ r.repo.name }}</span></a>
                   <div class="sub">
                     <span class="vis"><app-icon [name]="r.repo.private ? 'lock' : 'globe'" [size]="12" />{{ r.repo.private ? 'Private' : 'Public' }}</span>
                     @if (r.repo.description) { <span class="desc">{{ r.repo.description }}</span> }

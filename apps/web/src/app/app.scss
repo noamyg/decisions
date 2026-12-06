@@ -1,36 +1,36 @@
 :host { display: block; min-height: 100vh; }
+/* Lilac header block with an ink rule, as on sdlc-experts.com. */
 .bar {
-  position: sticky; top: 0; z-index: 10; height: 56px; padding: 0 24px;
+  position: sticky; top: 0; z-index: 10; min-height: 68px; padding: 0 32px;
   display: flex; align-items: center; gap: 16px;
-  background: var(--l0); border-bottom: 1px solid var(--border);
+  background: var(--lilac); border-bottom: var(--line);
 }
 .brand { display: inline-flex; align-items: center; min-height: var(--hit); border-radius: var(--radius-sm); }
 .spacer { flex: 1; }
-.api { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-meta); color: var(--text-2); }
-.user { display: inline-flex; align-items: center; gap: 8px; min-height: var(--hit); padding: 0 8px; border-radius: var(--radius); font-size: var(--fs-2); color: var(--text-2); }
-.user:hover { background: var(--hover); color: var(--text); }
-.user img { border-radius: 50%; }
-.page { display: block; max-width: var(--vp-wide); margin: 0 auto; padding: 0 24px; }
-.offline { max-width: var(--vp-wide); margin: 16px auto 0; padding: 0 24px; }
-.box { display: flex; gap: 16px; align-items: center; padding: 16px; border-radius: var(--radius);
-  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent); background: color-mix(in srgb, var(--danger) 6%, var(--l1)); }
-.box div { flex: 1; }
-.box b { font-weight: 600; }
-.box p { margin: 4px 0 0; font-size: var(--fs-2); color: var(--text-2); max-width: 75ch; }
-.toasts { position: fixed; right: 24px; bottom: 24px; z-index: 400; display: flex; flex-direction: column; gap: 8px; width: min(400px, calc(100vw - 32px)); }
-.toast { display: flex; gap: 12px; align-items: flex-start; padding: 12px 8px 12px 16px; border-radius: var(--radius);
-  background: var(--l3); border: 1px solid var(--border-l3); box-shadow: var(--edge), 0 8px 24px rgba(0, 0, 0, 0.4); }
+.user { display: inline-flex; align-items: center; gap: 8px; min-height: var(--hit); padding: 0 12px 0 6px; border-radius: 999px; font-size: var(--fs-2); font-weight: 600; border: 2px solid transparent; }
+.user:hover { border-color: var(--ink); background: var(--white); }
+.user img { border-radius: 50%; border: var(--line); width: 28px; height: 28px; }
+.page { display: block; max-width: var(--vp-wide); margin: 0 auto; padding: 0 32px; }
+.page:focus { outline: none; }
+.offline { max-width: var(--vp-wide); margin: 24px auto 0; padding: 0 32px; }
+.box { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); gap: 24px; align-items: center; padding: 24px 28px; background: var(--lilac-soft); }
+.copy { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.copy h2 { font-size: var(--fs-h3); }
+.copy p { margin: 0; font-size: var(--fs-2); color: var(--text); max-width: 65ch; }
+.toasts { position: fixed; right: 24px; bottom: 24px; z-index: 400; display: flex; flex-direction: column; gap: 12px; width: min(400px, calc(100vw - 32px)); }
+.toast { display: flex; gap: 12px; align-items: flex-start; padding: 12px 8px 12px 16px; border-radius: var(--radius-sm);
+  background: var(--white); border: var(--line); box-shadow: var(--pop-sm); }
 .toast app-icon { margin-top: 2px; }
-.toast.success app-icon { color: var(--ok); }
+.toast.success { background: var(--mint); }
 .toast.error app-icon { color: var(--danger); }
 .toast.info app-icon { color: var(--text-2); }
 .tb { flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-2); padding-top: 1px; }
 .tb b { font-weight: 600; }
-.tb span { color: var(--text-2); }
-.tb a { color: var(--accent-text); font-weight: 500; }
+.tb span { color: var(--text); }
+.tb a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 @media (max-width: 767.98px) {
   .bar { padding: 0 16px; }
   .page, .offline { padding: 0 16px; }
   .user .name, .api { display: none; }
-  .box { flex-direction: column; align-items: stretch; }
+  .box { grid-template-columns: 1fr; }
 }
