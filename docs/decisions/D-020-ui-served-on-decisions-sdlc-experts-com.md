@@ -21,3 +21,8 @@ Context: Noam asked to add DNS in GoDaddy for `decisions.sdlc-experts.com`. D-01
 - **Local API:** `https://decisions.sdlc-experts.com` is added to the allowed origins (CORS and the request guard, D-018). The github.io origin stays allowed for the redirect window.
 - **Still localhost (brief #3):** the domain serves the static UI only. The API remains on the owner's machine, so the site works only where that API runs.
 - **Follow-up:** verify `sdlc-experts.com` in the org's GitHub settings (a TXT record), so no one else can claim subdomains of it on GitHub Pages.
+
+## Updates
+
+### github.io origin removed (2026-12-06)
+The redirect window is over: the github.io origin is no longer allowed by the local API ([D-021](D-021-security-hardening-after-the-secrets-audit.md)).

@@ -7,3 +7,4 @@ apps/api/secrets/
 *.pem
 coverage/
 *.tsbuildinfo
+.claude/settings.local.json

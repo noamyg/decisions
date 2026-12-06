@@ -40,3 +40,6 @@ CORS preflights still answer allowed origins, including Private Network Access.
 
 ### Allowed origin changed (2026-12-06)
 The allowed Pages origin is now `https://sdlc-experts.github.io` ([D-019](D-019-repository-moves-to-the-sdlc-experts-organization.md)). The shared-origin caveat now applies to every Pages site in the sdlc-experts organization, not to Noam's personal ones.
+
+### Shared Pages origin removed (2026-12-06)
+`https://sdlc-experts.github.io` is no longer allowed ([D-021](D-021-security-hardening-after-the-secrets-audit.md)). The allowed origins are `http://localhost:4200` and `https://decisions.sdlc-experts.com`, which serves only this UI, so the shared-origin caveat no longer applies.

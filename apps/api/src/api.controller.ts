@@ -3,10 +3,8 @@ import { AnalysisService } from './analysis/analysis.service.js';
 import { config } from './config.js';
 import { DecisionsService } from './decisions/decisions.service.js';
 import { GithubService } from './github/github.service.js';
+import { ID, NAME } from './params.js';
 import { ReposService } from './repos/repos.service.js';
-
-const NAME = /^[A-Za-z0-9._-]{1,100}$/;
-const ID = /^D-\d{2,}$/;
 
 function check(value: string, re: RegExp, what: string): string {
   if (!re.test(value)) throw new BadRequestException(`Bad ${what}`);
