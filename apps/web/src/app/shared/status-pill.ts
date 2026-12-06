@@ -5,11 +5,11 @@ import { statusMeta } from '../core/status';
 @Component({
   selector: 'app-status-pill',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<span class="status" [class.lg]="size() === 'lg'"><span class="dot" [style.background]="meta().color"></span>{{ meta().label }}@if (note()) {<span class="note">({{ note() }})</span>}</span>`,
+  template: `<span class="status" [class.lg]="size() === 'lg'"><span class="status-dot" [style.background]="meta().color"></span>{{ meta().label }}@if (note()) {<span class="note">({{ note() }})</span>}</span>`,
   styles: `
-    .status { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-meta); font-weight: 500; color: var(--text-2); white-space: nowrap; }
-    .status.lg { font-size: var(--fs-2); color: var(--text); }
-    .note { color: var(--text-3); font-weight: 400; }
+    .status { display: inline-flex; align-items: center; gap: 8px; font-size: var(--text-xs); font-weight: 500; color: var(--muted); white-space: nowrap; }
+    .status.lg { font-size: var(--text-sm); color: var(--ink); }
+    .note { color: var(--muted); font-weight: 400; }
   `,
 })
 export class StatusPill {

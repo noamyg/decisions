@@ -30,6 +30,7 @@
               }
             ],
             "styles": [
+              "src/design-fallback.css",
               "src/styles.scss"
             ]
           },

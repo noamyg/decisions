@@ -36,18 +36,18 @@ interface Node { id: string; title: string; status: string; color: string; curre
   styles: `
     .lineage { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
     .col { display: flex; flex-direction: column; gap: 8px; }
-    .arrow { width: 24px; flex: none; color: var(--text-3); }
+    .arrow { width: 24px; flex: none; color: var(--muted); }
     .node {
-      display: flex; flex-direction: column; gap: 2px; width: 184px; padding: 8px 12px; border-radius: var(--radius);
-      background: var(--l2); border: 1px solid var(--border); border-left: 2px solid var(--c);
+      display: flex; flex-direction: column; gap: 2px; width: 184px; padding: 8px 12px; border-radius: var(--radius-card);
+      background: var(--paper-deep); border: 1px solid var(--hairline); border-left: 2px solid var(--c);
       transition: background-color var(--t-1) var(--ease-out);
     }
-    a.node:hover { background: var(--l3); }
-    .node .mono { font-size: var(--fs-meta); color: var(--text-2); }
-    .nt { font-size: var(--fs-meta); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    a.node .nt { color: var(--accent-text); }
-    .current { background: var(--selected); border-color: var(--border-l2); border-left-color: var(--c); }
-    .current .nt { color: var(--text); }
+    a.node:hover { background: var(--white); }
+    .node .mono { font-size: var(--text-xs); color: var(--muted); }
+    .nt { font-size: var(--text-xs); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    a.node .nt { color: var(--ink); }
+    .current { background: var(--lilac-soft); border-color: var(--hairline); border-left-color: var(--c); }
+    .current .nt { color: var(--ink); }
     .missing { border-style: dashed; }
   `,
 })
