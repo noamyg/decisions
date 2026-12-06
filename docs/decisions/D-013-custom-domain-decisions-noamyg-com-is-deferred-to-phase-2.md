@@ -1,7 +1,7 @@
 ---
 id: "D-013"
 title: "Custom domain decisions.noamyg.com is deferred to Phase 2"
-status: "Proposed"
+status: "Decided"
 status_note: null
 date: "2026-12-06"
 stage: null
