@@ -4,7 +4,7 @@ See every decision in your repositories in one place: what is in force, what rep
 It reads decision logs in the Madlan/Ricky format (`docs/decisions/D-NNN-slug.md` with `key: <JSON>` front matter).
 
 - **Repo:** https://github.com/sdlc-experts/decisions
-- **UI:** https://sdlc-experts.github.io/decisions/ (Angular 22). It needs the local API running.
+- **UI:** https://decisions.sdlc-experts.com/ (Angular 22, GitHub Pages). It needs the local API running.
 - **API:** NestJS on `http://localhost:3000/api`, acting as the owner through an env token. Status-change PRs are opened by the **Decisions Lens GitHub App**.
 
 ## Run it

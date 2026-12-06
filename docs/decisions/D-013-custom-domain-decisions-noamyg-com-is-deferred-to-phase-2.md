@@ -1,12 +1,12 @@
 ---
 id: "D-013"
 title: "Custom domain decisions.noamyg.com is deferred to Phase 2"
-status: "Proposed"
+status: "Superseded"
 status_note: null
 date: "2026-12-06"
 stage: null
 supersedes: []
-superseded_by: []
+superseded_by: ["D-020"]
 brief_conflict: false
 tags: ["hosting", "scope"]
 ---
@@ -22,3 +22,6 @@ Context: Noam: "what I wrote earlier about the domain keep for next milestone".
 
 ### Interim URL changed (2026-12-06)
 Until the custom domain lands, the UI is served at `https://sdlc-experts.github.io/decisions/` (the repo moved to the sdlc-experts organization, [D-019](D-019-repository-moves-to-the-sdlc-experts-organization.md)).
+
+### Superseded by D-020 (2026-12-06)
+Noam brought the domain forward: the UI is served on `decisions.sdlc-experts.com` (the repo now belongs to sdlc-experts). See [D-020](D-020-ui-served-on-decisions-sdlc-experts-com.md).
