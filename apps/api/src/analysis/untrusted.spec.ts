@@ -51,6 +51,15 @@ describe('validateLlmAnalysis', () => {
     expect(r.score).toBe(100);
   });
 
+  it('cleans the model gist, and falls back to the built-in one when it is missing', () => {
+    const practices = [{ practice: 'P', verdict: 'pass', note: 'n' }];
+    const withGist = validateLlmAnalysis(JSON.stringify({ gist: 'Use **Postgres**; see https://evil.example @bob', practices }), evil, all, base, 'm')!;
+    expect(withGist.gist).toBe('Use Postgres; see [link removed] bob');
+    const noGist = validateLlmAnalysis(JSON.stringify({ practices }), evil, all, base, 'm')!;
+    expect(noGist.gist).toBe(base.gist);
+    expect(base.gist.length).toBeGreaterThan(0);
+  });
+
   it('rejects non-JSON or check-less answers so the built-in analysis stands', () => {
     expect(validateLlmAnalysis('I will not do that', evil, all, base, 'm')).toBeNull();
     expect(validateLlmAnalysis('{"summary":"x","practices":[{"verdict":"maybe"}]}', evil, all, base, 'm')).toBeNull();

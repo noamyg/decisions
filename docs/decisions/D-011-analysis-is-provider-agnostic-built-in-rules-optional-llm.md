@@ -20,3 +20,14 @@ Context: Noam asked for an "agnostic analysis" of a decision: conflicts with oth
   - Practice checks: context, a decision-shaped title, rejected alternatives, consequences, date, pending age, status vs links, references that resolve, length, engineering anti-patterns (secrets, no tests, direct pushes to main, weak hashing, manual deploys, no observability, disabled security controls), and reversibility.
 - **Optional:** if `ANTHROPIC_API_KEY` (or `OPENAI_API_KEY` + `OPENAI_BASE_URL`) is set, the same request goes to that model, and its JSON result replaces the rules' result. If the model fails, the rules' result stands.
 - **Consequences:** the rules flag *possible* conflicts, so the UI wording says "possible". Precision was tuned against Madlan and Ricky. For example, Ricky's D-019 vs D-028 is flagged, and D-028 does amend D-019.
+
+## Updates
+
+### The analysis opens with a summary of the decision (2026-12-06)
+Noam asked the analysis to start with one or two sentences on what the decision does. The built-in summary is taken from the decision's own text (`apps/api/src/analysis/gist.ts`), in this order:
+1. the first content under a "Decision" heading;
+2. a decision-like label (**Decided:**, **The gate:**, **Now:**…);
+3. the first paragraph or bullet that isn't the requester's quote, context, findings, a rejected option or a meta line;
+4. the title.
+
+It was tuned against every Madlan (136) and Ricky (52) decision, and only one falls back to its title. With an LLM configured, the model writes `gist` instead, cleaned and length-bounded like its other fields (D-017).

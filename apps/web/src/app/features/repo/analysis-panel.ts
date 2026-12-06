@@ -19,6 +19,12 @@ const SEVERITY: Record<string, string> = { high: 'High', medium: 'Medium', low: 
   template: `
     @let a = analysis();
     <section class="panel surface enter-fade" aria-labelledby="an-title">
+      @if (a.gist) {
+        <div class="gist">
+          <h3 class="gist-label">What this decision does</h3>
+          <p>{{ a.gist }}</p>
+        </div>
+      }
       <header>
         <div class="score" [style.color]="scoreColor()"><b>{{ a.score }}</b><span>/100</span></div>
         <div>
@@ -60,6 +66,9 @@ const SEVERITY: Record<string, string> = { high: 'High', medium: 'Medium', low: 
     </section>`,
   styles: `
     .panel { margin-top: 16px; padding: 24px; }
+    .gist { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .gist-label { font-size: var(--fs-meta); font-weight: 500; color: var(--text-3); margin-bottom: 4px; }
+    .gist p { margin: 0; font-size: var(--fs-body); line-height: 1.5; color: var(--text); max-width: 65ch; }
     header { display: flex; gap: 16px; align-items: flex-start; }
     .score { flex: none; display: flex; align-items: baseline; gap: 2px; min-width: 72px; }
     .score b { font-size: 2rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
