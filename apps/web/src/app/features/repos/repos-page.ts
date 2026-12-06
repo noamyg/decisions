@@ -15,14 +15,12 @@ interface Row {
   repo: RepoSummary;
   scan: ScanState | null;
   decisions: Decision[];
-  active: number;
   latest: string;
   counts: Record<string, number>;
   pushed: string;
 }
 
 const PAGE = 25;
-const ACTIVE = ['Decided', 'Proposed', 'Open'];
 
 /** Page pattern: List / Index (page-patterns #1). */
 @Component({
@@ -66,7 +64,6 @@ export class ReposPage {
         repo,
         scan,
         decisions,
-        active: decisions.filter((d) => ACTIVE.includes(d.status)).length,
         latest: decisions.reduce((m, d) => (d.date && d.date > m ? d.date : m), ''),
         counts: countByStatus(decisions),
         pushed: relativeTime(repo.pushedAt),

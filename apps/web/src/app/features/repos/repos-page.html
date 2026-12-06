@@ -51,7 +51,6 @@
           <tr>
             <th scope="col" [attr.aria-sort]="ariaSort('name')"><button class="th" (click)="sortBy('name')">Repository @if (sort() === 'name') { <span aria-hidden="true">↑</span> }</button></th>
             <th scope="col" class="num" [attr.aria-sort]="ariaSort('decisions')"><button class="th" (click)="sortBy('decisions')">Decisions @if (sort() === 'decisions') { <span aria-hidden="true">↓</span> }</button></th>
-            <th scope="col" class="num">Active</th>
             <th scope="col">Latest decision</th>
             <th scope="col" [attr.aria-sort]="ariaSort('pushed')"><button class="th" (click)="sortBy('pushed')">Last push @if (sort() === 'pushed') { <span aria-hidden="true">↓</span> }</button></th>
             <th scope="col"><span class="visually-hidden">Open</span></th>
@@ -60,7 +59,7 @@
         <tbody>
           @if (!list()) {
             @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-              <tr class="ph"><td><div class="skeleton" style="height: 16px; width: 140px"></div><div class="skeleton" style="height: 12px; width: 220px; margin-top: 8px"></div></td><td><div class="skeleton" style="height: 16px; width: 48px; margin-left: auto"></div></td><td></td><td></td><td></td><td></td></tr>
+              <tr class="ph"><td><div class="skeleton" style="height: 16px; width: 140px"></div><div class="skeleton" style="height: 12px; width: 220px; margin-top: 8px"></div></td><td><div class="skeleton" style="height: 16px; width: 48px; margin-left: auto"></div></td><td></td><td></td><td></td></tr>
             }
           } @else {
             @for (r of pageRows(); track r.repo.fullName) {
@@ -85,14 +84,13 @@
                     <span class="state">No log</span>
                   }
                 </td>
-                <td class="num">{{ r.decisions.length ? r.active : '—' }}</td>
                 <td class="muted">{{ r.latest || '—' }}</td>
                 <td class="muted">{{ r.pushed }}</td>
                 <td class="chev"><app-icon name="chevron" /></td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="6">
+                <td colspan="5">
                   <div class="empty">
                     @if (owner() !== 'all' && !query() && show() === 'all') {
                       <h2>No repositories you can access in {{ owner() }}</h2>
