@@ -22,10 +22,18 @@ export interface DecisionSource {
   count: number;
 }
 
+/** A status change waiting in an open pull request. Read from GitHub on every scan, never stored. */
+export interface PendingStatusChange {
+  id: string;
+  to: string;
+  url: string;
+  number: number;
+}
+
 export type ScanResult =
   | { state: 'no-access'; repo: string; installUrl: string | null }
   | { state: 'empty'; repo: string; branch: string }
-  | { state: 'ok'; repo: string; branch: string; sources: DecisionSource[]; decisions: Decision[]; scannedAt: string };
+  | { state: 'ok'; repo: string; branch: string; sources: DecisionSource[]; decisions: Decision[]; pending?: PendingStatusChange[]; scannedAt: string };
 
 export interface RepoSummary {
   owner: string;

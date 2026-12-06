@@ -40,6 +40,14 @@ export class RepoPage {
 
   protected readonly scan = computed(() => this.store.scan(this.full())());
   protected readonly result = computed(() => this.scan().result);
+  /** Decision id → the status an open pull request would give it (the newest PR wins). */
+  protected readonly pendingTo = computed(() => {
+    const r = this.result();
+    const byId = new Map(r?.state === 'ok' ? r.decisions.map((d) => [d.id, d.status]) : []);
+    const out = new Map<string, string>();
+    for (const p of r?.state === 'ok' ? (r.pending ?? []) : []) if (!out.has(p.id) && byId.get(p.id) !== p.to) out.set(p.id, p.to);
+    return out;
+  });
   protected readonly all = computed<Decision[]>(() => {
     const r = this.result();
     return r?.state === 'ok' ? r.decisions : [];

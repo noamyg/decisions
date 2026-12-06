@@ -57,9 +57,18 @@ export class DecisionDetail {
     return renderDecisionMarkdown(d.body, new Set(this.byId().keys()), base);
   });
   protected readonly tagLine = computed(() => this.decision().tags.map((t) => '#' + t).join(' '));
-  protected readonly pendingChange = computed(() => {
+  /**
+   * Status PRs waiting for this decision. GitHub's open PRs (in the scan) are the record, so they survive a reload.
+   * A PR opened a moment ago in this session is shown too, until the next scan lists it or the status has changed.
+   */
+  protected readonly pendingChanges = computed(() => {
+    const d = this.decision();
+    const r = this.result();
+    const fromScan = (r.state === 'ok' ? (r.pending ?? []) : []).filter((p) => p.id === d.id);
     this.pending.all();
-    return this.pending.get(this.repo(), this.decision().id);
+    const mine = this.pending.get(this.repo(), d.id);
+    const extra = mine && mine.to !== d.status && !fromScan.some((p) => p.number === mine.number) ? [mine] : [];
+    return [...extra, ...fromScan].filter((p) => p.to !== d.status);
   });
 
   protected async analyze() {
@@ -79,7 +88,7 @@ export class DecisionDetail {
 
   protected onCreated(e: { to: string; pr: StatusPr }) {
     const d = this.decision();
-    this.pending.add(this.repo(), d.id, { from: d.status, to: e.to, url: e.pr.url, number: e.pr.number });
+    this.pending.add(this.repo(), d.id, { to: e.to, url: e.pr.url, number: e.pr.number });
     this.toast.show({ kind: 'success', title: `PR #${e.pr.number} opened`, body: `${d.id}: ${d.status} → ${e.to}`, link: { href: e.pr.url, label: 'Open pull request on GitHub' } });
   }
 

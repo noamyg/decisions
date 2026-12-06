@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { GhRepo, GithubService } from '../github/github.service.js';
 import { compareIds, DECISION_FILE, parseDecision } from './decision-parser.js';
 import { KNOWN_STATUSES, ScanResult } from './decision.model.js';
-import { setFrontMatterStatus, setIndexStatus } from './status-change.js';
+import { OpenPr, PendingStatusChange, pendingStatusChanges, setFrontMatterStatus, setIndexStatus, statusBranch } from './status-change.js';
 import { codeSpan, inertText } from '../github/safe-text.js';
 
 interface TreeEntry { path: string; type: string }
@@ -62,7 +62,19 @@ export class DecisionsService {
       sources.push({ dir, indexPath: allPaths.has(indexPath) ? indexPath : null, count });
     }
     decisions.sort((a, b) => compareIds(a.id, b.id));
-    return { state: 'ok', repo: full, branch, sources, decisions, scannedAt: new Date().toISOString() };
+    const ids = new Set(decisions.map((d) => d.id));
+    const pending = (await this.pendingChanges(full)).filter((p) => ids.has(p.id));
+    return { state: 'ok', repo: full, branch, sources, decisions, pending, scannedAt: new Date().toISOString() };
+  }
+
+  /** Status changes waiting in open PRs, read from GitHub on every scan. A failure here never fails the scan. */
+  private async pendingChanges(full: string): Promise<PendingStatusChange[]> {
+    try {
+      const prs = await this.gh.paginate<OpenPr>(`/repos/${full}/pulls?state=open`);
+      return pendingStatusChanges(prs, full, KNOWN_STATUSES, this.gh.appLogin);
+    } catch {
+      return [];
+    }
   }
 
   /** Opens a PR that changes only the decision's status. Authored by the GitHub App when installed. */
@@ -107,7 +119,7 @@ export class DecisionsService {
       method: 'POST',
       body: JSON.stringify({ message: `${title}\n\nStatus-only change requested from Decisions Lens.`, tree: tree.sha, parents: [head.object.sha] }),
     });
-    const branch = `decisions/${d.id.toLowerCase()}-${status.toLowerCase()}-${Date.now().toString(36)}`;
+    const branch = statusBranch(d.id, status, Date.now().toString(36));
     await req(`/repos/${full}/git/refs`, { method: 'POST', body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: commit.sha }) });
     const pr = await req<{ html_url: string; number: number }>(`/repos/${full}/pulls`, {
       method: 'POST',

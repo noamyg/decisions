@@ -1,5 +1,6 @@
 import { parseDecision } from './decision-parser.js';
-import { setFrontMatterStatus, setIndexStatus } from './status-change.js';
+import { KNOWN_STATUSES } from './decision.model.js';
+import { pendingStatusChanges, setFrontMatterStatus, setIndexStatus, statusBranch, type OpenPr } from './status-change.js';
 
 const madlan = `---\r
 id: "D-006"\r
@@ -68,5 +69,34 @@ describe('setIndexStatus', () => {
   });
   it('returns null when the row is missing', () => {
     expect(setIndexStatus(index, 'D-999', 'Decided', 'Open')).toBeNull();
+  });
+});
+
+describe('pendingStatusChanges', () => {
+  const repo = 'noamyg/madlan';
+  const bot = 'decisions-lens[bot]';
+  const pr = (number: number, ref: string, login = bot, from = repo): OpenPr => ({ number, head: { ref, repo: { full_name: from } }, user: { login } });
+  const find = (prs: OpenPr[], author: string | null = bot) => pendingStatusChanges(prs, repo, KNOWN_STATUSES, author);
+
+  it('reads the decision and the target status back from the branch the app writes', () => {
+    expect(find([pr(99, statusBranch('D-019', 'Withdrawn', 'mxca1wzg'))])).toEqual([
+      { id: 'D-019', to: 'Withdrawn', number: 99, url: 'https://github.com/noamyg/madlan/pull/99' },
+    ]);
+  });
+
+  it('ignores other pull requests, unknown statuses, forks and other authors', () => {
+    const prs = [
+      pr(1, 'feat/login'),
+      pr(2, 'decisions/d-019-deleted-abc'),
+      pr(3, 'decisions/d-019-withdrawn-abc', bot, 'someone/madlan'),
+      pr(4, 'decisions/d-019-withdrawn-abc', 'someone'),
+      pr(5, 'decisions/notes'),
+    ];
+    expect(find(prs)).toEqual([]);
+    expect(find(prs, null).map((p) => p.number)).toEqual([4]); // no App configured: the owner's own PRs count
+  });
+
+  it('lists the newest pull request first', () => {
+    expect(find([pr(7, 'decisions/d-002-closed-a1'), pr(12, 'decisions/d-002-open-b2')]).map((p) => p.number)).toEqual([12, 7]);
   });
 });

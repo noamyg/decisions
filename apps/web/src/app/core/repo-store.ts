@@ -43,13 +43,12 @@ export class RepoStore {
 }
 
 export interface PendingChange {
-  from: string;
   to: string;
   url: string;
   number: number;
 }
 
-/** Status-change PRs opened in this session, so the detail view can show them until merged. */
+/** Status-change PRs opened in this session: shown at once, before the next scan lists them from GitHub. */
 @Injectable({ providedIn: 'root' })
 export class PendingChanges {
   private readonly map = signal<Record<string, PendingChange>>({});
