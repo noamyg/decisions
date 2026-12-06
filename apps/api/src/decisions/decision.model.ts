@@ -8,10 +8,8 @@ export interface Decision {
   status: string;
   statusNote: string | null;
   date: string | null;
-  stage: string | null;
   supersedes: string[];
   supersededBy: string[];
-  briefConflict: boolean;
   tags: string[];
   body: string;
   file: string;

@@ -32,4 +32,5 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 | [D-020](decisions/D-020-ui-served-on-decisions-sdlc-experts-com.md) | The UI is served on decisions.sdlc-experts.com (GitHub Pages custom domain) | Decided |
 | [D-021](decisions/D-021-security-hardening-after-the-secrets-audit.md) | Security hardening after the secrets audit: the shared github.io origin is dropped, the app setup script is localhost-only | Decided |
 | [D-022](decisions/D-022-design-follows-the-sdlc-experts-site.md) | Design follows the SDLC Experts site: light colour blocks, ink outlines, offset shadows, the site's fonts and colour roles | Decided |
+| [D-023](decisions/D-023-the-app-does-not-read-or-show-stage-or-brief-conflict.md) | The app does not read or show stage or brief conflict | Decided |
 | [D-024](decisions/D-024-waiting-status-changes-are-read-from-open-pull-requests.md) | Waiting status changes are read from GitHub's open pull requests; nothing is stored | Decided |

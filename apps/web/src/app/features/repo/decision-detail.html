@@ -6,9 +6,7 @@
     <div class="meta-line">
       <app-status-pill [status]="d.status" [note]="d.statusNote" size="lg" />
       @if (d.date) { <span class="mono">{{ d.date }}</span> }
-      @if (d.stage) { <span>Stage {{ d.stage }}</span> }
       @if (d.tags.length) { <span>{{ tagLine() }}</span> }
-      @if (d.briefConflict) { <span class="warn">Pulls against the brief (decided on purpose)</span> }
     </div>
     <div class="actions">
       <button class="btn btn-ai" [class.busy]="analysis().state === 'loading'" (click)="analyze()" [disabled]="analysis().state === 'loading'">

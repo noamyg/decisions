@@ -2,7 +2,7 @@ import { Decision } from './models';
 import { highlight, parseQuery, searchDecisions, toId } from './decision-search';
 
 const mk = (id: string, title: string, body = '', tags: string[] = [], status = 'Decided'): Decision => ({
-  id, title, body, tags, status, statusNote: null, date: '2026-12-01', stage: null, supersedes: [], supersededBy: [], briefConflict: false, file: `${id}-x.md`, path: `docs/decisions/${id}-x.md`, url: '',
+  id, title, body, tags, status, statusNote: null, date: '2026-12-01', supersedes: [], supersededBy: [], file: `${id}-x.md`, path: `docs/decisions/${id}-x.md`, url: '',
 });
 
 const log = [

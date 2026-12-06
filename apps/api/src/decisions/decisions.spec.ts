@@ -27,6 +27,12 @@ describe('parseDecision', () => {
     expect(d.body.startsWith('# D-006')).toBe(true);
   });
 
+  it('does not expose stage or brief_conflict (D-023)', () => {
+    const d = parseDecision('docs/decisions/D-006-llm.md', madlan.replace('stage: null', 'stage: 14').replace('brief_conflict: false', 'brief_conflict: true'));
+    expect(d).not.toHaveProperty('stage');
+    expect(d).not.toHaveProperty('briefConflict');
+  });
+
   it('falls back to file name and heading without front matter', () => {
     const d = parseDecision('x/D-042-thing.md', '# D-042 — Use Postgres · Proposed\n\ntext');
     expect(d).toMatchObject({ id: 'D-042', title: 'Use Postgres · Proposed', status: 'Proposed' });

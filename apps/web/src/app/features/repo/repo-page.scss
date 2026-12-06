@@ -41,7 +41,6 @@ legend { padding: 8px 0 4px; font-size: var(--fs-meta); font-weight: 600; color:
 .row:focus-visible { outline-offset: -2px; }
 .row-top { display: flex; align-items: center; gap: 8px; }
 .id { color: var(--text-3); font-size: var(--fs-meta); }
-.flag { font-size: var(--fs-meta); font-weight: 600; color: var(--ink); padding: 0 8px; border: 2px solid var(--ink); border-radius: 999px; background: #ffd45c; }
 .spacer { flex: 1; }
 .row-title { margin-top: 4px; font-size: var(--fs-2); font-weight: 500; line-height: 1.4; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .row-title.dim { color: var(--text-2); }
