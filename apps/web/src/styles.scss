@@ -21,6 +21,8 @@ main.page > :not(router-outlet) { flex: 1; min-height: 0; }
 /* Rendered decision Markdown (.prose from the design system): reading width; the record header already shows the title. */
 .md { max-width: 72ch; }
 .md h1 { display: none; }
+/* A decision ID linked in the text (D-011) reads as an ID. */
+.md a.dref { font-family: var(--mono); font-size: 0.875em; font-weight: 600; }
 
 /* Route change: a short cross-fade, no slide. */
 ::view-transition-old(root) { animation: var(--t-1) var(--ease-in) both fade-out; }
