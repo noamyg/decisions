@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, effect, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { SearchHit, highlight, searchDecisions } from '../../core/decision-search';
 import { Decision, STATUSES } from '../../core/models';
 import { RepoStore } from '../../core/repo-store';
 import { statusMeta } from '../../core/status';
@@ -63,20 +64,38 @@ export class RepoPage {
   });
   protected readonly activeFilterCount = computed(() => this.statusFilter().size + this.tagFilter().size);
 
-  /** Newest first: the default order, no sort control (split-pane lists have none). */
+  /** Ranked search (core/decision-search): IDs, every word in any order, prefixes, small typos, "phrases". */
+  protected readonly search = computed(() => (this.query().trim() ? searchDecisions(this.all(), this.query()) : null));
+  /** For an ID-only query, decisions that merely mention the ID stay hidden until asked for. Resets on a new query. */
+  protected readonly showMentions = linkedSignal({ source: this.query, computation: () => false });
+  private readonly hits = computed(() => {
+    const s = this.search();
+    if (!s) return new Map<string, SearchHit>();
+    return new Map([...s.hits, ...(this.showMentions() ? s.mentions : [])].map((h) => [h.decision.id, h]));
+  });
+  protected readonly hiddenMentions = computed(() => {
+    const s = this.search();
+    return s?.idQuery && !this.showMentions() ? s.mentions.length : 0;
+  });
+  protected readonly ranked = computed(() => !!this.search());
+
+  /** Without a query: newest first. With one: best match first. Status and tag filters apply to both. */
   protected readonly filtered = computed(() => {
-    const q = this.query().trim().toLowerCase();
     const sf = this.statusFilter();
     const tf = this.tagFilter();
-    return this.all()
-      .filter(
-        (d) =>
-          (!sf.size || sf.has(d.status)) &&
-          (!tf.size || d.tags.some((t) => tf.has(t))) &&
-          (!q || d.id.toLowerCase().includes(q) || d.title.toLowerCase().includes(q) || d.tags.some((t) => t.toLowerCase().includes(q)) || d.body.toLowerCase().includes(q)),
-      )
-      .reverse();
+    const keep = (d: Decision) => (!sf.size || sf.has(d.status)) && (!tf.size || d.tags.some((t) => tf.has(t)));
+    if (!this.search()) return this.all().filter(keep).reverse();
+    return [...this.hits().values()].map((h) => h.decision).filter(keep);
   });
+
+  protected titleParts(d: Decision) {
+    return highlight(d.title, this.hits().get(d.id)?.terms ?? []);
+  }
+
+  protected snippetParts(d: Decision) {
+    const h = this.hits().get(d.id);
+    return h?.snippet ? highlight(h.snippet, h.terms) : null;
+  }
 
   protected readonly selected = computed(() => this.all().find((d) => d.id === this.id()) ?? null);
 
