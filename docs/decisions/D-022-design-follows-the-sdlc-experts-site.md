@@ -56,3 +56,6 @@ The pre-redesign `main` is tagged `pre-redesign` so it can be restored.
 - The app and sdlc-experts.com read as one brand.
 - D-015 is superseded: its look is replaced, but its page patterns and interaction rules carry over.
 - To go back, restore the `pre-redesign` tag.
+
+## Updates
+- 2026-12-06: **AI actions glow.** At Noam's request, Analyze decision is an AI-glow button. It is the site's ink pill with its offset shadow, ringed by a slowly turning gradient of all four site colours (lilac, blue, mint, tangerine), with a soft blurred halo of the same colours and a mint sparkle icon. The ring turns faster while the analysis runs. It is still under reduced motion and plain under forced colours. The four-colour ring marks AI work only, so Analyze leaves tangerine. Tangerine stays the colour for every other action.
