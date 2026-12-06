@@ -11,8 +11,9 @@
       @if (d.briefConflict) { <span class="warn">Pulls against the brief (decided on purpose)</span> }
     </div>
     <div class="actions">
-      <button class="btn btn-primary" (click)="analyze()" [disabled]="analysis().state === 'loading'">
-        @if (analysis().state === 'loading') { <span class="spinner"></span> Analyzing } @else { Analyze decision }
+      <button class="btn btn-ai" [class.busy]="analysis().state === 'loading'" (click)="analyze()" [disabled]="analysis().state === 'loading'">
+        <app-icon name="sparkles" [size]="18" />
+        @if (analysis().state === 'loading') { Analyzing… } @else { Analyze decision }
       </button>
       <button #statusBtn class="btn" (click)="openStatus()">Change status</button>
       <a class="btn btn-ghost" [href]="d.url" target="_blank" rel="noopener"><app-icon name="github" /> Open on GitHub</a>

@@ -181,6 +181,27 @@ a { color: inherit; text-decoration: none; }
 .btn-ghost:hover:not(:disabled) { transform: none; box-shadow: none; background: var(--hover); color: var(--text); border-color: var(--ink); }
 .btn-ghost:active:not(:disabled) { transform: none; }
 
+/* AI action (D-022 update): the site's ink pill, ringed and haloed by all four site colours.
+   The ring turns slowly; faster while the AI works; still under reduced motion. */
+@property --ai-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.btn-ai {
+  --ai: conic-gradient(from var(--ai-angle), var(--lilac), var(--blue), var(--mint), var(--tangerine), var(--lilac));
+  position: relative; isolation: isolate; border-color: transparent; background: transparent; color: var(--white);
+}
+.btn-ai::before,
+.btn-ai::after { content: ''; position: absolute; border-radius: inherit; z-index: -1; pointer-events: none; animation: ai-turn 6s linear infinite; }
+/* Halo: a blurred copy of the ring behind the pill. */
+.btn-ai::before { inset: -5px; background: var(--ai); filter: blur(10px); opacity: 0.55; transition: opacity var(--t-2) ease; }
+/* Pill: ink fill inside a 2px ring of the four colours. */
+.btn-ai::after { inset: -2px; border: 2px solid transparent; background: linear-gradient(var(--ink), var(--ink)) padding-box, var(--ai) border-box; }
+.btn-ai app-icon { color: var(--mint); }
+.btn-ai:hover:not(:disabled)::before, .btn-ai:focus-visible::before { opacity: 0.9; }
+.btn-ai.busy, .btn-ai.busy:disabled { opacity: 1; cursor: progress; }
+.btn-ai.busy::before { opacity: 0.9; }
+.btn-ai.busy::before, .btn-ai.busy::after { animation-duration: 1.4s; }
+@keyframes ai-turn { to { --ai-angle: 360deg; } }
+@media (forced-colors: active) { .btn-ai { border-color: ButtonText; } .btn-ai::before, .btn-ai::after { display: none; } }
+
 .link {
   display: inline-flex; align-items: center; min-height: var(--hit);
   border: 0; background: none; padding: 0; cursor: pointer;
