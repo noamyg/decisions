@@ -89,7 +89,6 @@ export class RepoOverview {
     for (const d of this.decisions()) {
       if (d.supersededBy.length && d.status !== 'Superseded') out.push({ ...d, why: `Has superseded_by but its status is ${d.status}` });
       else if ((d.status === 'Proposed' || d.status === 'Open') && d.date && now - Date.parse(d.date) > 14 * 864e5) out.push({ ...d, why: `${d.status} since ${d.date}` });
-      else if (d.briefConflict && ['Decided', 'Proposed', 'Open'].includes(d.status)) out.push({ ...d, why: 'Pulls against the brief (decided on purpose)' });
     }
     return out.slice(0, 6);
   });
