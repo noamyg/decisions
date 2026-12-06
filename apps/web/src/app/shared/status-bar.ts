@@ -2,20 +2,19 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { STATUSES } from '../core/models';
 import { statusMeta } from '../core/status';
 
-/** A segmented bar of status counts, animating in from the left. */
+/** A segmented bar of status counts. Static: data, not decoration. */
 @Component({
   selector: 'app-status-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="bar" role="img" [attr.aria-label]="label()">
-      @for (s of segments(); track s.status; let i = $index) {
-        <span class="seg" [style.flex-grow]="s.count" [style.background]="s.color" [style.animation-delay.ms]="i * 70" [attr.title]="s.status + ': ' + s.count"></span>
+      @for (s of segments(); track s.status) {
+        <span class="seg" [style.flex-grow]="s.count" [style.background]="s.color"></span>
       }
     </div>`,
   styles: `
-    .bar { display: flex; gap: 3px; height: 6px; border-radius: 99px; overflow: hidden; }
-    .seg { min-width: 4px; border-radius: 99px; transform-origin: left; animation: grow .9s var(--ease) both; }
-    @keyframes grow { from { transform: scaleX(0); opacity: 0; } }
+    .bar { display: flex; gap: 2px; height: 4px; border-radius: 2px; overflow: hidden; background: var(--l2); }
+    .seg { min-width: 2px; }
   `,
 })
 export class StatusBar {

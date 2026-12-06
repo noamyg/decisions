@@ -1,22 +1,23 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { ApiService, errorMessage } from '../../core/api.service';
+import { ApiService, UiError, toUiError } from '../../core/api.service';
 import { renderDecisionMarkdown } from '../../core/markdown';
 import { Analysis, Decision, ScanResult, StatusPr } from '../../core/models';
 import { PendingChanges } from '../../core/repo-store';
 import { ToastService } from '../../core/toast.service';
 import { Icon } from '../../shared/icon';
 import { StatusPill } from '../../shared/status-pill';
+import { ErrorNote } from '../../shared/error-note';
 import { AnalysisPanel } from './analysis-panel';
 import { Lineage } from './lineage';
 import { StatusDialog } from './status-dialog';
 
-type AnalysisState = { state: 'idle' } | { state: 'loading' } | { state: 'done'; data: Analysis } | { state: 'error'; message: string };
+type AnalysisState = { state: 'idle' } | { state: 'loading' } | { state: 'done'; data: Analysis } | { state: 'error'; error: UiError };
 
 @Component({
   selector: 'app-decision-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Icon, StatusPill, Lineage, AnalysisPanel, StatusDialog],
+  imports: [RouterLink, Icon, StatusPill, ErrorNote, Lineage, AnalysisPanel, StatusDialog],
   templateUrl: './decision-detail.html',
   styleUrl: './decision-detail.scss',
 })
@@ -55,6 +56,7 @@ export class DecisionDetail {
     const base = r.state === 'ok' ? `https://github.com/${r.repo}/blob/${r.branch}/${d.path.slice(0, d.path.lastIndexOf('/'))}` : '';
     return renderDecisionMarkdown(d.body, new Set(this.byId().keys()), base);
   });
+  protected readonly tagLine = computed(() => this.decision().tags.map((t) => '#' + t).join(' '));
   protected readonly pendingChange = computed(() => {
     this.pending.all();
     return this.pending.get(this.repo(), this.decision().id);
@@ -67,7 +69,7 @@ export class DecisionDetail {
       const data = await this.api.analyze(this.repo(), id);
       if (this.decision().id === id) this.analysis.set({ state: 'done', data });
     } catch (e) {
-      if (this.decision().id === id) this.analysis.set({ state: 'error', message: errorMessage(e) });
+      if (this.decision().id === id) this.analysis.set({ state: 'error', error: toUiError(e, 'the analysis') });
     }
   }
 
@@ -78,7 +80,7 @@ export class DecisionDetail {
   protected onCreated(e: { to: string; pr: StatusPr }) {
     const d = this.decision();
     this.pending.add(this.repo(), d.id, { from: d.status, to: e.to, url: e.pr.url, number: e.pr.number });
-    this.toast.show({ kind: 'success', title: `PR #${e.pr.number} opened`, body: `${d.id}: ${d.status} → ${e.to}`, link: { href: e.pr.url, label: 'View on GitHub' } });
+    this.toast.show({ kind: 'success', title: `PR #${e.pr.number} opened`, body: `${d.id}: ${d.status} → ${e.to}`, link: { href: e.pr.url, label: 'Open pull request on GitHub' } });
   }
 
   /** In-app navigation for D-NNN links inside the rendered markdown. */

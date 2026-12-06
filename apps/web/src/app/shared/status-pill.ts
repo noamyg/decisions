@@ -1,22 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { statusMeta } from '../core/status';
 
+/** Decision status as a semantic dot + text. Not a pill: status is metadata, not a control (anti-slop). */
 @Component({
   selector: 'app-status-pill',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<span class="pill" [class.lg]="size() === 'lg'" [style.--c]="meta().color" [attr.title]="meta().hint">
-    <span class="dot"></span>{{ meta().label }}@if (note()) {<span class="note">· {{ note() }}</span>}</span>`,
+  template: `<span class="status" [class.lg]="size() === 'lg'"><span class="dot" [style.background]="meta().color"></span>{{ meta().label }}@if (note()) {<span class="note">({{ note() }})</span>}</span>`,
   styles: `
-    .pill {
-      display: inline-flex; align-items: center; gap: 7px; height: 24px; padding: 0 10px 0 9px;
-      border-radius: 99px; font: 600 12px/1 var(--font); letter-spacing: .01em; white-space: nowrap;
-      color: color-mix(in srgb, var(--c) 85%, white);
-      background: color-mix(in srgb, var(--c) 12%, transparent);
-      border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
-    }
-    .pill.lg { height: 30px; padding: 0 14px 0 12px; font-size: 13px; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
-    .note { font-weight: 500; opacity: .75; }
+    .status { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-meta); font-weight: 500; color: var(--text-2); white-space: nowrap; }
+    .status.lg { font-size: var(--fs-2); color: var(--text); }
+    .note { color: var(--text-3); font-weight: 400; }
   `,
 })
 export class StatusPill {

@@ -26,12 +26,23 @@ export class ApiService {
   }
 }
 
-export function errorMessage(e: unknown): string {
+/** A failure as the UI shows it: plain words + a recovery step, with technical detail kept for "Copy error details". */
+export interface UiError {
+  message: string;
+  details: string;
+}
+
+export function toUiError(e: unknown, what: string): UiError {
   if (e instanceof HttpErrorResponse) {
-    if (e.status === 0) return 'The local API is not reachable. Start it with “npm run api” (http://localhost:3000).';
     const body = e.error as { message?: string | string[]; detail?: string } | null;
-    const msg = Array.isArray(body?.message) ? body.message.join(', ') : body?.message;
-    return [msg, body?.detail].filter(Boolean).join(' — ') || e.message;
+    const server = [Array.isArray(body?.message) ? body.message.join(', ') : body?.message, body?.detail].filter(Boolean).join(' — ');
+    const details = `${e.status} ${e.statusText} ${e.url ?? ''}\n${server || e.message}`.trim();
+    if (e.status === 0) return { message: `Couldn’t reach the local API, so ${what} didn’t load. Start it with npm run api, then try again.`, details };
+    if (e.status === 400 || e.status === 409) return { message: `${server || 'GitHub refused the change'}. Pick another option and try again.`, details };
+    if (e.status === 401 || e.status === 403) return { message: `GitHub didn’t allow access, so ${what} didn’t load. Check the token and app access, then try again.`, details };
+    if (e.status === 404) return { message: `GitHub couldn’t find it, so ${what} didn’t load. Refresh the repository and try again.`, details };
+    return { message: `GitHub had a problem, so ${what} didn’t load. Try again in a moment.`, details };
   }
-  return e instanceof Error ? e.message : String(e);
+  const msg = e instanceof Error ? e.message : String(e);
+  return { message: `Something went wrong, so ${what} didn’t load. Try again.`, details: msg };
 }

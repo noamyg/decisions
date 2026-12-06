@@ -10,6 +10,7 @@ const KIND_LABEL: Record<string, string> = {
   link: 'Broken supersede link',
   'stale-reference': 'Stale reference',
 };
+const SEVERITY: Record<string, string> = { high: 'High', medium: 'Medium', low: 'Low' };
 
 @Component({
   selector: 'app-analysis-panel',
@@ -17,37 +18,39 @@ const KIND_LABEL: Record<string, string> = {
   imports: [RouterLink, Icon, StatusPill],
   template: `
     @let a = analysis();
-    <section class="panel">
-      <div class="top">
-        <div class="ring" [style.--p]="a.score" [style.--c]="scoreColor()">
-          <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" class="bg" /><circle cx="32" cy="32" r="27" class="fg" pathLength="100" [attr.stroke-dasharray]="a.score + ' 100'" /></svg>
-          <b>{{ a.score }}</b>
-        </div>
-        <div class="sum">
-          <div class="label"><app-icon name="sparkles" [size]="14" /> Analysis <span class="engine">{{ a.engine === 'heuristic' ? 'built-in rules' : a.engine }}</span></div>
+    <section class="panel surface enter-fade" aria-labelledby="an-title">
+      <header>
+        <div class="score" [style.color]="scoreColor()"><b>{{ a.score }}</b><span>/100</span></div>
+        <div>
+          <h3 id="an-title">Analysis</h3>
           <p>{{ a.summary }}</p>
+          <p class="meta">Engine: {{ a.engine === 'heuristic' ? 'built-in rules' : a.engine }} · {{ a.generatedAt.slice(0, 16).replace('T', ' ') }}</p>
         </div>
-      </div>
+      </header>
 
       <div class="cols">
         <div>
-          <h4>Conflicts with other decisions <span class="n">{{ a.conflicts.length }}</span></h4>
-          @for (c of a.conflicts; track c.id + c.kind; let i = $index) {
-            <a class="conf" [routerLink]="['/r', repo(), c.id]" [class]="'sev-' + c.severity" [style.animation-delay.ms]="i * 60">
-              <div class="ch"><span class="kind">{{ kind(c.kind) }}</span><span class="mono">{{ c.id }}</span><app-status-pill [status]="c.status" /></div>
-              <div class="ct">{{ c.title }}</div>
-              <div class="cr">{{ c.reason }}</div>
-            </a>
-          } @empty {
-            <div class="clear"><app-icon name="check" [size]="16" /> No conflicts found with active decisions.</div>
+          <h4>Conflicts with other decisions ({{ a.conflicts.length }})</h4>
+          @if (a.conflicts.length) {
+            <ul class="conflicts">
+              @for (c of a.conflicts; track c.id + c.kind) {
+                <li [class]="'sev-' + c.severity">
+                  <div class="ch"><span class="kind">{{ kind(c.kind) }} · {{ sev(c.severity) }}</span><app-status-pill [status]="c.status" /></div>
+                  <a [routerLink]="['/r', repo(), c.id]"><span class="mono">{{ c.id }}</span> {{ c.title }}</a>
+                  <p>{{ c.reason }}</p>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="clear"><app-icon name="check" [size]="16" /> No conflicts with active decisions.</p>
           }
         </div>
         <div>
-          <h4>Best-practice checks <span class="n">{{ passed() }}/{{ a.practices.length }}</span></h4>
+          <h4>Best-practice checks ({{ passed() }} of {{ a.practices.length }} pass)</h4>
           <ul class="checks">
-            @for (p of a.practices; track p.practice; let i = $index) {
-              <li [class]="p.verdict" [style.animation-delay.ms]="i * 45">
-                <span class="v">@switch (p.verdict) { @case ('pass') { <app-icon name="check" [size]="13" /> } @case ('warn') { ! } @default { <app-icon name="x" [size]="13" /> } }</span>
+            @for (p of a.practices; track p.practice) {
+              <li [class]="p.verdict">
+                <span class="v">{{ p.verdict === 'pass' ? 'Pass' : p.verdict === 'warn' ? 'Check' : 'Fail' }}</span>
                 <div><b>{{ p.practice }}</b><span>{{ p.note }}</span></div>
               </li>
             }
@@ -56,40 +59,35 @@ const KIND_LABEL: Record<string, string> = {
       </div>
     </section>`,
   styles: `
-    .panel { margin-top: 18px; padding: 20px; border-radius: 16px; border: 1px solid rgba(139,92,246,.3);
-      background: radial-gradient(600px 200px at 0% 0%, rgba(139,92,246,.12), transparent 70%), rgba(255,255,255,.02); animation: rise .5s var(--ease) both; }
-    .top { display: flex; gap: 18px; align-items: center; }
-    .ring { position: relative; width: 64px; height: 64px; flex: none; }
-    .ring svg { width: 64px; height: 64px; transform: rotate(-90deg); }
-    .ring circle { fill: none; stroke-width: 6; stroke-linecap: round; }
-    .ring .bg { stroke: rgba(255,255,255,.07); }
-    .ring .fg { stroke: var(--c); filter: drop-shadow(0 0 6px var(--c)); animation: ring 1.2s var(--ease) both; }
-    @keyframes ring { from { stroke-dasharray: 0 100; } }
-    .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; font-weight: 800; letter-spacing: -.03em; }
-    .label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: #c4b5fd; }
-    .engine { font-family: var(--mono); text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--text-3); margin-left: 4px; }
-    .sum p { margin: 4px 0 0; font-size: 14px; color: var(--text); }
-    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 20px; }
-    h4 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--text-3); display: flex; gap: 8px; align-items: center; }
-    .n { font-family: var(--mono); color: var(--text-2); letter-spacing: 0; }
-    .conf { display: block; padding: 11px 12px; border-radius: 12px; margin-bottom: 8px; border: 1px solid var(--border); background: rgba(255,255,255,.025);
-      border-left: 3px solid var(--sev); transition: transform .25s var(--ease), background .2s; animation: rise .45s var(--ease) both; }
-    .conf:hover { transform: translateX(3px); background: rgba(255,255,255,.05); }
-    .sev-high { --sev: var(--danger); } .sev-medium { --sev: var(--warn); } .sev-low { --sev: var(--text-3); }
-    .ch { display: flex; align-items: center; gap: 8px; }
-    .kind { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--sev); flex: 1; }
-    .ct { margin-top: 5px; font-size: 13px; font-weight: 600; }
-    .cr { margin-top: 3px; font-size: 12.5px; color: var(--text-2); line-height: 1.45; }
-    .clear { display: flex; gap: 8px; align-items: center; color: var(--ok); font-size: 13.5px; padding: 10px 0; }
-    .checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-    .checks li { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; animation: rise .4s var(--ease) both; }
+    .panel { margin-top: 16px; padding: 24px; }
+    header { display: flex; gap: 16px; align-items: flex-start; }
+    .score { flex: none; display: flex; align-items: baseline; gap: 2px; min-width: 72px; }
+    .score b { font-size: 2rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .score span { font-size: var(--fs-meta); color: var(--text-3); }
+    h3 { font-size: var(--fs-body); }
+    header p { margin: 4px 0 0; font-size: var(--fs-2); color: var(--text-2); max-width: 65ch; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
+    h4 { font-size: var(--fs-2); font-weight: 500; color: var(--text-2); margin-bottom: 8px; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    .conflicts { border: 1px solid var(--border); border-radius: var(--radius); }
+    .conflicts li { padding: 12px 16px; border-bottom: 1px solid var(--border); border-left: 2px solid var(--sev); }
+    .conflicts li:last-child { border-bottom: 0; }
+    .sev-high { --sev: var(--danger); } .sev-medium { --sev: var(--warn); } .sev-low { --sev: var(--border-l3); }
+    .ch { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .kind { font-size: var(--fs-meta); font-weight: 500; color: var(--text-2); }
+    .sev-high .kind { color: var(--danger); } .sev-medium .kind { color: var(--warn); }
+    .conflicts a { display: block; margin-top: 4px; font-size: var(--fs-2); font-weight: 500; color: var(--accent-text); }
+    .conflicts a .mono { color: var(--text-3); }
+    .conflicts p { margin: 4px 0 0; font-size: var(--fs-2); color: var(--text-2); }
+    .clear { display: flex; gap: 8px; align-items: center; margin: 0; font-size: var(--fs-2); color: var(--ok); }
+    .checks { border: 1px solid var(--border); border-radius: var(--radius); }
+    .checks li { display: flex; gap: 12px; align-items: flex-start; padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: var(--fs-2); }
+    .checks li:last-child { border-bottom: 0; }
     .checks li div { display: flex; flex-direction: column; }
-    .checks b { font-size: 13px; font-weight: 600; }
+    .checks b { font-weight: 500; }
     .checks span { color: var(--text-2); }
-    .v { flex: none; width: 20px; height: 20px; border-radius: 7px; display: grid; place-items: center; font-weight: 800; font-size: 12px; margin-top: 1px; }
-    .pass .v { color: var(--ok); background: rgba(52,211,153,.12); }
-    .warn .v { color: var(--warn); background: rgba(251,191,36,.12); }
-    .fail .v { color: var(--danger); background: rgba(251,113,133,.12); }
+    .v { flex: none; width: 48px; font-size: var(--fs-meta); font-weight: 600; padding-top: 2px; }
+    .pass .v { color: var(--ok); } .warn .v { color: var(--warn); } .fail .v { color: var(--danger); }
     @media (max-width: 1100px) { .cols { grid-template-columns: 1fr; } }
   `,
 })
@@ -100,5 +98,8 @@ export class AnalysisPanel {
   protected readonly scoreColor = computed(() => (this.analysis().score >= 80 ? 'var(--ok)' : this.analysis().score >= 55 ? 'var(--warn)' : 'var(--danger)'));
   protected kind(k: string) {
     return KIND_LABEL[k] ?? k;
+  }
+  protected sev(s: string) {
+    return SEVERITY[s] ?? s;
   }
 }
