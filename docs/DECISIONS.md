@@ -30,4 +30,5 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 | [D-018](decisions/D-018-localhost-api-refuses-cross-site-and-rebinding-requests.md) | The localhost API refuses cross-site and DNS-rebinding requests: Host check, Origin allow-list, JSON-only POSTs | Decided |
 | [D-019](decisions/D-019-repository-moves-to-the-sdlc-experts-organization.md) | The repository moves to the sdlc-experts organization; the UI is served from sdlc-experts.github.io | Decided |
 | [D-020](decisions/D-020-ui-served-on-decisions-sdlc-experts-com.md) | The UI is served on decisions.sdlc-experts.com (GitHub Pages custom domain) | Decided |
+| [D-021](decisions/D-021-security-hardening-after-the-secrets-audit.md) | Security hardening after the secrets audit: the shared github.io origin is dropped, the app setup script is localhost-only | Decided |
 | [D-022](decisions/D-022-design-follows-the-sdlc-experts-site.md) | Design follows the SDLC Experts site: light colour blocks, ink outlines, offset shadows, the site's fonts and colour roles | Decided |
