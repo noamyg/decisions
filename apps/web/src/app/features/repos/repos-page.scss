@@ -32,7 +32,6 @@ tbody tr:not(.ph):hover { background: var(--hover); }
 .sub { display: flex; gap: 8px; align-items: baseline; margin-top: 4px; font-size: var(--fs-meta); color: var(--text-3); min-width: 0; }
 .vis { display: inline-flex; align-items: center; gap: 4px; flex: none; }
 .desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.count { font-size: var(--fs-body); font-weight: 600; margin-bottom: 4px; }
 td.num app-status-bar { display: block; width: 96px; margin-left: auto; }
 .state { font-size: var(--fs-meta); color: var(--text-3); }
 .state.warn { color: var(--warn); }

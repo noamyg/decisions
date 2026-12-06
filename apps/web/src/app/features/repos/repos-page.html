@@ -80,8 +80,7 @@
                   } @else if (r.scan?.error) {
                     <span class="state warn">Scan failed</span>
                   } @else if (r.decisions.length) {
-                    <div class="count">{{ r.decisions.length }}</div>
-                    <app-status-bar [counts]="r.counts" />
+                    <app-status-bar [counts]="r.counts" [details]="true" />
                   } @else {
                     <span class="state">No log</span>
                   }

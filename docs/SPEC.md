@@ -11,7 +11,7 @@
 - **Repositories page.** Lists every repository noamyg owns, plus the repositories he can access in his organizations, grouped by account ([D-016](decisions/D-016-show-repos-from-the-owners-organizations.md)). For each one it shows:
   - **No app access**, when the Decisions Lens GitHub App is not installed on it, with a "Grant access" link ([D-010](decisions/D-010-github-app-is-the-access-boundary-and-the-pr-author.md));
   - **No decision log**, when no `D-NNN-*.md` files are found;
-  - otherwise the count of decisions, the count of active ones, and a status bar.
+  - otherwise a status bar and the count of active decisions. The per-status numbers (and the total) appear only when the bar is hovered or focused.
 - **Decision log page** (`/r/:owner/:repo`). Shows all decisions with search (`/`), status and tag filters, and keyboard navigation (`j`/`k`/`esc`). With nothing selected, it shows an overview: a status donut, "worth a look" flags and the most recent decisions.
 - **Decision detail** (`/r/:owner/:repo/:id`). Shows the status, date, tags, brief-conflict flag and rendered body. Links to other decisions open in the app.
   - **Supersede links are explicit**: a "Superseded by …" banner, a "Replaces …" banner, a lineage strip of the chain, and "Referenced by".
