@@ -34,3 +34,6 @@ Context: D-022 made the app look like sdlc-experts.com by copying the site's pal
 - The app's styles and fonts load from `sdlc-experts.github.io` at run time. If that host is down the app is unstyled, and anyone who can merge to sdlc-experts/design can restyle it. This is not the API origin that D-021 removed: the local API's allowed origins are unchanged. The app has no Content Security Policy, so none had to change.
 - A design change is made in sdlc-experts/design and reaches this app without a release here.
 - Visible changes are small and listed in the pull request with before and after screenshots.
+
+## Updates
+- 2026-12-06: **The fallback is removed.** sdlc-experts/design pull request #1 is merged and published, so `apps/web/src/design-fallback.css` and its entry in `angular.json` are deleted. Everything now comes from the linked design system.
