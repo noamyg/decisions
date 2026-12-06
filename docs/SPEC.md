@@ -8,12 +8,12 @@
 - **Web UI** (Angular), served from GitHub Pages or `ng serve`. It talks to the API on `http://localhost:3000` ([D-008](decisions/D-008-stack-angular-ui-on-github-pages-nestjs-api-on-localhost.md)).
 
 ## 2. Inputs and behaviour
-- **Repositories page.** Lists every repository noamyg owns. For each one it shows:
+- **Repositories page.** Lists every repository noamyg owns, plus the repositories he can access in his organizations, grouped by account ([D-016](decisions/D-016-show-repos-from-the-owners-organizations.md)). For each one it shows:
   - **No app access**, when the Decisions Lens GitHub App is not installed on it, with a "Grant access" link ([D-010](decisions/D-010-github-app-is-the-access-boundary-and-the-pr-author.md));
   - **No decision log**, when no `D-NNN-*.md` files are found;
   - otherwise the count of decisions, the count of active ones, and a status bar.
-- **Decision log page** (`/r/:repo`). Shows all decisions with search (`/`), status and tag filters, and keyboard navigation (`j`/`k`/`esc`). With nothing selected, it shows an overview: a status donut, "worth a look" flags and the most recent decisions.
-- **Decision detail** (`/r/:repo/:id`). Shows the status, date, tags, brief-conflict flag and rendered body. Links to other decisions open in the app.
+- **Decision log page** (`/r/:owner/:repo`). Shows all decisions with search (`/`), status and tag filters, and keyboard navigation (`j`/`k`/`esc`). With nothing selected, it shows an overview: a status donut, "worth a look" flags and the most recent decisions.
+- **Decision detail** (`/r/:owner/:repo/:id`). Shows the status, date, tags, brief-conflict flag and rendered body. Links to other decisions open in the app.
   - **Supersede links are explicit**: a "Superseded by …" banner, a "Replaces …" banner, a lineage strip of the chain, and "Referenced by".
 - **Change status.** Pick a status. A preview shows the exact diff, then a **pull request is opened by the GitHub App** that changes only the status ([D-010](decisions/D-010-github-app-is-the-access-boundary-and-the-pr-author.md), brief #2). A decision that has `superseded_by` must stay `Superseded`, so other statuses are disabled for it.
 - **Analyze.** Lists conflicts with other decisions (contradiction, overlap, broken supersede link, stale reference), and runs best-practice checks with a score ([D-011](decisions/D-011-analysis-is-provider-agnostic-built-in-rules-optional-llm.md)).

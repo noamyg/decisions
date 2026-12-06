@@ -1,7 +1,7 @@
 <header class="head">
   <div>
     <h1>Repositories</h1>
-    <p class="lede">Decision logs found in {{ list()?.repos?.length ?? '…' }} repositories. Open one to read its decisions, follow what replaced what, and propose status changes.</p>
+    <p class="lede">Decision logs found in {{ list()?.repos?.length ?? '…' }} repositories across your account and {{ owners().length > 1 ? owners().length - 1 : 0 }} {{ owners().length === 2 ? 'organization' : 'organizations' }}. Open one to read its decisions, follow what replaced what, and propose status changes.</p>
   </div>
   <button class="btn" (click)="load()">Refresh list</button>
 </header>
@@ -15,6 +15,13 @@
     </div>
   </div>
   <div class="field">
+    <label class="field-label" for="repo-owner">Account</label>
+    <select id="repo-owner" class="select" [value]="owner()" (change)="setOwner($any($event.target).value)">
+      <option value="all">All accounts</option>
+      @for (o of owners(); track o.login) { <option [value]="o.login">{{ o.login }}{{ o.type === 'org' ? ' (organization)' : '' }}</option> }
+    </select>
+  </div>
+  <div class="field">
     <label class="field-label" for="repo-show">Show</label>
     <select id="repo-show" class="select" [value]="show()" (change)="setShow($any($event.target).value)">
       <option value="all">All repositories</option>
@@ -25,8 +32,9 @@
   </div>
   <span class="status-line meta" aria-live="polite">@if (scanning()) { <span class="spinner"></span> Scanning repositories } <span class="kbd">/</span> to search</span>
 </div>
-@if (query() || show() !== 'all') {
+@if (query() || show() !== 'all' || owner() !== 'all') {
   <div class="active-filters">
+    @if (owner() !== 'all') { <button class="chip" (click)="setOwner('all')">Account: {{ owner() }} <span class="x" aria-hidden="true">×</span><span class="visually-hidden">Remove</span></button> }
     @if (query()) { <button class="chip" (click)="setQuery('')">Search: {{ query() }} <span class="x" aria-hidden="true">×</span><span class="visually-hidden">Remove</span></button> }
     @if (show() !== 'all') { <button class="chip" (click)="setShow('all')">Show: {{ show() === 'logs' ? 'with a decision log' : show() === 'none' ? 'without a decision log' : 'no app access' }} <span class="x" aria-hidden="true">×</span><span class="visually-hidden">Remove</span></button> }
     <button class="link" (click)="clearAll()">Clear all</button>
@@ -58,7 +66,7 @@
             @for (r of pageRows(); track r.repo.fullName) {
               <tr>
                 <td class="name-cell">
-                  <a class="row-link" [routerLink]="['/r', r.repo.name]">{{ r.repo.name }}</a>
+                  <a class="row-link" [routerLink]="['/r', r.repo.owner, r.repo.name]">@if (r.repo.owner !== me()) {<span class="owner">{{ r.repo.owner }} / </span>}{{ r.repo.name }}</a>
                   <div class="sub">
                     <span class="vis"><app-icon [name]="r.repo.private ? 'lock' : 'globe'" [size]="12" />{{ r.repo.private ? 'Private' : 'Public' }}</span>
                     @if (r.repo.description) { <span class="desc">{{ r.repo.description }}</span> }
@@ -87,8 +95,13 @@
               <tr>
                 <td colspan="6">
                   <div class="empty">
-                    <h2>No repositories match these filters</h2>
-                    <p class="muted">Clear the search and filters to see all {{ list()?.repos?.length }} repositories again.</p>
+                    @if (owner() !== 'all' && !query() && show() === 'all') {
+                      <h2>No repositories you can access in {{ owner() }}</h2>
+                      <p class="muted">GitHub shows no repositories for you in this organization. Ask an org owner to add you, or create one there.</p>
+                    } @else {
+                      <h2>No repositories match these filters</h2>
+                      <p class="muted">Clear the search and filters to see all {{ list()?.repos?.length }} repositories again.</p>
+                    }
                     <button class="btn btn-primary" (click)="clearAll()">Clear all filters</button>
                   </div>
                 </td>

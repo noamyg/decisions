@@ -30,6 +30,7 @@ export type ScanResult =
   | { state: 'ok'; repo: string; branch: string; sources: DecisionSource[]; decisions: Decision[]; scannedAt: string };
 
 export interface RepoSummary {
+  owner: string;
   name: string;
   fullName: string;
   private: boolean;
@@ -42,7 +43,14 @@ export interface RepoSummary {
   appAccess: boolean;
 }
 
+export interface RepoOwner {
+  login: string;
+  type: 'user' | 'org';
+  avatarUrl: string;
+}
+
 export interface RepoList {
+  owners: RepoOwner[];
   appConfigured: boolean;
   installUrl: string | null;
   repos: RepoSummary[];

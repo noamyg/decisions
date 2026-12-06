@@ -21,7 +21,7 @@ interface Node { id: string; title: string; status: string; color: string; curre
                   <span class="mono">{{ n.id }}</span><span class="nt">{{ n.missing ? 'not in this log' : n.title }}</span>
                 </div>
               } @else {
-                <a class="node" [routerLink]="['/r', repo(), n.id]" [style.--c]="n.color" [attr.title]="n.status">
+                <a class="node" [routerLink]="['/r/' + repo(), n.id]" [style.--c]="n.color" [attr.title]="n.status">
                   <span class="mono">{{ n.id }}</span><span class="nt">{{ n.title }}</span>
                 </a>
               }

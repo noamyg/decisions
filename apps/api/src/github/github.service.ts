@@ -4,6 +4,12 @@ import { config } from '../config.js';
 
 const API = 'https://api.github.com';
 
+export interface GhOrg {
+  login: string;
+  avatar_url: string;
+  description: string | null;
+}
+
 export interface GhRepo {
   name: string;
   full_name: string;
@@ -60,8 +66,26 @@ export class GithubService {
     return this.request('/graphql', { method: 'POST', body: JSON.stringify({ query, variables }) });
   }
 
-  listOwnerRepos(): Promise<GhRepo[]> {
-    return this.paginate<GhRepo>('/user/repos?affiliation=owner&sort=pushed');
+  private ownersCache: { at: number; orgs: GhOrg[] } | null = null;
+
+  /** Organizations the owner belongs to (needs the token's read:org scope). Cached for 5 minutes. */
+  async orgs(): Promise<GhOrg[]> {
+    if (this.ownersCache && Date.now() - this.ownersCache.at < 300_000) return this.ownersCache.orgs;
+    const orgs = await this.paginate<GhOrg>('/user/orgs');
+    this.ownersCache = { at: Date.now(), orgs };
+    return orgs;
+  }
+
+  /** Accounts whose repos Decisions Lens may show: the owner plus their organizations. */
+  async allowedOwners(): Promise<Set<string>> {
+    return new Set([config.owner, ...(await this.orgs()).map((o) => o.login)].map((l) => l.toLowerCase()));
+  }
+
+  /** The owner's own repos plus every repo they can access in their organizations (collaborator-only repos elsewhere are left out). */
+  async listRepos(): Promise<GhRepo[]> {
+    const allowed = await this.allowedOwners();
+    const repos = await this.paginate<GhRepo>('/user/repos?affiliation=owner,organization_member&sort=pushed');
+    return repos.filter((r) => allowed.has(r.owner.login.toLowerCase()));
   }
 
   get appConfigured(): boolean {

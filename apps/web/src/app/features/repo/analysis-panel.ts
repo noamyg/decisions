@@ -36,7 +36,7 @@ const SEVERITY: Record<string, string> = { high: 'High', medium: 'Medium', low: 
               @for (c of a.conflicts; track c.id + c.kind) {
                 <li [class]="'sev-' + c.severity">
                   <div class="ch"><span class="kind">{{ kind(c.kind) }} · {{ sev(c.severity) }}</span><app-status-pill [status]="c.status" /></div>
-                  <a [routerLink]="['/r', repo(), c.id]"><span class="mono">{{ c.id }}</span> {{ c.title }}</a>
+                  <a [routerLink]="['/r/' + repo(), c.id]"><span class="mono">{{ c.id }}</span> {{ c.title }}</a>
                   <p>{{ c.reason }}</p>
                 </li>
               }

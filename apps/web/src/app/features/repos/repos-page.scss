@@ -25,6 +25,7 @@ tbody tr:not(.ph):hover { background: var(--hover); }
 .name-cell { max-width: 420px; }
 /* Row hit target: the name link stretches over the whole row; the name itself is link-coloured (resting affordance). */
 .row-link { color: var(--accent-text); font-weight: 500; font-size: var(--fs-body); }
+.row-link .owner { color: var(--text-3); font-weight: 400; }
 .row-link::after { content: ''; position: absolute; inset: 0; }
 .row-link:focus-visible { outline: none; }
 .row-link:focus-visible::after { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: var(--radius-sm); }

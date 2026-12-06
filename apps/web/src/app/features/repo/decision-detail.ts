@@ -88,6 +88,6 @@ export class DecisionDetail {
     const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-ref]');
     if (!a) return;
     e.preventDefault();
-    this.router.navigate(['/r', this.repo(), a.dataset['ref']]);
+    this.router.navigate(['/r/' + this.repo(), a.dataset['ref']]);
   }
 }

@@ -1,6 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { GhRepo, GithubService } from '../github/github.service.js';
-import { config } from '../config.js';
 import { compareIds, DECISION_FILE, parseDecision } from './decision-parser.js';
 import { KNOWN_STATUSES, ScanResult } from './decision.model.js';
 import { setFrontMatterStatus, setIndexStatus } from './status-change.js';
@@ -16,8 +15,8 @@ export class DecisionsService {
 
   constructor(private readonly gh: GithubService) {}
 
-  async scan(repoName: string, fresh = false): Promise<ScanResult> {
-    const full = `${config.owner}/${repoName}`;
+  /** @param full "owner/repo", already checked against the allowed owners by the controller. */
+  async scan(full: string, fresh = false): Promise<ScanResult> {
     const hit = this.cache.get(full.toLowerCase());
     if (!fresh && hit && Date.now() - hit.at < CACHE_MS) return hit.result;
     const result = await this.doScan(full);
@@ -66,9 +65,9 @@ export class DecisionsService {
   }
 
   /** Opens a PR that changes only the decision's status. Authored by the GitHub App when installed. */
-  async changeStatus(repoName: string, id: string, status: string) {
+  async changeStatus(fullName: string, id: string, status: string) {
     if (!KNOWN_STATUSES.includes(status as never)) throw new BadRequestException(`Status must be one of ${KNOWN_STATUSES.join(', ')}`);
-    const scan = await this.scan(repoName, true);
+    const scan = await this.scan(fullName, true);
     if (scan.state === 'no-access') throw new ForbiddenException('The GitHub App is not installed on this repository');
     if (scan.state !== 'ok') throw new NotFoundException('No decision log in this repository');
     const d = scan.decisions.find((x) => x.id === id);
