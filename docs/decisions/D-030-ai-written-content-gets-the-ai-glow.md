@@ -22,3 +22,6 @@ Context: Noam said: "make the whole ai analysis have the ai glow. style it and k
 ## Rejected
 - **Styling the glow in this app:** D-025 puts new components in the shared design system, never in an app.
 - **One glowing wrapper around both cards:** the conflicts card appears later, on request; each AI card glowing on its own reads clearer.
+
+## Updates
+- **2026-12-07:** Noam: "skeleton of ai working too. make the lines of the skeleton glow." The loading lines inside an AI card now glow lilac and shimmer in the halo's colors (`.card-ai .skeleton`, sdlc-experts/design v1.4). No change in this app: its placeholders already are `.card-ai.busy`.
