@@ -6,7 +6,7 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 
 **Status:** `Decided`, `Proposed` (Claude recommends, Noam decides), `Open`, `Superseded`, `Withdrawn`, `Closed`. **⚠** = the direction pulls against the brief ([BRIEF.md](BRIEF.md)); decided on purpose.
 
-**Next free ID: D-030**. Only the main session assigns IDs.
+**Next free ID: D-031**. Only the main session assigns IDs.
 
 | ID | Decision | Status |
 |----|----------|--------|
@@ -39,3 +39,4 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 | [D-027](decisions/D-027-claude-finds-conflicts-and-checks-best-practices.md) | Claude finds conflicts and checks best practices when its key is set | Decided |
 | [D-028](decisions/D-028-analysis-runs-on-claude-haiku-and-the-ui-does-not-name-the-model.md) | The AI analysis runs on Claude Haiku 5.5, and the UI does not name the model | Decided |
 | [D-029](decisions/D-029-conflicts-are-found-on-request-after-the-analysis.md) | Analyze gives the summary and checks; conflicts are found on request | Decided |
+| [D-030](decisions/D-030-ai-written-content-gets-the-ai-glow.md) | Everything AI wrote or does in the analysis gets the AI glow (.card-ai, .btn-ai) | Decided |

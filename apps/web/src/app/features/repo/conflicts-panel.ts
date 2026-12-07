@@ -19,7 +19,7 @@ const SEVERITY: Record<string, string> = { high: 'High', medium: 'Medium', low: 
   imports: [RouterLink, Icon, StatusPill],
   template: `
     @let c = result();
-    <section class="panel card enter-fade" aria-labelledby="cf-title">
+    <section class="panel card card-ai enter-fade" aria-labelledby="cf-title">
       <h3 id="cf-title">Conflicts with other decisions ({{ c.conflicts.length }})</h3>
       <p class="small">Engine: {{ c.engine === 'heuristic' ? 'built-in rules' : 'AI' }} · {{ c.generatedAt.slice(0, 16).replace('T', ' ') }}</p>
       @if (c.conflicts.length) {
@@ -37,7 +37,7 @@ const SEVERITY: Record<string, string> = { high: 'High', medium: 'Medium', low: 
       }
     </section>`,
   styles: `
-    .panel { margin-top: 16px; }
+    .panel { margin-top: 24px; }
     h3 { font-size: var(--text-md); }
     .small { margin: 4px 0 12px; }
     .conflicts li { border-left: 6px solid var(--sev); }
