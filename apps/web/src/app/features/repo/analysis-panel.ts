@@ -6,7 +6,7 @@ import { Analysis } from '../../core/models';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let a = analysis();
-    <section class="panel card enter-fade" aria-labelledby="an-title">
+    <section class="panel card card-ai enter-fade" aria-labelledby="an-title">
       @if (a.gist) {
         <div class="gist callout lilac-soft">
           <h3 class="gist-label">What this decision does</h3>
@@ -34,7 +34,7 @@ import { Analysis } from '../../core/models';
       </ul>
     </section>`,
   styles: `
-    .panel { margin-top: 16px; }
+    .panel { margin-top: 24px; }
     .gist-label { font-size: var(--text-xs); font-weight: 600; margin-bottom: 4px; }
     .gist p { max-width: 65ch; }
     .gist-by { margin-top: 8px; color: var(--muted); }

@@ -44,7 +44,7 @@
 
   @switch (analysis().state) {
     @case ('loading') {
-      <div class="analysis-ph card" aria-busy="true">
+      <div class="analysis-ph card card-ai busy" aria-busy="true">
         <div class="skeleton" style="height: 16px; width: 30%"></div>
         <div class="skeleton" style="height: 14px; width: 70%; margin-top: 12px"></div>
         <div class="skeleton" style="height: 14px; width: 55%; margin-top: 8px"></div>
@@ -54,11 +54,11 @@
       @if (analysis(); as a) { @if (a.state === 'done') { <app-analysis-panel [analysis]="a.data" /> } }
       @switch (conflicts().state) {
         @case ('idle') {
-          <div class="more"><button class="btn btn-light" (click)="findConflicts()"><app-icon name="sparkles" [size]="18" /> Find conflicts</button></div>
+          <div class="more"><button class="btn btn-ai" (click)="findConflicts()"><app-icon name="sparkles" [size]="18" /> Find conflicts</button></div>
         }
         @case ('loading') {
-          <div class="more"><button class="btn btn-light busy" disabled><app-icon name="sparkles" [size]="18" /> Finding conflicts…</button></div>
-          <div class="analysis-ph card" aria-busy="true">
+          <div class="more"><button class="btn btn-ai busy" disabled><app-icon name="sparkles" [size]="18" /> Finding conflicts…</button></div>
+          <div class="analysis-ph card card-ai busy" aria-busy="true">
             <div class="skeleton" style="height: 16px; width: 30%"></div>
             <div class="skeleton" style="height: 14px; width: 60%; margin-top: 12px"></div>
           </div>
