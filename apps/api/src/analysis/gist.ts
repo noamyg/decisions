@@ -107,7 +107,7 @@ function usable(text: string): boolean {
   if (META_LINE.test(t) && !(CHANGE_LINE.test(t) && t.length >= CHANGE_MIN)) return false;
   if (PROVENANCE.test(t) && t.length < PROVENANCE_MAX) return false;
   if (t.replace(URL, '').trim().length < 20) return false; // a bare link ("AWS doc: https://…") says nothing
-  return !/:$/.test(t) || t.length >= 40; // a long line that introduces a list still states the decision
+  return !t.endsWith(':') || t.length >= 40; // a long line that introduces a list still states the decision
 }
 
 export function plain(text: string): string {

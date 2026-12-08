@@ -138,7 +138,7 @@ function coerce(v: unknown, f: FieldDecl, decl: LensDeclaration): FieldValue {
     case 'bool':
       return v === true || v === 'true';
     default: {
-      const s = String(typeof v === 'object' ? JSON.stringify(v) : v).slice(0, 500);
+      const s = (typeof v === 'string' ? v : JSON.stringify(v)).slice(0, 500);
       return f.vocabulary ? vocabValue(decl, f.vocabulary, s) : s;
     }
   }
@@ -184,7 +184,7 @@ export function toText(v: unknown): string {
   if (v === null || v === undefined || v === false) return '';
   if (isVocab(v)) return v.label;
   if (Array.isArray(v)) return v.map(toText).join(', ');
-  return String(v);
+  return typeof v === 'object' ? JSON.stringify(v) : String(v as string | number | boolean | bigint);
 }
 
 /** A whole path gives the value itself; a template gives text; anything else is literal text. */

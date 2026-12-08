@@ -39,7 +39,7 @@ export class GithubService {
         'User-Agent': 'lens',
         Authorization: `Bearer ${token}`,
         ...(init.body ? { 'Content-Type': 'application/json' } : {}),
-        ...init.headers,
+        ...(init.headers as Record<string, string> | undefined),
       },
     });
     if (!res.ok) {
