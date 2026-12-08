@@ -51,4 +51,4 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 | [D-042](decisions/D-042-dynamodb-is-the-database-from-the-first-hosted-version.md) | DynamoDB is the database from the first hosted version; vectors later in S3 Vectors | Decided |
 | [D-043](decisions/D-043-one-domain-cloudfront-serves-the-ui-and-api.md) | One domain: CloudFront serves the UI at / and the API at /api | Decided |
 | [D-044](decisions/D-044-the-hosted-lens-requires-github-sign-in-before-it-serves-api.md) | The hosted Lens requires GitHub sign-in before it serves /api; local Lens runs on the .env token | Decided |
-| [D-045](decisions/D-045-sign-in-is-github-app-oauth-run-by-the-api-no-auth0.md) | Sign-in is the GitHub App's own OAuth, run by the API: no Auth0, no Cognito | Proposed |
+| [D-045](decisions/D-045-sign-in-is-github-app-oauth-run-by-the-api-no-auth0.md) | Sign-in is the GitHub App's own OAuth, run by the API: no Auth0, no Cognito | Decided |
