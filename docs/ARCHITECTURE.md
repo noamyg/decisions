@@ -60,7 +60,8 @@ Local development runs the same Nest app on `127.0.0.1:3000` with env files (D-0
 | Document | `GET /api/repos/:o/:r/file?path=…` | The file's content, its body (front matter set apart, verbatim), its declared fields and relations, its edit mode (form, text, none), and the always-available `file.*` fields. |
 | Review a proposal | `POST /api/repos/:o/:r/proposals/preview` | Plans the commit with every check of a real proposal and returns each file before and after. Writes nothing. The UI shows it as the diff to review (D-036). |
 | Propose changes | `POST /api/repos/:o/:r/proposals` | Validates the change (`.md` paths only, inside the repo, edit allowed by LENS.md), builds one commit with the Git Data API, then the `lens/…` branch and the PR, as the App (D-034, D-036). |
-| Onboard | `POST /api/repos/:o/:r/onboarding` | Lists every `.md` file, infers collections, fields and vocabularies, writes `LENS.md` plus the fixed section in the repo's agent docs (AGENTS.md when it has none), and opens the PR (D-034, D-048). |
+| Review onboarding | `POST /api/repos/:o/:r/onboarding/preview` | Reads every `.md` file, infers collections, fields, vocabularies and documents (D-049), and returns the exact files: LENS.md plus the fixed section in the agent docs (AGENTS.md when there are none, D-048). On an onboarded repo whose Lens words are older, the same call plans the refresh. Writes nothing. |
+| Onboard | `POST /api/repos/:o/:r/onboarding` | Opens that pull request as the App, only on a person's click (D-034). |
 | Analyze | `POST /api/repos/:o/:r/analysis` `{path}` | Any document: a summary (AI, or picked from the text) and best-practice checks that read only the text and LENS.md (D-011, D-026–D-029, D-047). |
 | Find conflicts | `POST /api/repos/:o/:r/conflicts` `{path}` | Only for an item: compares it with the other items of its collection, on request (D-029, D-047). |
 

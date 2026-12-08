@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RepoStore } from '../../core/repo-store';
 import { ErrorNote } from '../../shared/error-note';
@@ -7,6 +7,7 @@ import { Widgets } from '../../shared/widgets';
 import { ProposalPr } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { DocView } from './doc-view';
+import { OnboardSheet } from './onboard-sheet';
 import { ProposeSheet } from './propose-sheet';
 import { ProjectTree, filesOf } from './project-tree';
 
@@ -20,7 +21,7 @@ const FORMAT_URL = 'https://github.com/sdlc-experts/lens/blob/main/docs/LENS_FOR
 @Component({
   selector: 'app-repo-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Icon, ErrorNote, Widgets, DocView, ProjectTree, ProposeSheet],
+  imports: [RouterLink, Icon, ErrorNote, Widgets, DocView, ProjectTree, ProposeSheet, OnboardSheet],
   templateUrl: './repo-page.html',
   styleUrl: './repo-page.scss',
   host: { '(document:keydown)': 'onKey($event)' },
@@ -42,6 +43,9 @@ export class RepoPage {
   private readonly searchBox = viewChild<ElementRef<HTMLInputElement>>('searchBox');
   private readonly treeEl = viewChild(ProjectTree);
   private readonly sheet = viewChild(ProposeSheet);
+  private readonly onboardSheet = viewChild(OnboardSheet);
+  /** The landing card's Onboard opens the review once the repository has loaded, and only once. */
+  private autoOpened = false;
   private readonly doc = viewChild(DocView);
   private readonly toast = inject(ToastService);
 
@@ -63,6 +67,16 @@ export class RepoPage {
     return p && p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '';
   });
 
+  constructor() {
+    effect(() => {
+      const d = this.data();
+      const sheet = this.onboardSheet();
+      if (this.autoOpened || !this.onboard() || !d || !sheet || d.repo.onboarded || !d.repo.agentDocs.length) return;
+      this.autoOpened = true;
+      queueMicrotask(() => sheet.open());
+    });
+  }
+
   protected refresh() {
     this.store.refreshTree(this.full());
   }
@@ -79,6 +93,10 @@ export class RepoPage {
   /** Enter in the tree: focus moves to the document (Split Pane), once it has loaded. */
   protected focusDoc() {
     this.doc()?.focusWhenLoaded();
+  }
+
+  protected openOnboard(trigger?: HTMLElement) {
+    this.onboardSheet()?.open(trigger ?? null);
   }
 
   protected newFile(trigger: HTMLElement) {

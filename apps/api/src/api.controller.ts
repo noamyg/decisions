@@ -78,6 +78,18 @@ export class ApiController {
     return this.lens.preview(await this.full(owner, repo), body ?? {});
   }
 
+  /** Onboarding (or a Lens release's refresh): the exact files it would write and what Lens inferred. Writes nothing (M7). */
+  @Post('repos/:owner/:repo/onboarding/preview')
+  async onboardingPreview(@Param('owner') owner: string, @Param('repo') repo: string) {
+    return this.lens.previewOnboarding(await this.full(owner, repo));
+  }
+
+  /** Opens the onboarding (or refresh) pull request as the App, only when a person clicks (D-034, M7). */
+  @Post('repos/:owner/:repo/onboarding')
+  async onboard(@Param('owner') owner: string, @Param('repo') repo: string) {
+    return this.lens.onboard(await this.full(owner, repo), config.owner);
+  }
+
   /** Analyze any Markdown document (D-029). */
   @Post('repos/:owner/:repo/analysis')
   async analyze(@Param('owner') owner: string, @Param('repo') repo: string, @Body() body: { path?: unknown }) {

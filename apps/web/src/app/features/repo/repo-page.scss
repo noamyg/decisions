@@ -10,6 +10,9 @@
 .banner { flex: none; margin-top: 16px; max-width: 100ch; }
 .banner.focus { box-shadow: var(--pop); }
 .banner a { color: var(--ink); font-weight: 600; }
+.banner-row { display: flex; align-items: center; gap: 16px; }
+.banner-row p { margin: 0; flex: 1; }
+.banner-row .btn { flex: none; }
 .problems { margin: 8px 0 0; padding-left: 20px; }
 .warn { color: var(--warn); font-weight: 600; margin-bottom: 0; }
 
@@ -49,4 +52,5 @@
   .keys { display: none; }
   .back { display: inline-flex; margin-bottom: 8px; }
   .banner.hide-narrow { display: none; }
+  .banner-row { flex-direction: column; align-items: stretch; }
 }

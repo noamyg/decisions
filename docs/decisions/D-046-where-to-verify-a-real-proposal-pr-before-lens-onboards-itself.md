@@ -32,3 +32,4 @@ Noam chose **option 3**: verify on this repository. This is a deliberate, time-b
 ## Updates
 
 - **2026-12-08:** Done. The temporary LENS.md landed with PR #30. The local API opened #31 (a status change in a form, with the DECISIONS.md cell and a CLAUDE.md edit) and #32 (create, rename and delete). Both were authored by the App on `lens/` branches with one commit each, then closed unmerged with their branches deleted. The temporary LENS.md stays until M7 starts.
+- **2026-12-08:** the temporary LENS.md is removed on the M7 branch, before onboarding is built on it, so Lens onboards itself through the site.

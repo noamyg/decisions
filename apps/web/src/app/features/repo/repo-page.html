@@ -53,13 +53,22 @@
     </div>
   } @else if (!d.repo.onboarded) {
     <div class="banner callout lilac-soft" [class.focus]="onboard()" [class.hide-narrow]="!!selectedFile()">
-      <b>Ready to onboard.</b> Agents work here (<span class="mono">{{ d.repo.agentDocs.slice(0, 3).join(', ') }}</span>), but there is no LENS.md yet, so every Markdown file shows read-only. A LENS.md at the root declares which files are what and what people may change.
-      Onboarding, which writes it for you as a pull request, is not built yet; until then you can write one by hand with the <a [href]="formatUrl" target="_blank" rel="noopener">LENS.md format</a>.
+      <div class="banner-row">
+        <p><b>Ready to onboard.</b> Agents work here (<span class="mono">{{ d.repo.agentDocs.slice(0, 3).join(', ') }}</span>), but there is no LENS.md yet, so every Markdown file shows read-only. Onboarding drafts one from these files, with the <a [href]="formatUrl" target="_blank" rel="noopener">LENS.md format</a>, and opens it as a pull request you review.</p>
+        <button #onboardBtn class="btn btn-cta" (click)="openOnboard(onboardBtn)">Onboard</button>
+      </div>
     </div>
   } @else if (!d.repo.valid) {
     <div class="banner callout danger" role="alert" [class.hide-narrow]="!!selectedFile()">
       <b>LENS.md has {{ d.repo.problems.length }} {{ d.repo.problems.length === 1 ? 'problem' : 'problems' }},</b> so Lens shows the files without it:
       <ul class="problems">@for (p of d.repo.problems.slice(0, 8); track $index) { <li><span class="mono">{{ p.path }}</span> {{ p.message }}</li> }</ul>
+    </div>
+  } @else if (d.repo.lensOutdated) {
+    <div class="banner callout" [class.hide-narrow]="!!selectedFile()">
+      <div class="banner-row">
+        <p><b>A newer Lens has new words for agents.</b> Lens’s section in LENS.md and the agent docs is older than this version. Updating it changes only Lens’s own words, by pull request.</p>
+        <button #refreshBtn class="btn btn-light" (click)="openOnboard(refreshBtn)">Review the update</button>
+      </div>
     </div>
   }
   @if (d.repo.truncated) { <p class="banner small warn">GitHub cut this repository’s file list short, so some files may be missing.</p> }
@@ -104,4 +113,5 @@
     </section>
   </div>
   <app-propose-sheet [repo]="full()" [blobBase]="blobBase()" [mdPaths]="mdPaths()" (created)="onCreated($event)" />
+  <app-onboard-sheet [repo]="full()" (created)="onCreated($event)" />
 }

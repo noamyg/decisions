@@ -32,17 +32,7 @@
               <textarea id="ps-pr-desc" class="input area" maxlength="1000" rows="2" placeholder="What this change is for, for whoever reviews it" [value]="description()" (input)="description.set($any($event.target).value)"></textarea>
             </div>
           </div>
-          @for (d of diffs(); track d.path) {
-            <section class="diff" [attr.aria-label]="'Changes to ' + d.path">
-              <div class="file"><span class="mono">{{ d.path }}</span><span class="tag">{{ d.state === 'new' ? 'New file' : d.state === 'deleted' ? 'Deleted' : '' }}</span><span class="stats mono"><span class="plus">+{{ d.stats.add }}</span> <span class="minus">−{{ d.stats.del }}</span></span></div>
-              <div class="lines mono">
-                @for (l of d.lines; track $index) {
-                  @if (l.kind === 'gap') { <div class="ln gap">⋯ {{ l.text }}</div> }
-                  @else { <div class="ln" [class]="'ln ' + l.kind"><span class="no">{{ l.kind === 'add' ? '' : l.a }}</span><span class="no">{{ l.kind === 'del' ? '' : l.b }}</span><span class="sg" aria-hidden="true">{{ l.kind === 'add' ? '+' : l.kind === 'del' ? '−' : ' ' }}</span><span class="sr-only">{{ l.kind === 'add' ? 'added' : l.kind === 'del' ? 'removed' : '' }}</span><span class="tx">{{ l.text }}</span></div> }
-                }
-              </div>
-            </section>
-          }
+          <app-diff-files [files]="preview()?.files ?? []" />
           @if (error(); as err) { <div class="gap"><app-error-note [error]="err" /></div> }
         </div>
         <div class="sheet-foot">
