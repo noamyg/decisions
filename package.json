@@ -1,7 +1,7 @@
 {
   "name": "lens",
   "private": true,
-  "description": "Lens: browse, analyse and change the status of decision logs across GitHub repositories.",
+  "description": "Lens: an observation platform for the docs of AI-managed code projects, driven by each repository's LENS.md.",
   "scripts": {
     "setup": "npm --prefix apps/api install && npm --prefix apps/web install",
     "api": "npm --prefix apps/api run build && node --enable-source-maps apps/api/dist/main.js",

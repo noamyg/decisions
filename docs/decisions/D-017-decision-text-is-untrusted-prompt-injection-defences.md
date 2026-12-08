@@ -7,7 +7,6 @@ date: "2026-12-06"
 stage: null
 supersedes: []
 superseded_by: []
-brief_conflict: false
 tags: ["security", "llm", "github"]
 ---
 
@@ -30,3 +29,6 @@ Context: Noam made the GitHub App public so organizations can install it (D-016)
 - **A public app means strangers can install it.** Only installations on noamyg's account or his organizations are used. Others never get a token minted, and the API refuses any other owner (403).
 - **Found while testing:** Angular's sanitizer strips `data-*` attributes, so in-text D-NNN links never navigated in the app. Fixed by reading the id from the link's `#D-NNN` href.
 - **Tests:** `untrusted.spec.ts`, `safe-text.spec.ts` (API) and `markdown.spec.ts` (web, the first web unit tests).
+
+### Every file Lens reads is untrusted, LENS.md included (2026-12-08)
+The same rules cover every Markdown file Lens shows, not only decisions ([D-033](D-033-lens-md-controls-what-lens-shows.md)). LENS.md is untrusted too: it is read with `JSON.parse` only, validated field by field, size- and count-limited, its expressions are own-property lookups (no code), its colours are token names (no CSS), and its file-name patterns are short and free of nested quantifiers ([D-035](D-035-lens-md-format-v1.md)). Tests: `apps/api/src/lens/lens.spec.ts`.

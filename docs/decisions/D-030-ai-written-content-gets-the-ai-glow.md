@@ -7,7 +7,6 @@ date: "2026-12-07"
 stage: null
 supersedes: []
 superseded_by: []
-brief_conflict: false
 tags: ["ui", "design", "analysis"]
 ---
 

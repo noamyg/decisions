@@ -7,7 +7,6 @@ date: "2026-12-06"
 stage: null
 supersedes: []
 superseded_by: []
-brief_conflict: false
 tags: ["security", "api"]
 ---
 
@@ -43,3 +42,6 @@ The allowed Pages origin is now `https://sdlc-experts.github.io` ([D-019](D-019-
 
 ### Shared Pages origin removed (2026-12-06)
 `https://sdlc-experts.github.io` is no longer allowed ([D-021](D-021-security-hardening-after-the-secrets-audit.md)). The allowed origins are `http://localhost:4200` and `https://decisions.sdlc-experts.com`, which serves only this UI, so the shared-origin caveat no longer applies.
+
+### The hosted API (2026-12-08)
+These checks protect the API while it runs on a developer's machine, and stay for local development. The hosted API ([D-039](D-039-architecture-nestjs-on-aws-lambda-behind-api-gateway.md)) keeps the Origin allow-list and JSON-only POSTs, checks `Host` against its own domain, and adds per-user GitHub sign-in (M2) instead of acting on an env token.

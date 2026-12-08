@@ -7,7 +7,6 @@ date: "2026-12-06"
 stage: null
 supersedes: []
 superseded_by: []
-brief_conflict: false
 tags: ["status-pr", "github", "ui"]
 ---
 
@@ -20,4 +19,7 @@ Context: after a status PR was opened, the "pull request is open" notice lived o
 - **Only the app's own PRs:** the branch must live in the repository itself (not a fork). When the GitHub App is configured with its slug, the PR must be authored by the App.
 - **Cost:** one more GitHub request per scan, cached with the scan (60 s). If it fails, the scan still succeeds, without the notices.
 - **Rejected:** a database or a file of our own (a second record that can disagree with GitHub); browser storage (lost on another device, and stale after a merge).
-- **Note:** the ID skips D-023, which is taken by a pull request that was still open when this was written.
+## Updates
+
+### Generalised to every proposed change (2026-12-08)
+"Propose changes" replaces "Change status" ([D-036](D-036-propose-changes-replaces-change-status.md)). The same rule holds for every Lens PR: open PRs on a `lens/` branch, authored by the App, are read back on each scan and shown as **waiting** on the file they change. Nothing is stored.

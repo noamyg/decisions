@@ -27,7 +27,7 @@ describe('parseDecision', () => {
     expect(d.body.startsWith('# D-006')).toBe(true);
   });
 
-  it('does not expose stage or brief_conflict (D-023)', () => {
+  it('does not expose stage or brief_conflict (legacy decision parser, removed in M5)', () => {
     const d = parseDecision('docs/decisions/D-006-llm.md', madlan.replace('stage: null', 'stage: 14').replace('brief_conflict: false', 'brief_conflict: true'));
     expect(d).not.toHaveProperty('stage');
     expect(d).not.toHaveProperty('briefConflict');

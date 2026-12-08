@@ -2,8 +2,12 @@
 
 These rules are set by Noam and apply to every session working in this repo.
 
-## Guardrails
-- [docs/BRIEF.md](docs/BRIEF.md) is the guardrail. Its constraints can't be broken. If an instruction conflicts with it, raise it, let Noam decide, and log the decision tagged ⚠ (D-001).
+## What Lens is (D-033, D-034)
+- Lens is an observation platform for the docs of AI-managed code projects. It helps developers and non-developers stay in control of those docs.
+- **Lens never assumes the structure of a Markdown file.** Each repository's `LENS.md` ([format](docs/LENS_FORMAT.md)) controls what is painted on the screen. Never add code that knows a doc layout (decision logs, `D-NNN` names, statuses, front-matter keys): declare it in LENS.md and evaluate the declaration.
+- Analyze, Open on GitHub, Propose changes and the tree's navigation belong to the app, not to LENS.md.
+- **Lens changes another repository only by app-authored PRs, only `.md` files, and only in two ways:** LENS.md maintenance (LENS.md plus Lens's marked section in CLAUDE.md) and a change a person proposed in Lens. Development never opens PRs on other people's repositories, and no repository's LENS.md is kept here: tests use made-up declarations. Lens onboards itself through the site, like any other repository.
+- If an instruction conflicts with these rules or a decision, raise it, let Noam decide, and record the decision.
 
 ## Decisions (D-003)
 - Record every decision as its own file in [docs/decisions/](docs/decisions/): take the next free ID from the top of [docs/DECISIONS.md](docs/DECISIONS.md), then run `npm run decisions` to regenerate the index. Only the main session assigns IDs. Updates to a decision go into its file, under **Updates**.

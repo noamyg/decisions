@@ -1,11 +1,12 @@
 # Lens
 
-See every decision in your repositories in one place: what is in force, what replaced what, and where two decisions might disagree.
-It reads decision logs in the Madlan/Ricky format (`docs/decisions/D-NNN-slug.md` with `key: <JSON>` front matter).
+An observation platform for the documentation of AI-managed code projects. It helps developers and non-developers stay in control of those docs.
+
+Lens never assumes how a repository keeps its Markdown. Each repository declares that in a root **`LENS.md`** ([format](docs/LENS_FORMAT.md)): which kinds of docs it has, their fields, and how to show them. Lens paints its screens from that declaration: repository cards, a project tree with badges, and each document with **Analyze**, **Open on GitHub** and **Propose changes**. Lens changes a repository only by pull requests from the **Lens GitHub App**, and only `.md` files.
 
 - **Repo:** https://github.com/sdlc-experts/lens
-- **UI:** https://lens.sdlc-experts.com/ (Angular 22, GitHub Pages). It needs the local API running.
-- **API:** NestJS on `http://localhost:3000/api`, acting as the owner through an env token. Status-change PRs are opened by the **Lens GitHub App**.
+- **UI:** https://lens.sdlc-experts.com/ (Angular 22, GitHub Pages)
+- **API:** NestJS. Locally on `http://localhost:3000/api`, acting as the owner through an env token. Hosting on AWS is proposed (D-039).
 
 ## Run it
 
@@ -24,4 +25,4 @@ The GitHub App's credentials live in `apps/api/.env` and `apps/api/secrets/` (bo
 
 ## Docs
 
-[Brief](docs/BRIEF.md) · [Spec](docs/SPEC.md) · [Plan](docs/PLAN.md) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md)
+[LENS.md format](docs/LENS_FORMAT.md) · [Spec](docs/SPEC.md) · [Plan](docs/PLAN.md) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md)
