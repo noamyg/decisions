@@ -1,7 +1,7 @@
 ---
 id: "D-046"
 title: "Verify a real proposal PR on this repo with a temporary LENS.md, removed before M7"
-status: "Decided"
+status: "Open"
 status_note: null
 date: "2026-12-08"
 stage: null
