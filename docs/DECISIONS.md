@@ -6,7 +6,7 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 
 **Status:** `Decided`, `Proposed` (Claude recommends, Noam decides), `Open`, `Superseded`, `Withdrawn`, `Closed`. **⚠** = the direction pulls against the brief ([BRIEF.md](BRIEF.md)); decided on purpose.
 
-**Next free ID: D-031**. Only the main session assigns IDs.
+**Next free ID: D-033**. Only the main session assigns IDs.
 
 | ID | Decision | Status |
 |----|----------|--------|
@@ -40,3 +40,5 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 | [D-028](decisions/D-028-analysis-runs-on-claude-haiku-and-the-ui-does-not-name-the-model.md) | The AI analysis runs on Claude Haiku 5.5, and the UI does not name the model | Decided |
 | [D-029](decisions/D-029-conflicts-are-found-on-request-after-the-analysis.md) | Analyze gives the summary and checks; conflicts are found on request | Decided |
 | [D-030](decisions/D-030-ai-written-content-gets-the-ai-glow.md) | Everything AI wrote or does in the analysis gets the AI glow (.card-ai, .btn-ai) | Decided |
+| [D-031](decisions/D-031-the-app-is-renamed-lens.md) | The app is renamed Lens: repo sdlc-experts/lens, UI on lens.sdlc-experts.com | Decided |
+| [D-032](decisions/D-032-aws-deployment-target-is-the-sdlc-experts-project-set-up-only.md) | The AWS deployment target is the sdlc-experts project; set up only, brief #3 still holds | Decided ⚠ |

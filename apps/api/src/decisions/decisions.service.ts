@@ -117,7 +117,7 @@ export class DecisionsService {
     const title = `${d.id}: status ${fromStatus} → ${status}`;
     const commit = await req<{ sha: string }>(`/repos/${full}/git/commits`, {
       method: 'POST',
-      body: JSON.stringify({ message: `${title}\n\nStatus-only change requested from Decisions Lens.`, tree: tree.sha, parents: [head.object.sha] }),
+      body: JSON.stringify({ message: `${title}\n\nStatus-only change requested from Lens.`, tree: tree.sha, parents: [head.object.sha] }),
     });
     const branch = statusBranch(d.id, status, Date.now().toString(36));
     await req(`/repos/${full}/git/refs`, { method: 'POST', body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: commit.sha }) });
@@ -133,7 +133,7 @@ export class DecisionsService {
           'Only the status changes:',
           ...files.map((f) => `- ${codeSpan(f.path)}`),
           '',
-          '_Opened by Decisions Lens. Merge it to apply the change._',
+          '_Opened by Lens. Merge it to apply the change._',
         ].join('\n'),
       }),
     });

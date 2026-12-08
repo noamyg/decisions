@@ -1,4 +1,4 @@
-# Decisions Lens — the brief
+# Lens — the brief
 
 > This is the guardrail. Everything in [SPEC.md](SPEC.md), [PLAN.md](PLAN.md) and
 > [ARCHITECTURE.md](ARCHITECTURE.md) serves it. If an instruction or a design
@@ -6,7 +6,7 @@
 > the decision (tagged ⚠ when it pulls against the brief) — see
 > [D-001](decisions/D-001-the-brief-is-the-guardrail.md).
 
-**Decisions Lens** shows every decision recorded in Noam's repositories in one place: what is in force, what replaced what, and where two decisions may disagree. It reads decision logs in the Madlan/Ricky format (`docs/decisions/D-NNN-slug.md` with `key: <JSON>` front matter). It lets the owner propose a status change, which becomes a pull request opened by the Decisions Lens GitHub App.
+**Lens** shows every decision recorded in Noam's repositories in one place: what is in force, what replaced what, and where two decisions may disagree. It reads decision logs in the Madlan/Ricky format (`docs/decisions/D-NNN-slug.md` with `key: <JSON>` front matter). It lets the owner propose a status change, which becomes a pull request opened by the Lens GitHub App.
 
 ---
 
@@ -24,4 +24,4 @@ These are non-negotiable. Everything else is open.
 ## Phases
 
 - **Phase 1 (now):** single owner (noamyg), with access from an env token, a localhost NestJS API, and the UI on GitHub Pages.
-- **Phase 2:** GitHub sign-in (OAuth through the GitHub App), the custom domain `decisions.noamyg.com`, and hosted API.
+- **Phase 2:** GitHub sign-in (OAuth through the GitHub App), the custom domain `lens.sdlc-experts.com` (done early, D-020, renamed in D-031), and hosted API.

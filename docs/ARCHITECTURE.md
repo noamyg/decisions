@@ -31,4 +31,4 @@ Browser (GitHub Pages or localhost:4200)            noamyg's machine            
 
 ## 5. Where the next phase plugs in
 - **Sign-in:** the App already has a client id, a client secret and an OAuth callback URL (`http://localhost:3000/api/auth/callback`). Phase 2 replaces the env token with per-user tokens in `GithubService`.
-- **Domain:** add a `CNAME` to the Pages build and point `decisions.noamyg.com` at it.
+- **Domain:** done. The Pages site has the custom domain `lens.sdlc-experts.com` (D-020, D-031); Pages deploys through Actions, so no `CNAME` file is needed.

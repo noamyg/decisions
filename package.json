@@ -1,7 +1,7 @@
 {
-  "name": "decisions",
+  "name": "lens",
   "private": true,
-  "description": "Decisions Lens: browse, analyse and change the status of decision logs across GitHub repositories.",
+  "description": "Lens: browse, analyse and change the status of decision logs across GitHub repositories.",
   "scripts": {
     "setup": "npm --prefix apps/api install && npm --prefix apps/web install",
     "api": "npm --prefix apps/api run build && node --enable-source-maps apps/api/dist/main.js",
@@ -10,7 +10,7 @@
     "typecheck": "npm --prefix apps/api run typecheck && npx --prefix apps/web tsc --noEmit -p apps/web/tsconfig.app.json",
     "lint": "npm --prefix apps/api run lint",
     "test": "npm --prefix apps/api test && npm --prefix apps/web test -- --watch=false",
-    "build": "npm --prefix apps/api run build && npm --prefix apps/web run build -- --base-href /decisions/",
+    "build": "npm --prefix apps/api run build && npm --prefix apps/web run build -- --base-href /",
     "decisions": "node scripts/decisions.mjs"
   }
 }

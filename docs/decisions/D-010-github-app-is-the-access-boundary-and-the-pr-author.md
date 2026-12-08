@@ -20,3 +20,8 @@ Context: the brief needs "if a repo doesn't have app permission, say so", and st
 - A status PR is one commit built with the Git Data API: the decision file's `status:` line, plus that row's status cell in `DECISIONS.md` when the index exists (brief #2). The branch is `decisions/<id>-<status>-<stamp>`.
 - **Rejected:** committing directly to the default branch (brief #2); changing other front matter such as `superseded_by` (out of scope).
 - **Guard:** a decision with `superseded_by` cannot move off `Superseded`, because the logs' own validator would reject that.
+
+## Updates
+
+### App renamed (2026-12-08)
+The App is renamed `lens-noamyg` ([D-031](D-031-the-app-is-renamed-lens.md)). Its id, key and installations are unchanged; the slug and the bot login change.

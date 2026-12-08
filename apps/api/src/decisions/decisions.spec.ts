@@ -74,7 +74,7 @@ describe('setIndexStatus', () => {
 
 describe('pendingStatusChanges', () => {
   const repo = 'noamyg/madlan';
-  const bot = 'decisions-lens[bot]';
+  const bot = 'lens-noamyg[bot]';
   const pr = (number: number, ref: string, login = bot, from = repo): OpenPr => ({ number, head: { ref, repo: { full_name: from } }, user: { login } });
   const find = (prs: OpenPr[], author: string | null = bot) => pendingStatusChanges(prs, repo, KNOWN_STATUSES, author);
 

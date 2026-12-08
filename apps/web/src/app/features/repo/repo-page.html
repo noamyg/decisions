@@ -27,7 +27,7 @@
   @if (r.state === 'no-access') {
     <div class="notice card">
       <h2>The GitHub App can’t read this repository yet</h2>
-      <p class="muted">Grant the Decisions Lens app access to {{ full() }} (for an organization, an org owner installs it) so its decision log shows up here. Then refresh this page.</p>
+      <p class="muted">Grant the Lens app access to {{ full() }} (for an organization, an org owner installs it) so its decision log shows up here. Then refresh this page.</p>
       @if (r.installUrl) { <a class="btn btn-cta" [href]="r.installUrl" target="_blank" rel="noopener">Grant app access</a> }
     </div>
   } @else if (r.state === 'empty') {
