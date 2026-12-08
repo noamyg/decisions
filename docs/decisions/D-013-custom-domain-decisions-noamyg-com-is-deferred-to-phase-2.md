@@ -7,7 +7,6 @@ date: "2026-12-06"
 stage: null
 supersedes: []
 superseded_by: ["D-020"]
-brief_conflict: false
 tags: ["hosting", "scope"]
 ---
 

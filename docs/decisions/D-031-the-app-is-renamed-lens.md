@@ -7,7 +7,6 @@ date: "2026-12-08"
 stage: null
 supersedes: []
 superseded_by: []
-brief_conflict: false
 tags: ["naming", "hosting", "dns"]
 ---
 

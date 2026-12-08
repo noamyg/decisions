@@ -7,16 +7,15 @@ date: "2026-12-06"
 stage: null
 supersedes: []
 superseded_by: []
-brief_conflict: true
 tags: ["analysis", "llm", "security"]
 ---
 
-# D-026 — Claude writes the summary · Decided ⚠
+# D-026 — Claude writes the summary · Decided
 
 Context: the built-in summary picks a sentence out of the decision by rules (D-011). On Madlan D-066 it showed the "Source: a side session with Noam…" note. Noam: "the whole idea is to take what's written in that decision and summarize it", then "I want LLM call there… ACTUALLY USE CLAUDE (Opus 5.5 low) to get actual summary", with the key "on env vars uncommitted just like the github keys" and "nothing leaks".
 
 - **Decided:** "What this decision does" is written by **Claude Opus 5.5 at low effort** (`claude-opus-5-5`, `output_config.effort: "low"`), one request per decision, through the official `@anthropic-ai/sdk`. The model is fixed in code, not configurable.
-- **⚠ Brief constraint 5** says the analysis is provider-agnostic and the LLM swappable. The summary names one provider and one model. Raised with Noam, who first chose "Make it swappable", then: "Do it with Claude. not swappable." The built-in rules still work without any LLM, and the optional full analysis (D-011) stays provider-agnostic.
+- **Not swappable, on purpose.** The rest of the analysis is provider-agnostic (D-011); the summary names one provider and one model. Noam first chose "Make it swappable", then: "Do it with Claude. not swappable." The built-in rules still work without any LLM, and the optional full analysis (D-011) stays provider-agnostic.
 - **Fallback:** with no key, or when the call fails, is declined or returns nothing usable, the built-in rules' sentence is shown. The panel says which one wrote it ("Written by Claude Opus 5.5" or "Picked from the text by built-in rules").
 - **Cost control:** a summary is kept in memory per decision text, so re-opening a decision does not call Claude again, and concurrent requests share one call. It is asked for again after an API restart or when the text changes. One retry, 45 s timeout.
 - **The full LLM analysis (D-011) is now opt-in.** Until now any LLM key switched it on. Setting the Anthropic key for the summary would have started a second, larger request per decision that Noam did not ask for, so it runs only with `LLM_ANALYSIS=on`. *Replaced by D-027: Noam asked for Claude to do it, so the key turns it on and the flag is gone.*
