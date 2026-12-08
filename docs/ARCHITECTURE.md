@@ -57,7 +57,7 @@ Local development runs the same Nest app on `127.0.0.1:3000` with env files (D-0
 |---|---|---|
 | Landing | `GET /api/repos` then `GET /api/repos/:o/:r/card` per repo | Lists repos (D-016). For each card: reads `LENS.md` (one blob), validates it, evaluates the declared **widgets**, reading only the front matter they need (cached by blob SHA). The UI never reads docs (D-037). |
 | Repo page | `GET /api/repos/:o/:r/tree` | One git-tree call, Markdown paths only, classified by LENS.md: folders, items (with declared title and badges), documents, undeclared. Waiting Lens PRs are added (D-024). |
-| Document | `GET /api/repos/:o/:r/files/*path` | The file's content, its declared fields and relations, its edit mode (form, text, none), and the always-available `file.*` fields. |
+| Document | `GET /api/repos/:o/:r/file?path=…` | The file's content, its declared fields and relations, its edit mode (form, text, none), and the always-available `file.*` fields. |
 | Propose changes | `POST /api/repos/:o/:r/proposals` | Validates the change (`.md` paths only, inside the repo, edit allowed by LENS.md), builds one commit with the Git Data API, then the `lens/…` branch and the PR, as the App (D-034, D-036). |
 | Onboard | `POST /api/repos/:o/:r/onboarding` | Lists every `.md` file, infers collections, fields and vocabularies, writes `LENS.md` plus the fixed CLAUDE.md section, and opens the PR (D-034). |
 | Analyze | `POST /api/repos/:o/:r/analysis` | As today (D-011, D-026–D-029), for any document. |

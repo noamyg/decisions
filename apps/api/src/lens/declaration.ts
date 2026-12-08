@@ -202,11 +202,15 @@ class Validator {
   pattern(x: unknown, path: string): string | undefined {
     const p = this.str(x, path, 1, LIMITS.pattern);
     if (!p) return undefined;
-    if (NESTED_QUANTIFIER.test(p)) return void this.add(path, 'nested quantifiers are not allowed');
+    if (NESTED_QUANTIFIER.test(p)) {
+      this.add(path, 'nested quantifiers are not allowed');
+      return undefined;
+    }
     try {
       new RegExp(p);
     } catch {
-      return void this.add(path, 'is not a valid regular expression');
+      this.add(path, 'is not a valid regular expression');
+      return undefined;
     }
     return p;
   }

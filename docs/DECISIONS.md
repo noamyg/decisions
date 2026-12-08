@@ -6,7 +6,7 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 
 **Status:** `Decided`, `Proposed` (Claude recommends, Noam decides), `Open`, `Superseded`, `Withdrawn`, `Closed`.
 
-**Next free ID: D-046**. Only the main session assigns IDs.
+**Next free ID: D-047**. Only the main session assigns IDs.
 
 | ID | Decision | Status |
 |----|----------|--------|
@@ -52,3 +52,4 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 | [D-043](decisions/D-043-one-domain-cloudfront-serves-the-ui-and-api.md) | One domain: CloudFront serves the UI at / and the API at /api | Decided |
 | [D-044](decisions/D-044-the-hosted-lens-requires-github-sign-in-before-it-serves-api.md) | The hosted Lens requires GitHub sign-in before it serves /api; local Lens runs on the .env token | Decided |
 | [D-045](decisions/D-045-sign-in-is-github-app-oauth-run-by-the-api-no-auth0.md) | Sign-in is the GitHub App's own OAuth, run by the API: no Auth0, no Cognito | Decided |
+| [D-046](decisions/D-046-where-to-verify-a-real-proposal-pr-before-lens-onboards-itself.md) | Verify a real proposal PR on this repo with a temporary LENS.md, removed before M7 | Decided |
