@@ -15,10 +15,28 @@ This file tells [Lens](https://github.com/sdlc-experts/lens/blob/main/docs/LENS_
   "vocabularies": {
     "status": {
       "Decided": {
-        "color": "mint"
+        "color": "mint",
+        "hint": "In force"
+      },
+      "Proposed": {
+        "color": "sun",
+        "hint": "Claude recommends, Noam decides"
+      },
+      "Open": {
+        "color": "blue",
+        "hint": "Not decided yet"
       },
       "Superseded": {
-        "color": "blue"
+        "color": "lilac",
+        "hint": "Replaced by a later decision"
+      },
+      "Withdrawn": {
+        "color": "rose",
+        "hint": "Taken back"
+      },
+      "Closed": {
+        "color": "stone",
+        "hint": "Settled, no longer active"
       }
     }
   },
@@ -108,7 +126,8 @@ This file tells [Lens](https://github.com/sdlc-experts/lens/blob/main/docs/LENS_
         "form": [
           {
             "field": "status",
-            "control": "select"
+            "control": "select",
+            "lockedWhen": "doc.supersededBy"
           },
           {
             "field": "date",
@@ -123,6 +142,7 @@ This file tells [Lens](https://github.com/sdlc-experts/lens/blob/main/docs/LENS_
       },
       "index": {
         "path": "docs/DECISIONS.md",
+        "generatedBy": "npm run decisions",
         "row": "[{doc.id}]",
         "columns": {
           "Decision": "title",
@@ -148,6 +168,30 @@ This file tells [Lens](https://github.com/sdlc-experts/lens/blob/main/docs/LENS_
       "match": "README.md",
       "label": "Lens",
       "role": "readme",
+      "edit": "text"
+    },
+    {
+      "match": "docs/SPEC.md",
+      "label": "Spec",
+      "role": "spec",
+      "edit": "text"
+    },
+    {
+      "match": "docs/PLAN.md",
+      "label": "Plan",
+      "role": "plan",
+      "edit": "text"
+    },
+    {
+      "match": "docs/ARCHITECTURE.md",
+      "label": "Architecture",
+      "role": "architecture",
+      "edit": "text"
+    },
+    {
+      "match": "docs/LENS_FORMAT.md",
+      "label": "LENS.md format",
+      "role": "format",
       "edit": "text"
     },
     {
@@ -177,7 +221,9 @@ This file tells [Lens](https://github.com/sdlc-experts/lens/blob/main/docs/LENS_
         "label": "Key docs",
         "roles": [
           "instructions",
-          "readme"
+          "spec",
+          "plan",
+          "architecture"
         ]
       }
     ]
