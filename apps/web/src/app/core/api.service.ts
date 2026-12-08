@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Analysis, Change, Conflicts, ProposalPr, ProposalPreview, RepoCard, RepoFile, RepoList, RepoTree } from './models';
+import { Analysis, Change, Conflicts, OnboardingPreview, ProposalPr, ProposalPreview, RepoCard, RepoFile, RepoList, RepoTree } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -33,6 +33,16 @@ export class ApiService {
   /** The exact commit a proposal would make, checked by the API but not written (D-036). */
   preview(repo: string, changes: Change[]): Promise<ProposalPreview> {
     return firstValueFrom(this.http.post<ProposalPreview>(`${this.base}/repos/${repo}/proposals/preview`, { changes }));
+  }
+
+  /** What onboarding would write, checked but not written (M7). */
+  onboardingPreview(repo: string): Promise<OnboardingPreview> {
+    return firstValueFrom(this.http.post<OnboardingPreview>(`${this.base}/repos/${repo}/onboarding/preview`, {}));
+  }
+
+  /** Opens the onboarding (or refresh) pull request, as the App. */
+  onboard(repo: string): Promise<ProposalPr> {
+    return firstValueFrom(this.http.post<ProposalPr>(`${this.base}/repos/${repo}/onboarding`, {}));
   }
 
   analyze(repo: string, path: string): Promise<Analysis> {

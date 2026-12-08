@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
 import { ApiService, UiError, toUiError } from '../../core/api.service';
-import { DiffLine, diffLines, diffStats } from '../../core/diff';
 import { renderMarkdown } from '../../core/markdown';
 import { Change, FormControl, ProposalPr, ProposalPreview, RepoFile } from '../../core/models';
 import { ErrorNote } from '../../shared/error-note';
+import { DiffFiles } from '../../shared/diff-files';
 import { MdEditor } from '../../shared/md-editor';
 
 export type ProposeMode = 'edit' | 'move' | 'delete' | 'create';
@@ -42,7 +42,7 @@ const same = (a: FieldValue, b: FieldValue) => (Array.isArray(a) && Array.isArra
 @Component({
   selector: 'app-propose-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ErrorNote, MdEditor],
+  imports: [ErrorNote, MdEditor, DiffFiles],
   templateUrl: './propose-sheet.html',
   styleUrl: './propose-sheet.scss',
 })
@@ -214,14 +214,6 @@ export class ProposeSheet {
     const path = this.mode() === 'create' ? this.target() : (this.file()?.path ?? '');
     return renderMarkdown(this.mode() === 'create' ? this.newText() : this.body(), { path, blobBase: this.blobBase(), mdPaths: this.mdPaths() });
   });
-
-  /** Each file of the planned commit as a diff, from the API's own plan. */
-  protected readonly diffs = computed(() =>
-    (this.preview()?.files ?? []).map((f) => {
-      const lines: DiffLine[] = diffLines(f.before ?? '', f.after ?? '');
-      return { path: f.path, state: f.before === null ? 'new' : f.after === null ? 'deleted' : 'changed', lines, stats: diffStats(lines) };
-    }),
-  );
 
   protected async review() {
     const changes = this.changes();

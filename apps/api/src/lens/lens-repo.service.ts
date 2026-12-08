@@ -3,10 +3,11 @@ import { GhRepo, GithubService } from '../github/github.service.js';
 import { codeSpan, inertText } from '../github/safe-text.js';
 import type { AnalysedDoc } from '../analysis/analysis.model.js';
 import type { CheckContext } from '../analysis/heuristic-analyzer.js';
-import { agentDocs } from './agent-files.js';
+import { agentDocs, rootAgentDocs } from './agent-files.js';
 import { parseLensMd, type Collection, type LensDeclaration, type LensProblem } from './declaration.js';
 import { buildTree, classify, evaluateWidgets, fileCore, readFrontMatter, resolve, toItem, toText, truthy, type FileKind, type Item, type TreeFolder, type TreeNode, type WidgetResult } from './evaluate.js';
-import { editRights, planProposal, ProposalError, type Change } from './proposal.js';
+import { isOutdated, planOnboarding } from './onboarding.js';
+import { checkMdPath, editRights, planProposal, ProposalError, type Change } from './proposal.js';
 
 export const LENS_MD = 'LENS.md';
 const SNAPSHOT_MS = 60_000;
@@ -33,6 +34,8 @@ export interface Snapshot {
   agentDocs: string[];
   /** Nothing pushed yet: the repository has no files. */
   empty: boolean;
+  /** Onboarded, but Lens's words in LENS.md or the agent docs are older than this release. */
+  lensOutdated: boolean;
 }
 
 export interface RepoFacts {
@@ -53,6 +56,8 @@ export interface RepoFacts {
   agentDocs: string[];
   /** Nothing pushed yet. */
   empty: boolean;
+  /** Onboarded, but Lens's words are older than this release: a refresh pull request is due (M7). */
+  lensOutdated: boolean;
 }
 
 export interface PendingProposal {
@@ -106,8 +111,10 @@ export class LensRepoService {
     const lensEntry = entries.find((e) => e.type === 'blob' && e.path === LENS_MD);
     let decl: LensDeclaration | null = null;
     let problems: LensProblem[] = [];
+    let lensText: string | null = null;
     if (lensEntry) {
-      const parsed = parseLensMd((await this.readBlobs(full, branch, new Map([[LENS_MD, lensEntry.sha]]))).get(LENS_MD) ?? '');
+      lensText = (await this.readBlobs(full, branch, new Map([[LENS_MD, lensEntry.sha]]))).get(LENS_MD) ?? '';
+      const parsed = parseLensMd(lensText);
       if (parsed.ok) decl = parsed.declaration;
       else problems = parsed.problems;
     }
@@ -118,7 +125,14 @@ export class LensRepoService {
       md.set(e.path, { sha: e.sha, size: e.size ?? 0 });
     }
     const blobs = entries.filter((e) => e.type === 'blob').map((e) => e.path);
-    const snap: Snapshot = { full: repo.full_name, repo, branch, md, truncated, onboarded: !!lensEntry, decl, problems, agentDocs: agentDocs(blobs), empty: blobs.length === 0 };
+    // An onboarded repository whose Lens words are older than this release gets a refresh offer (M7).
+    let lensOutdated = false;
+    if (lensText !== null) {
+      const roots = rootAgentDocs(blobs.filter((p) => md.has(p)));
+      const texts = await this.readBlobs(full, branch, new Map(roots.map((p) => [p, md.get(p)!.sha])));
+      lensOutdated = isOutdated(lensText, roots.map((p) => ({ path: p, text: texts.get(p) ?? '' })));
+    }
+    const snap: Snapshot = { full: repo.full_name, repo, branch, md, truncated, onboarded: !!lensEntry, decl, problems, agentDocs: agentDocs(blobs), empty: blobs.length === 0, lensOutdated };
     this.snapshots.set(key, { at: Date.now(), snap });
     return snap;
   }
@@ -140,6 +154,7 @@ export class LensRepoService {
       truncated: s.truncated,
       agentDocs: s.agentDocs,
       empty: s.empty,
+      lensOutdated: s.lensOutdated,
     };
   }
 
@@ -416,7 +431,59 @@ export class LensRepoService {
 
   async propose(full: string, input: { title?: unknown; description?: unknown; changes?: unknown }, proposedBy: string | null) {
     const { a, s, plan } = await this.plan(full, input);
-    const token = await this.gh.installationToken(a.installation!);
+    return this.openPr(s, a.installation!, plan, { title: input.title, description: input.description, proposedBy });
+  }
+
+  /** Every Markdown file Lens shows, with its text: what onboarding reads. */
+  private async allTexts(s: Snapshot) {
+    const texts = await this.readBlobs(s.full, s.branch, new Map([...s.md].map(([p, f]) => [p, f.sha])));
+    return [...s.md.keys()].map((path) => ({ path, text: texts.get(path) ?? '' }));
+  }
+
+  /** Onboarding, or a Lens release's refresh of its own words (D-034, D-048): what it would write. */
+  private async onboardingPlan(full: string) {
+    const a = await this.requireAccess(full);
+    const s = await this.snapshot(full, true);
+    if (s.empty) throw new HttpException({ statusCode: 409, message: 'This repository is empty: push something first' }, 409);
+    const files = await this.allTexts(s);
+    const lensMd = files.find((f) => f.path === LENS_MD)?.text ?? null;
+    try {
+      return { a, s, files, plan: planOnboarding({ name: s.repo.name, description: s.repo.description, files, lensMd }) };
+    } catch (e) {
+      if (e instanceof ProposalError) throw new HttpException({ statusCode: e.status, message: e.message }, e.status);
+      throw e;
+    }
+  }
+
+  /** The onboarding pull request's exact files, before and after, and what was inferred. Writes nothing. */
+  async previewOnboarding(full: string) {
+    const { files, plan } = await this.onboardingPlan(full);
+    const before = new Map(files.map((f) => [f.path, f.text]));
+    return {
+      kind: plan.kind,
+      summary: plan.summary,
+      collections: plan.inference?.collections ?? [],
+      documents: plan.inference?.documents ?? null,
+      files: plan.upserts.map((u) => ({ path: u.path, before: before.get(u.path) ?? null, after: u.content })),
+    };
+  }
+
+  /** Opens the onboarding (or refresh) pull request, as the App, only when a person asks for it (M7). */
+  async onboard(full: string, proposedBy: string | null) {
+    const { a, s, plan } = await this.onboardingPlan(full);
+    const title = plan.kind === 'onboard' ? 'Onboard to Lens: add LENS.md' : "Update Lens's words in LENS.md and the agent docs";
+    return this.openPr(s, a.installation!, { upserts: plan.upserts, deletes: [], summary: plan.summary }, { title, proposedBy });
+  }
+
+  /** One commit, then the lens/ branch, then the pull request, all as the App (D-010, D-034). */
+  private async openPr(
+    s: Snapshot,
+    installation: number,
+    plan: { upserts: { path: string; content: string }[]; deletes: string[]; summary: string[] },
+    opts: { title?: unknown; description?: unknown; proposedBy: string | null },
+  ) {
+    for (const p of [...plan.upserts.map((u) => u.path), ...plan.deletes]) checkMdPath(p); // Markdown only, always (D-034)
+    const token = await this.gh.installationToken(installation);
     const req = <T>(path: string, init?: RequestInit) => this.gh.request<T>(path, init, token);
     const head = await req<{ object: { sha: string } }>(`/repos/${s.full}/git/ref/heads/${encodeURIComponent(s.branch)}`);
     const baseCommit = await req<{ tree: { sha: string } }>(`/repos/${s.full}/git/commits/${head.object.sha}`);
@@ -430,15 +497,18 @@ export class LensRepoService {
         ],
       }),
     });
-    const title = typeof input.title === 'string' && input.title.trim() ? inertText(input.title, 100) : inertText(plan.summary[0] + (plan.summary.length > 1 ? ` and ${plan.summary.length - 1} more` : ''), 100);
-    const by = proposedBy ? ` by ${codeSpan(proposedBy, 40)}` : '';
+    const title =
+      typeof opts.title === 'string' && opts.title.trim()
+        ? inertText(opts.title, 100)
+        : inertText(plan.summary[0] + (plan.summary.length > 1 ? ` and ${plan.summary.length - 1} more` : ''), 100);
+    const by = opts.proposedBy ? ` by ${codeSpan(opts.proposedBy, 40)}` : '';
     const commit = await req<{ sha: string }>(`/repos/${s.full}/git/commits`, {
       method: 'POST',
-      body: JSON.stringify({ message: `${title}\n\nProposed in Lens${proposedBy ? ` by ${proposedBy}` : ''}.`, tree: tree.sha, parents: [head.object.sha] }),
+      body: JSON.stringify({ message: `${title}\n\nProposed in Lens${opts.proposedBy ? ` by ${opts.proposedBy}` : ''}.`, tree: tree.sha, parents: [head.object.sha] }),
     });
     const branch = `lens/${slug(title)}-${Date.now().toString(36)}`;
     await req(`/repos/${s.full}/git/refs`, { method: 'POST', body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: commit.sha }) });
-    const description = typeof input.description === 'string' ? inertText(input.description, 1000) : '';
+    const description = typeof opts.description === 'string' ? inertText(opts.description, 1000) : '';
     const pr = await req<{ html_url: string; number: number }>(`/repos/${s.full}/pulls`, {
       method: 'POST',
       body: JSON.stringify({

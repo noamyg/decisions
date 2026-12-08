@@ -31,6 +31,8 @@ export interface RepoFacts {
   agentDocs: string[];
   /** Nothing pushed yet. */
   empty: boolean;
+  /** Onboarded, but Lens's words are older than this release: a refresh pull request is due (M7). */
+  lensOutdated: boolean;
 }
 
 export interface Project {
@@ -129,6 +131,15 @@ export type Change =
 
 export interface ProposalPreview {
   summary: string[];
+  files: { path: string; before: string | null; after: string | null }[];
+}
+
+/** What onboarding (or a Lens release's refresh) would write, and what it inferred (M7). */
+export interface OnboardingPreview {
+  kind: 'onboard' | 'refresh';
+  summary: string[];
+  collections: { id: string; label: string; match: string; count: number; fields: string[]; index: string | null }[];
+  documents: number | null;
   files: { path: string; before: string | null; after: string | null }[];
 }
 

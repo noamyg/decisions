@@ -1,5 +1,6 @@
 import { HttpException } from '@nestjs/common';
 import type { GithubService } from '../github/github.service.js';
+import { parseLensMd } from './declaration.js';
 import { LensRepoService, slug } from './lens-repo.service.js';
 
 const LENS = `# LENS.md\n\n\`\`\`json lens\n${JSON.stringify({
@@ -144,6 +145,35 @@ describe('LensRepoService (against a fake GitHub)', () => {
     expect(f.frontMatter).toBe('---\nowner: someone\n---\n');
     expect(f.body).toBe('# Note\n\nText.\n');
     expect(f.text).toBe(f.frontMatter! + f.body);
+  });
+
+  it('previews onboarding without writing: a new LENS.md that Lens can read, and a new AGENTS.md (M7)', async () => {
+    const { gh, calls } = fakeGithub({ noLens: true });
+    const p = await new LensRepoService(gh).previewOnboarding('acme/docs');
+    expect(p.kind).toBe('onboard');
+    expect(p.files.map((f) => [f.path, f.before])).toEqual([['LENS.md', null], ['AGENTS.md', null]]);
+    expect(parseLensMd(p.files[0].after!)).toMatchObject({ ok: true });
+    expect(calls.filter((c) => c.method === 'POST' && !c.path.startsWith('graphql'))).toEqual([]);
+  });
+
+  it('opens the onboarding PR as the App, with Markdown files only, when asked (M7)', async () => {
+    const { gh, calls } = fakeGithub({ noLens: true });
+    const res = await new LensRepoService(gh).onboard('acme/docs', 'noamyg');
+    expect(res.files).toEqual(['LENS.md', 'AGENTS.md']);
+    const writes = calls.filter((c) => c.method === 'POST' && !c.path.startsWith('graphql'));
+    expect(writes.map((c) => c.path)).toEqual(['/repos/acme/docs/git/trees', '/repos/acme/docs/git/commits', '/repos/acme/docs/git/refs', '/repos/acme/docs/pulls']);
+    expect(writes.every((c) => c.token === 'inst-token')).toBe(true);
+    expect((writes[3].body as { title: string }).title).toBe('Onboard to Lens: add LENS.md');
+  });
+
+  it("offers a refresh when an onboarded repository's Lens words are older than this release, and refuses an empty repository", async () => {
+    const s = new LensRepoService(fakeGithub().gh);
+    expect((await s.card('acme/docs')).repo).toMatchObject({ onboarded: true, lensOutdated: true });
+    const p = await s.previewOnboarding('acme/docs');
+    expect(p.kind).toBe('refresh');
+    expect(p.files.map((f) => f.path)).toEqual(['LENS.md', 'AGENTS.md']);
+    expect(p.files[0].after!.startsWith(FILES['LENS.md'].trimEnd())).toBe(true); // the declaration is kept as it was
+    await expect(new LensRepoService(fakeGithub({ empty: true }).gh).previewOnboarding('acme/docs')).rejects.toMatchObject({ status: 409 });
   });
 
   it('opens the PR as the App: commit first, then the lens/ branch, then the PR', async () => {

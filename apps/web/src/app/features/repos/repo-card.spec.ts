@@ -3,7 +3,7 @@ import { cardState } from './repo-card';
 
 const facts = (over: Partial<RepoFacts> = {}): RepoFacts => ({
   owner: 'acme', name: 'x', fullName: 'acme/x', description: null, private: false, defaultBranch: 'main', pushedAt: '2026-12-01T00:00:00Z',
-  url: 'https://github.com/acme/x', markdownCount: 3, onboarded: false, valid: false, problems: [], truncated: false, agentDocs: [], empty: false, ...over,
+  url: 'https://github.com/acme/x', markdownCount: 3, onboarded: false, valid: false, problems: [], truncated: false, agentDocs: [], empty: false, lensOutdated: false, ...over,
 });
 const card = (repo: RepoFacts | null, access = true): RepoCard => ({ access, installUrl: null, repo, project: null, widgets: [] });
 const yes = { appAccess: true };
