@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Analysis, Conflicts, RepoList, ScanResult, StatusPr } from './models';
+import { Analysis, Change, Conflicts, ProposalPr, ProposalPreview, RepoCard, RepoFile, RepoList, RepoTree } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -13,20 +13,34 @@ export class ApiService {
     return firstValueFrom(this.http.get<RepoList>(`${this.base}/repos`));
   }
 
-  scan(repo: string, fresh = false): Promise<ScanResult> {
-    return firstValueFrom(this.http.get<ScanResult>(`${this.base}/repos/${repo}/decisions${fresh ? '?fresh=1' : ''}`));
+  /** The landing card: facts plus the widgets LENS.md declares (D-037). */
+  card(repo: string): Promise<RepoCard> {
+    return firstValueFrom(this.http.get<RepoCard>(`${this.base}/repos/${repo}/card`));
   }
 
-  analyze(repo: string, id: string): Promise<Analysis> {
-    return firstValueFrom(this.http.post<Analysis>(`${this.base}/repos/${repo}/decisions/${id}/analysis`, {}));
+  tree(repo: string, fresh = false): Promise<RepoTree> {
+    return firstValueFrom(this.http.get<RepoTree>(`${this.base}/repos/${repo}/tree${fresh ? '?fresh=1' : ''}`));
   }
 
-  conflicts(repo: string, id: string): Promise<Conflicts> {
-    return firstValueFrom(this.http.post<Conflicts>(`${this.base}/repos/${repo}/decisions/${id}/conflicts`, {}));
+  file(repo: string, path: string): Promise<RepoFile> {
+    return firstValueFrom(this.http.get<RepoFile>(`${this.base}/repos/${repo}/file`, { params: { path } }));
   }
 
-  changeStatus(repo: string, id: string, status: string): Promise<StatusPr> {
-    return firstValueFrom(this.http.post<StatusPr>(`${this.base}/repos/${repo}/decisions/${id}/status`, { status }));
+  propose(repo: string, title: string, description: string, changes: Change[]): Promise<ProposalPr> {
+    return firstValueFrom(this.http.post<ProposalPr>(`${this.base}/repos/${repo}/proposals`, { title, description, changes }));
+  }
+
+  /** The exact commit a proposal would make, checked by the API but not written (D-036). */
+  preview(repo: string, changes: Change[]): Promise<ProposalPreview> {
+    return firstValueFrom(this.http.post<ProposalPreview>(`${this.base}/repos/${repo}/proposals/preview`, { changes }));
+  }
+
+  analyze(repo: string, path: string): Promise<Analysis> {
+    return firstValueFrom(this.http.post<Analysis>(`${this.base}/repos/${repo}/analysis`, { path }));
+  }
+
+  conflicts(repo: string, path: string): Promise<Conflicts> {
+    return firstValueFrom(this.http.post<Conflicts>(`${this.base}/repos/${repo}/conflicts`, { path }));
   }
 }
 
@@ -42,8 +56,8 @@ export function toUiError(e: unknown, what: string): UiError {
     const server = [Array.isArray(body?.message) ? body.message.join(', ') : body?.message, body?.detail].filter(Boolean).join(' — ');
     const details = `${e.status} ${e.statusText} ${e.url ?? ''}\n${server || e.message}`.trim();
     if (e.status === 0) return { message: `Couldn’t reach the local API, so ${what} didn’t load. Start it with npm run api, then try again.`, details };
-    if (e.status === 400 || e.status === 409) return { message: `${server || 'GitHub refused the change'}. Pick another option and try again.`, details };
-    if (e.status === 401 || e.status === 403) return { message: `GitHub didn’t allow access, so ${what} didn’t load. Check the token and app access, then try again.`, details };
+    if (e.status === 400 || e.status === 409) return { message: `${server || 'GitHub refused the change'}. Change it and try again.`, details };
+    if (e.status === 401 || e.status === 403) return { message: server ? `${server}.` : `GitHub didn’t allow access, so ${what} didn’t load. Check the token and app access, then try again.`, details };
     if (e.status === 404) return { message: `GitHub couldn’t find it, so ${what} didn’t load. Refresh the repository and try again.`, details };
     return { message: `GitHub had a problem, so ${what} didn’t load. Try again in a moment.`, details };
   }

@@ -1,11 +1,10 @@
 import { BadRequestException, Body, Controller, ForbiddenException, Get, Param, Post, Query } from '@nestjs/common';
 import { AnalysisService } from './analysis/analysis.service.js';
 import { config } from './config.js';
-import { DecisionsService } from './decisions/decisions.service.js';
 import { GithubService } from './github/github.service.js';
 import { LensRepoService } from './lens/lens-repo.service.js';
 import { checkMdPath, ProposalError } from './lens/proposal.js';
-import { ID, NAME } from './params.js';
+import { NAME } from './params.js';
 import { ReposService } from './repos/repos.service.js';
 
 function check(value: string, re: RegExp, what: string): string {
@@ -13,12 +12,20 @@ function check(value: string, re: RegExp, what: string): string {
   return value;
 }
 
+/** A repository-relative Markdown path, or 400 (D-034). */
+function mdPath(path: unknown): string {
+  try {
+    return checkMdPath(path);
+  } catch (e) {
+    throw new BadRequestException((e as ProposalError).message);
+  }
+}
+
 @Controller()
 export class ApiController {
   constructor(
     private readonly gh: GithubService,
     private readonly repos: ReposService,
-    private readonly decisions: DecisionsService,
     private readonly analysis: AnalysisService,
     private readonly lens: LensRepoService,
   ) {}
@@ -56,13 +63,7 @@ export class ApiController {
   /** One Markdown file, read through LENS.md. */
   @Get('repos/:owner/:repo/file')
   async file(@Param('owner') owner: string, @Param('repo') repo: string, @Query('path') path?: string) {
-    let checked: string;
-    try {
-      checked = checkMdPath(path);
-    } catch (e) {
-      throw new BadRequestException((e as ProposalError).message);
-    }
-    return this.lens.file(await this.full(owner, repo), checked);
+    return this.lens.file(await this.full(owner, repo), mdPath(path));
   }
 
   /** "Propose changes": one app-authored pull request that changes Markdown files only (D-034, D-036). */
@@ -71,23 +72,21 @@ export class ApiController {
     return this.lens.propose(await this.full(owner, repo), body ?? {}, config.owner);
   }
 
-  @Get('repos/:owner/:repo/decisions')
-  async scan(@Param('owner') owner: string, @Param('repo') repo: string, @Query('fresh') fresh?: string) {
-    return this.decisions.scan(await this.full(owner, repo), fresh === '1');
+  /** The exact commit a proposal would make, checked but not written: the diff "Propose changes" shows (D-036). */
+  @Post('repos/:owner/:repo/proposals/preview')
+  async preview(@Param('owner') owner: string, @Param('repo') repo: string, @Body() body: { changes?: unknown }) {
+    return this.lens.preview(await this.full(owner, repo), body ?? {});
   }
 
-  @Post('repos/:owner/:repo/decisions/:id/status')
-  async status(@Param('owner') owner: string, @Param('repo') repo: string, @Param('id') id: string, @Body() body: { status?: string }) {
-    return this.decisions.changeStatus(await this.full(owner, repo), check(id, ID, 'id'), String(body?.status ?? ''));
+  /** Analyze any Markdown document (D-029). */
+  @Post('repos/:owner/:repo/analysis')
+  async analyze(@Param('owner') owner: string, @Param('repo') repo: string, @Body() body: { path?: unknown }) {
+    return this.analysis.analyze(await this.full(owner, repo), mdPath(body?.path));
   }
 
-  @Post('repos/:owner/:repo/decisions/:id/analysis')
-  async analyze(@Param('owner') owner: string, @Param('repo') repo: string, @Param('id') id: string) {
-    return this.analysis.analyze(await this.full(owner, repo), check(id, ID, 'id'));
-  }
-
-  @Post('repos/:owner/:repo/decisions/:id/conflicts')
-  async conflicts(@Param('owner') owner: string, @Param('repo') repo: string, @Param('id') id: string) {
-    return this.analysis.conflicts(await this.full(owner, repo), check(id, ID, 'id'));
+  /** Find conflicts within the item's collection, only when asked for (D-029). */
+  @Post('repos/:owner/:repo/conflicts')
+  async conflicts(@Param('owner') owner: string, @Param('repo') repo: string, @Body() body: { path?: unknown }) {
+    return this.analysis.conflicts(await this.full(owner, repo), mdPath(body?.path));
   }
 }

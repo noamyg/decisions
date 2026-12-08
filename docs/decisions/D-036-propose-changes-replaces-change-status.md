@@ -23,3 +23,11 @@ Noam: "Change status will become 'Propose changes'". It shows the form we have f
 - **PrimeNG Editor:** it is Quill, a rich-text (HTML) editor, not Markdown, and PrimeNG brings its own theme next to the shared design system (D-025).
 - **WYSIWYG Markdown editors (Milkdown, Toast UI):** they re-serialise the whole file on save, so a one-word edit can reformat a file agents maintain and bury the change in a noisy diff. Toast UI is also barely maintained.
 - **A plain textarea:** no highlighting, no Markdown shortcuts; not "built for editing md".
+
+## Updates
+- **2026-12-08 (M6, as built):**
+  - **Review before the PR:** the review step shows the exact commit. A new `POST …/proposals/preview` plans it with every check of a real proposal and returns each file before and after, without writing. So the diff includes what the person did not type themselves, such as the index cell a form change updates.
+  - **One change per file:** a `fields` change may carry the new body too, so a form change and a text edit to one item go into one change. The front matter still changes only through the form, so locks and vocabularies hold.
+  - **Editor:** the editor edits the body only; an item's front matter stays out of it. CodeMirror loads on first use, in its own chunk. `@codemirror/commands` is added for undo, redo and the standard keys.
+  - **Unsent edits:** they stay in memory for the session and come back when the sheet reopens on an unchanged file, with **Discard changes**. They are never written to browser storage, because the text may come from a private repository.
+  - **Delete:** the pull request button names the file ("Open pull request to delete CLAUDE.md").

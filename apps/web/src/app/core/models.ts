@@ -1,39 +1,139 @@
-export const STATUSES = ['Decided', 'Proposed', 'Open', 'Superseded', 'Withdrawn', 'Closed'] as const;
-export type Status = (typeof STATUSES)[number];
+/** Shapes the API returns. The UI paints them; it never reads or parses a repository's docs itself (D-037). */
 
-export interface Decision {
-  id: string;
-  title: string;
-  status: string;
-  statusNote: string | null;
-  date: string | null;
-  supersedes: string[];
-  supersededBy: string[];
-  tags: string[];
-  body: string;
-  file: string;
+/** A design token name from the shared design system (LENS_FORMAT §2.2). Painted as var(--<color>). */
+export type Color = 'blue' | 'mint' | 'sun' | 'lilac' | 'rose' | 'tangerine' | 'stone' | 'stone-soft';
+
+export interface Badge {
+  text: string;
+  color: Color;
+}
+
+export interface LensProblem {
   path: string;
+  message: string;
+}
+
+export interface RepoFacts {
+  owner: string;
+  name: string;
+  fullName: string;
+  description: string | null;
+  private: boolean;
+  defaultBranch: string;
+  pushedAt: string;
   url: string;
+  markdownCount: number;
+  onboarded: boolean;
+  valid: boolean;
+  problems: LensProblem[];
+  truncated: boolean;
 }
 
-export interface DecisionSource {
-  dir: string;
-  indexPath: string | null;
-  count: number;
+export interface Project {
+  name?: string;
+  summary?: string;
 }
 
-/** A status change waiting in an open pull request. Read from GitHub on every scan, never stored. */
-export interface PendingStatusChange {
-  id: string;
-  to: string;
+export type Widget =
+  | { type: 'distribution'; label: string; total: number; segments: { name: string; label: string; color: Color; hint: string | null; count: number }[] }
+  | { type: 'count'; label: string; count: number }
+  | { type: 'latest'; label: string; text: string | null; path: string | null }
+  | { type: 'documents'; label: string; documents: { path: string; label: string; role: string | null }[] };
+
+export interface RepoCard {
+  access: boolean;
+  installUrl: string | null;
+  repo: RepoFacts | null;
+  project: Project | null;
+  widgets: Widget[];
+}
+
+export type FileKind = { kind: 'item'; collection: string } | { kind: 'document'; label?: string; role?: string; edit: 'text' | 'none' } | { kind: 'undeclared' };
+
+export type TreeFile = { type: 'file'; name: string; path: string; title?: string; key?: string; badges?: Badge[]; pending?: number[] } & FileKind;
+export interface TreeFolder {
+  type: 'folder';
+  name: string;
+  path: string;
+  children: TreeNode[];
+}
+export type TreeNode = TreeFolder | TreeFile;
+
+export interface PendingProposal {
+  number: number;
+  url: string;
+  title: string;
+  paths: string[];
+}
+
+export interface RepoTree {
+  repo: RepoFacts;
+  project: Project | null;
+  tree: TreeFolder;
+  pending: PendingProposal[];
+}
+
+export interface VocabOption {
+  name: string;
+  label: string;
+  color: Color;
+}
+
+export interface FormControl {
+  field: string;
+  control: 'select' | 'text' | 'date' | 'list';
+  value: unknown;
+  options: VocabOption[] | null;
+  locked: boolean;
+  lockedBy: string | null;
+}
+
+export interface FileItem {
+  collection: string;
+  path: string;
+  key: string;
+  title: string;
+  subtitle: string | null;
+  badges: Badge[];
+  fields: Record<string, unknown>;
+  relations: { field: string; label: string; items: { key: string; path: string | null; title: string }[] }[];
+}
+
+export interface RepoFile {
+  path: string;
+  sha: string;
+  url: string;
+  kind: FileKind;
+  /** What LENS.md calls this file (collection label, document label or role); null when undeclared. */
+  kindLabel: string | null;
+  text: string;
+  body: string;
+  /** The leading --- block, verbatim, or null. */
+  frontMatter: string | null;
+  file: { title: string; words: number; headings: { level: number; text: string }[]; dir: string; name: string };
+  item: FileItem | null;
+  edit: { text: boolean; form: FormControl[] | null };
+  pending: PendingProposal[];
+}
+
+export type Change =
+  | { op: 'edit'; path: string; text: string; baseSha: string }
+  | { op: 'create'; path: string; text: string }
+  | { op: 'rename'; path: string; to: string; text?: string; baseSha: string }
+  | { op: 'delete'; path: string; baseSha: string }
+  | { op: 'fields'; path: string; values: Record<string, unknown>; baseSha: string; body?: string };
+
+export interface ProposalPreview {
+  summary: string[];
+  files: { path: string; before: string | null; after: string | null }[];
+}
+
+export interface ProposalPr {
   url: string;
   number: number;
+  branch: string;
+  files: string[];
 }
-
-export type ScanResult =
-  | { state: 'no-access'; repo: string; installUrl: string | null }
-  | { state: 'empty'; repo: string; branch: string }
-  | { state: 'ok'; repo: string; branch: string; sources: DecisionSource[]; decisions: Decision[]; pending?: PendingStatusChange[]; scannedAt: string };
 
 export interface RepoSummary {
   owner: string;
@@ -62,15 +162,6 @@ export interface RepoList {
   repos: RepoSummary[];
 }
 
-export interface ConflictFinding {
-  id: string;
-  title: string;
-  status: string;
-  kind: 'contradiction' | 'overlap' | 'link' | 'stale-reference';
-  severity: 'high' | 'medium' | 'low';
-  reason: string;
-}
-
 export interface PracticeFinding {
   practice: string;
   verdict: 'pass' | 'warn' | 'fail';
@@ -78,10 +169,10 @@ export interface PracticeFinding {
 }
 
 export interface Analysis {
-  decisionId: string;
+  path: string;
   engine: string;
   score: number;
-  /** One or two plain sentences on what the decision does. */
+  /** One or two plain sentences on what the document says. */
   gist: string;
   /** 'ai', or 'rules' when the built-in rules picked the sentence. The model is never named (D-028). */
   gistBy: string;
@@ -90,19 +181,21 @@ export interface Analysis {
   generatedAt: string;
 }
 
-/** Conflicts with the rest of the log, fetched only when the user asks (D-029). */
+export interface ConflictFinding {
+  path: string;
+  key: string | null;
+  title: string;
+  badges: Badge[];
+  kind: 'contradiction' | 'overlap';
+  severity: 'high' | 'medium' | 'low';
+  reason: string;
+}
+
+/** Conflicts within the item's collection, fetched only when the user asks (D-029). */
 export interface Conflicts {
-  decisionId: string;
+  path: string;
   /** 'ai', or 'heuristic' for the built-in rules. */
   engine: string;
   conflicts: ConflictFinding[];
   generatedAt: string;
-}
-
-export interface StatusPr {
-  url: string;
-  number: number;
-  branch: string;
-  files: string[];
-  asApp: boolean;
 }

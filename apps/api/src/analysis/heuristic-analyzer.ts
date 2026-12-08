@@ -1,14 +1,30 @@
+import type { AnalysedDoc, Analysis, ConflictFinding, PracticeFinding } from './analysis.model.js';
 import { gistOf } from './gist.js';
-import type { Decision } from '../decisions/decision.model.js';
-import type { Analysis, ConflictFinding, PracticeFinding } from './analysis.model.js';
+import { redactSecrets } from './untrusted.js';
 
-const ACTIVE = new Set(['Decided', 'Proposed', 'Open']);
+/**
+ * The built-in rules behind Analyze (D-011, D-029), for any Markdown document. Lens never assumes how a
+ * repository writes its docs (D-033): these checks read only the text itself and what LENS.md declares
+ * (fields, vocabularies, refs). Nothing here knows a heading, a status name or an ID format.
+ */
+
+export interface CheckContext {
+  /** Every Markdown path Lens shows in the repository, to resolve relative links. */
+  paths: Set<string>;
+  /** Keys of the items in the same collection, to resolve declared refs. Null for documents. */
+  keys: Set<string> | null;
+  /** Declared fields of this item that have no value. */
+  missingFields: string[];
+  /** Declared vocabulary fields whose value the vocabulary does not list, as `field: value`. */
+  unknownValues: string[];
+}
+
 const STOP = new Set(
-  'the a an and or of to in on for with by is are be as at it its this that from no not never only per via into than then use uses using we our all any can may must should will one two three new d'.split(' '),
+  'the a an and or of to in on for with by is are be as at it its this that from no not never only per via into than then use uses using we our all any can may must should will one two three new'.split(' '),
 );
 
 const words = (s: string) =>
-  s.toLowerCase().replace(/[`*_#>[\]()|]/g, ' ').split(/[^a-z0-9֐-׿-]+/).filter((w) => w.length > 2 && !STOP.has(w) && !/^d-\d+$/.test(w));
+  s.toLowerCase().replace(/[`*_#>[\]()|]/g, ' ').split(/[^a-z0-9֐-׿-]+/).filter((w) => w.length > 2 && !STOP.has(w));
 
 function jaccard(a: Set<string>, b: Set<string>): number {
   let inter = 0;
@@ -16,7 +32,7 @@ function jaccard(a: Set<string>, b: Set<string>): number {
   return inter / (a.size + b.size - inter || 1);
 }
 
-/** Words the decision explicitly rules out: "no X", "never X", "not X", "instead of X", "rejected: X". */
+/** Words the text explicitly rules out: "no X", "never X", "not X", "instead of X", "avoid X". */
 function negated(text: string): Set<string> {
   const out = new Set<string>();
   for (const m of text.toLowerCase().matchAll(/\b(?:no|never|not|without|instead of|rejected|drop|avoid)\s+([a-z0-9-]{3,})/g)) {
@@ -25,124 +41,142 @@ function negated(text: string): Set<string> {
   return out;
 }
 
-const decisionSection = (body: string) => body.replace(/\*\*Rejected[\s\S]*?(?=\n\s*[-*]\s\*\*|\n#|$)/gi, '');
-
-/** Best-practice checks of one decision by the built-in rules (D-029). No conflicts: those are found on request. */
-export function checkHeuristically(d: Decision, all: Decision[]): Analysis {
-  const byId = new Map(all.map((x) => [x.id, x]));
-  const practices = checkPractices(d, byId);
-  const weights = { pass: 1, warn: 0.5, fail: 0 } as const;
-  const score = Math.round((practices.reduce((s, p) => s + weights[p.verdict], 0) / practices.length) * 100);
-  const fails = practices.filter((p) => p.verdict === 'fail').length;
-  const summary = `${practices.length - fails}/${practices.length} practice checks without a failure.`;
-  return { decisionId: d.id, engine: 'heuristic', score, gist: gistOf(d), gistBy: 'rules', summary, practices, generatedAt: new Date().toISOString() };
+/** GitHub's heading anchor: lower case, punctuation dropped, spaces to dashes. */
+export function slugOf(heading: string): string {
+  return heading
+    .trim()
+    .toLowerCase()
+    .replace(/[`*_~]/g, '')
+    .replace(/[^\p{L}\p{N}\s-]/gu, '')
+    .replace(/\s/g, '-');
 }
 
-/** Possible conflicts with the rest of the log, by the built-in rules: word overlap, ruled-out terms, links and stale references. */
-export function findConflictsHeuristically(d: Decision, all: Decision[]): ConflictFinding[] {
-  const conflicts: ConflictFinding[] = [];
-  const me = new Set([...words(d.title), ...d.tags.map((t) => t.toLowerCase())]);
-  const meBody = new Set(words(d.body).slice(0, 600));
-  const myNeg = negated(decisionSection(d.body) + ' ' + d.title);
-  const chain = new Set([...d.supersedes, ...d.supersededBy]);
-  const referenced = new Set([...d.body.matchAll(/\bD-\d{2,}\b/g)].map((m) => m[0]));
-
-  // Words common across this log's titles ("agent", "decision"…) say nothing about a clash.
-  const df = new Map<string, number>();
-  for (const o of all) for (const w of new Set(words(o.title))) df.set(w, (df.get(w) ?? 0) + 1);
-  const distinctive = (w: string) => w.length >= 4 && (df.get(w) ?? 0) <= Math.max(2, all.length * 0.04);
-  const myTitleNeg = negated(d.title);
-
-  for (const o of all) {
-    if (o.id === d.id) continue;
-    const related = chain.has(o.id) || o.supersedes.includes(d.id) || o.supersededBy.includes(d.id);
-    // Supersede links must be mutual.
-    if (d.supersedes.includes(o.id) && !o.supersededBy.includes(d.id))
-      conflicts.push({ ...pick(o), kind: 'link', severity: 'medium', reason: `${d.id} says it supersedes ${o.id}, but ${o.id} does not list ${d.id} in superseded_by.` });
-    if (d.supersededBy.includes(o.id) && !o.supersedes.includes(d.id))
-      conflicts.push({ ...pick(o), kind: 'link', severity: 'medium', reason: `${d.id} says it is superseded by ${o.id}, but ${o.id} does not list it in supersedes.` });
-    if (related) continue;
-
-    if (ACTIVE.has(d.status) && referenced.has(o.id) && (o.status === 'Superseded' || o.status === 'Withdrawn'))
-      conflicts.push({ ...pick(o), kind: 'stale-reference', severity: 'low', reason: `Refers to ${o.id}, which is ${o.status.toLowerCase()}${o.supersededBy.length ? ` (by ${o.supersededBy.join(', ')})` : ''}. Check that the reference is still meant.` });
-
-    if (!ACTIVE.has(o.status) || !ACTIVE.has(d.status)) continue;
-    const other = new Set([...words(o.title), ...o.tags.map((t) => t.toLowerCase())]);
-    const titleSim = jaccard(me, other);
-    const bodySim = jaccard(meBody, new Set(words(o.body).slice(0, 600)));
-    const theirNeg = negated(decisionSection(o.body) + ' ' + o.title);
-    const otherTitle = new Set(words(o.title));
-    const theirTitleNeg = negated(o.title);
-    // A clash: one side rules out a distinctive term that the other side adopts in its title (and does not itself rule out).
-    const clash = [...myNeg].filter((w) => distinctive(w) && otherTitle.has(w) && !theirTitleNeg.has(w))
-      .concat([...theirNeg].filter((w) => distinctive(w) && words(d.title).includes(w) && !myTitleNeg.has(w)));
-    if (clash.length && (titleSim > 0.12 || bodySim > 0.18)) {
-      conflicts.push({ ...pick(o), kind: 'contradiction', severity: titleSim > 0.25 ? 'high' : 'medium', reason: `Both are active, and one rules out what the other adopts: ${[...new Set(clash)].slice(0, 4).map((w) => `“${w}”`).join(', ')}. Neither supersedes the other.` });
-    } else if (titleSim >= 0.3 || bodySim >= 0.28) {
-      const shared = [...me].filter((w) => other.has(w) && distinctive(w)).slice(0, 5);
-      conflicts.push({ ...pick(o), kind: 'overlap', severity: titleSim >= 0.4 ? 'medium' : 'low', reason: `Same ground${shared.length ? ` (${shared.join(', ')})` : ''} and both active, with no supersede link. Confirm they agree, or link them.` });
-    }
+/** Resolves a relative link against the document's folder; null when it leaves the repository. */
+export function resolveLink(from: string, href: string): string | null {
+  const parts = from.split('/').slice(0, -1);
+  for (const seg of href.split('/')) {
+    if (seg === '' || seg === '.') continue;
+    if (seg === '..') {
+      if (!parts.length) return null;
+      parts.pop();
+    } else parts.push(seg);
   }
-
-  conflicts.sort((a, b) => rank(a.severity) - rank(b.severity));
-  return conflicts.slice(0, 12);
+  return parts.join('/');
 }
 
-const rank = (s: string) => (s === 'high' ? 0 : s === 'medium' ? 1 : 2);
-const pick = (o: Decision) => ({ id: o.id, title: o.title, status: o.status });
+/** Links in the text that point at a Markdown file or heading that does not exist. */
+export function brokenLinks(doc: Pick<AnalysedDoc, 'path' | 'body'>, paths: Set<string>): string[] {
+  const body = doc.body.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, ''); // code is not a link
+  const anchors = new Set([...body.matchAll(/^#{1,6}\s+(.+)$/gm)].map((m) => slugOf(m[1])));
+  const out = new Set<string>();
+  for (const m of body.matchAll(/\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
+    const href = m[1];
+    if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith('//')) continue; // external
+    const [target, anchor] = href.split('#');
+    if (!target) {
+      if (anchor && !anchors.has(decodeURIComponent(anchor).toLowerCase())) out.add(href);
+      continue;
+    }
+    if (!/\.md$/i.test(target)) continue; // Lens sees only Markdown files, so other targets are not checked
+    const path = target.startsWith('/') ? target.slice(1) : resolveLink(doc.path, decodeURIComponent(target));
+    if (!path || !paths.has(path)) out.add(href);
+  }
+  return [...out].slice(0, 8);
+}
 
-function checkPractices(d: Decision, byId: Map<string, Decision>): PracticeFinding[] {
-  const b = d.body;
-  const lower = b.toLowerCase();
+const SMELLS: [RegExp, string][] = [
+  [/hard-?cod(e|ed)\s+(secret|key|password|token|credential)/i, 'Hard-coded credentials. Keep secrets in a secret store or a git-ignored env file.'],
+  [/(commit|check in|store)\w*\s+(the\s+)?(\.env|secret|api key|password)s?\s+(in|to)\s+(git|the repo)/i, 'Secrets committed to git.'],
+  [/\b(skip|no|without)\s+(unit\s+)?tests?\b/i, 'Ships without tests. Keep at least a smoke or regression test.'],
+  [/\bpush(ing)?\s+(directly\s+)?to\s+main\b(?![^.]*\bnot\b)/i, 'Pushes directly to main. Prefer short-lived branches and pull requests.'],
+  [/\b(md5|sha-?1)\b.*\bpassword/i, 'Weak password hashing. Use argon2, bcrypt or scrypt.'],
+  [/\bmanual(ly)?\s+deploy/i, 'Manual deploys. Automate them through CI/CD.'],
+  [/\bno\s+(logging|monitoring|observability|alerts?)\b/i, 'No observability. Add logs, metrics and alerts for failures.'],
+  [/\bdisable\w*\s+(ssl|tls|https|cors|csrf|auth)/i, 'Turns off a security control.'],
+];
+
+function checkPractices(doc: AnalysedDoc, ctx: CheckContext): PracticeFinding[] {
+  const b = doc.body;
   const out: PracticeFinding[] = [];
   const add = (practice: string, ok: boolean | 'warn', note: string) => out.push({ practice, verdict: ok === 'warn' ? 'warn' : ok ? 'pass' : 'fail', note });
 
-  const hasContext = /context|because|problem|why|forced|background/i.test(b) || b.split('\n\n').length > 2;
-  add('States the context', hasContext, hasContext ? 'Explains what forced the decision.' : 'Add two or three sentences on what forced this decision.');
+  const headings = [...b.matchAll(/^#{1,6}\s+.+$/gm)].length;
+  const n = b.split(/\s+/).filter(Boolean).length;
 
-  const titleIsDecision = d.title.split(/\s+/).length >= 4 && !/^(questions?|notes?|misc|todo)\b/i.test(d.title);
-  add('Title states the decision', titleIsDecision ? true : 'warn', titleIsDecision ? 'The title reads as a decision, not a topic.' : 'Make the title the decision itself (“Use X for Y”), not a topic label.');
+  const titled = /^#\s+\S/m.test(b) || doc.title.trim() !== doc.path.split('/').pop();
+  add('Has a title', titled ? true : 'warn', titled ? `Titled “${doc.title}”.` : 'Add a “# ” heading so readers and tools know what this is.');
 
-  const alts = /rejected|alternative|instead of|considered|vs\.?|over |rather than|option/i.test(b);
-  add('Records rejected alternatives', alts ? true : 'warn', alts ? 'Alternatives and why they lost are recorded.' : 'List the options you rejected and why, so nobody re-litigates them.');
+  const structured = n < 400 || headings >= 2;
+  add('Structured with headings', structured ? true : 'warn', structured ? 'Easy to scan.' : `${n} words under ${headings} heading${headings === 1 ? '' : 's'}. Split it into sections.`);
 
-  const cons = /consequence|trade-?off|cost|downside|risk|ruled out|means that|impact/i.test(b);
-  add('Names consequences and trade-offs', cons ? true : 'warn', cons ? 'Trade-offs are explicit.' : 'Say what this costs and what it rules out.');
+  add('Focused and readable', n < 40 ? 'warn' : n > 4000 ? 'warn' : true, n < 40 ? 'Very short. Is the substance recorded somewhere else?' : n > 4000 ? `Long (${n} words). Consider splitting it.` : `${n} words.`);
 
-  const dated = !!d.date && /^\d{4}-\d{2}-\d{2}$/.test(d.date);
-  add('Dated', dated, dated ? `Dated ${d.date}.` : 'Add a YYYY-MM-DD date.');
+  const broken = brokenLinks(doc, ctx.paths);
+  add('Links resolve', broken.length === 0, broken.length ? `Points to ${broken.join(', ')}, which ${broken.length === 1 ? 'does' : 'do'} not exist.` : 'Every link to a Markdown file or heading exists.');
 
-  const age = d.date ? (Date.now() - Date.parse(d.date)) / 86_400_000 : 0;
-  const pending = d.status === 'Proposed' || d.status === 'Open';
-  add('Not left pending', !pending ? true : age > 30 ? false : 'warn', !pending ? `Status is ${d.status}.` : `${d.status} for ${Math.round(age)} days. Decide it, or withdraw it.`);
+  if (ctx.keys) {
+    const missing = doc.refs.filter((r) => !ctx.keys!.has(r));
+    add('References resolve', missing.length === 0, missing.length ? `Refers to ${missing.join(', ')}, not found in this collection.` : 'Every declared reference exists.');
+    add('Declared fields filled', ctx.missingFields.length === 0 ? true : 'warn', ctx.missingFields.length ? `No value for ${ctx.missingFields.join(', ')}.` : 'Every field LENS.md declares has a value.');
+    if (ctx.unknownValues.length) add('Values are in the vocabulary', 'warn', `${ctx.unknownValues.join('; ')} is not listed in LENS.md.`);
+  }
 
-  const statusOk = !(d.supersededBy.length && d.status !== 'Superseded');
-  add('Status matches its links', statusOk, statusOk ? 'Status is consistent with supersede links.' : `Has superseded_by ${d.supersededBy.join(', ')} but status is ${d.status}.`);
+  const leftovers = [...new Set([...b.matchAll(/\b(TODO|TBD|FIXME|XXX|lorem ipsum)\b/gi)].map((m) => m[1].toUpperCase()))];
+  add('No leftovers', leftovers.length ? 'warn' : true, leftovers.length ? `Still has ${leftovers.join(', ')}.` : 'No TODO, TBD or placeholder text.');
 
-  const brokenRefs = [...new Set([...b.matchAll(/\bD-\d{3,}\b/g)].map((m) => m[0]))].filter((r) => r !== d.id && !byId.has(r));
-  add('References resolve', brokenRefs.length === 0, brokenRefs.length ? `Points to ${brokenRefs.join(', ')}, which are not in this log.` : 'Every referenced decision exists.');
+  const secret = redactSecrets(b) !== b;
+  add('No secrets in the text', !secret, secret ? 'Contains something shaped like a credential. Remove it and rotate it.' : 'Nothing shaped like a credential.');
 
-  const len = b.length;
-  add('Focused and readable', len < 200 ? 'warn' : len > 9000 ? 'warn' : true, len < 200 ? 'Very short. Is the reasoning recorded somewhere?' : len > 9000 ? 'Long. Consider splitting it into smaller decisions.' : 'A reasonable length for one decision.');
-
-  // Modern engineering practice signals in the content itself.
-  const smells: [RegExp, string][] = [
-    [/hard-?cod(e|ed)\s+(secret|key|password|token|credential)/i, 'Hard-coded credentials. Keep secrets in a secret store or a git-ignored env file.'],
-    [/(commit|check in|store)\w*\s+(the\s+)?(\.env|secret|api key|password)s?\s+(in|to)\s+(git|the repo)/i, 'Secrets committed to git.'],
-    [/\b(skip|no|without)\s+(unit\s+)?tests?\b/i, 'Ships without tests. Keep at least a smoke or regression test.'],
-    [/\bpush(ing)?\s+(directly\s+)?to\s+main\b(?![^.]*\bnot\b)/i, 'Pushes directly to main. Prefer short-lived branches and pull requests.'],
-    [/\b(md5|sha-?1)\b.*\bpassword/i, 'Weak password hashing. Use argon2, bcrypt or scrypt.'],
-    [/\bmanual(ly)?\s+deploy/i, 'Manual deploys. Automate them through CI/CD.'],
-    [/\bno\s+(logging|monitoring|observability|alerts?)\b/i, 'No observability. Add logs, metrics and alerts for failures.'],
-    [/\bdisable\w*\s+(ssl|tls|https|cors|csrf|auth)/i, 'Turns off a security control.'],
-  ];
-  const hits = smells.filter(([re]) => re.test(b)).map(([, note]) => note);
+  const hits = SMELLS.filter(([re]) => re.test(b)).map(([, note]) => note);
   add('Modern engineering practice', hits.length === 0, hits.length ? hits.join(' ') : 'No anti-patterns found (secrets, tests, trunk safety, hashing, deploys, observability, security controls).');
 
-  const sec = /secur|auth|secret|token|permission|privacy|pii|encrypt/i.test(lower);
-  const reversible = /revers|rollback|roll back|phase|later|for now|revisit|until/i.test(lower);
-  add('Reversibility is considered', reversible ? true : 'warn', reversible ? 'Says when or how it can be revisited.' : 'Say whether this is a one-way or a two-way door, and when to revisit it.');
-  if (sec) add('Security is addressed', true, 'Touches security or privacy explicitly.');
-
   return out;
+}
+
+/** Analyze by the built-in rules: a summary picked from the text and the checks above. */
+export function checkHeuristically(doc: AnalysedDoc, ctx: CheckContext): Analysis {
+  const practices = checkPractices(doc, ctx);
+  const weights = { pass: 1, warn: 0.5, fail: 0 } as const;
+  const score = Math.round((practices.reduce((s, p) => s + weights[p.verdict], 0) / practices.length) * 100);
+  const fails = practices.filter((p) => p.verdict === 'fail').length;
+  const summary = `${practices.length - fails}/${practices.length} checks without a failure.`;
+  return { path: doc.path, engine: 'heuristic', score, gist: gistOf(doc), gistBy: 'rules', summary, practices, generatedAt: new Date().toISOString() };
+}
+
+/**
+ * Possible conflicts with the other items of the same collection, by the built-in rules: shared ground,
+ * and one side ruling out what the other adopts. Items linked by a declared ref are related on purpose and skipped.
+ */
+export function findConflictsHeuristically(doc: AnalysedDoc, peers: AnalysedDoc[]): ConflictFinding[] {
+  const out: ConflictFinding[] = [];
+  const me = new Set(words(doc.title));
+  const meBody = new Set(words(doc.body).slice(0, 600));
+  const myNeg = negated(doc.body + ' ' + doc.title);
+  const myTitleNeg = negated(doc.title);
+  // Words common across the collection's titles say nothing about a clash.
+  const df = new Map<string, number>();
+  for (const o of peers) for (const w of new Set(words(o.title))) df.set(w, (df.get(w) ?? 0) + 1);
+  const distinctive = (w: string) => w.length >= 4 && (df.get(w) ?? 0) <= Math.max(2, peers.length * 0.04);
+
+  for (const o of peers) {
+    if (o.path === doc.path) continue;
+    if ((o.key && doc.refs.includes(o.key)) || (doc.key && o.refs.includes(doc.key))) continue;
+    const other = new Set(words(o.title));
+    const titleSim = jaccard(me, other);
+    const bodySim = jaccard(meBody, new Set(words(o.body).slice(0, 600)));
+    const theirNeg = negated(o.body + ' ' + o.title);
+    const theirTitleNeg = negated(o.title);
+    const clash = [...myNeg]
+      .filter((w) => distinctive(w) && other.has(w) && !theirTitleNeg.has(w))
+      .concat([...theirNeg].filter((w) => distinctive(w) && me.has(w) && !myTitleNeg.has(w)));
+    const pick = { path: o.path, key: o.key, title: o.title, badges: o.badges };
+    if (clash.length && (titleSim > 0.12 || bodySim > 0.18)) {
+      out.push({ ...pick, kind: 'contradiction', severity: titleSim > 0.25 ? 'high' : 'medium', reason: `One rules out what the other adopts: ${[...new Set(clash)].slice(0, 4).map((w) => `“${w}”`).join(', ')}, and neither refers to the other.` });
+    } else if (titleSim >= 0.3 || bodySim >= 0.28) {
+      const shared = [...me].filter((w) => other.has(w) && distinctive(w)).slice(0, 5);
+      out.push({ ...pick, kind: 'overlap', severity: titleSim >= 0.4 ? 'medium' : 'low', reason: `Same ground${shared.length ? ` (${shared.join(', ')})` : ''}, with no reference between them. Confirm they agree, or link them.` });
+    }
+  }
+  const rank = (s: string) => (s === 'high' ? 0 : s === 'medium' ? 1 : 2);
+  return out.sort((a, b) => rank(a.severity) - rank(b.severity)).slice(0, 12);
 }

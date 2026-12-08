@@ -1,41 +1,24 @@
-:host { display: flex; flex-direction: column; padding: 32px 0 24px; }
+:host { display: flex; flex-direction: column; padding: 32px 0 0; }
 .page-head, .toolbar, .active-filters { flex: none; }
 .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .lede { margin: 8px 0 0; color: var(--muted); max-width: 65ch; }
 
 .toolbar { display: flex; align-items: flex-end; gap: 16px; margin-top: 24px; flex-wrap: wrap; }
 .field.grow { flex: 1; min-width: 240px; max-width: 400px; }
-.field .select { min-width: 220px; }
+.field .select { min-width: 180px; }
+.filters-wrap { position: relative; }
+.panel { position: absolute; left: 0; top: calc(100% + 8px); z-index: 100; width: 280px; display: flex; flex-direction: column; gap: 12px; }
+.panel .select { min-width: 0; }
 .status-line { display: inline-flex; align-items: center; gap: 8px; min-height: var(--hit); margin-left: auto; }
 .active-filters { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 
-/* The table (.table in a flush .card) fills the rest of the viewport and scrolls inside its frame; the header row stays put. */
-.frame { margin-top: 16px; flex: 1; min-height: 240px; }
-.pad { padding: 16px; }
-.scroll { flex: 1; min-height: 0; overflow: auto; position: relative; }
-table { min-width: 720px; }
-th { position: sticky; top: 0; z-index: 2; }
-.th { border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; min-height: var(--hit); display: inline-flex; align-items: center; gap: 4px; }
-tbody tr { position: relative; transition: background-color var(--t-1) var(--ease-out); }
-tbody tr.ph:hover, tbody tr.none:hover { background: transparent; }
-
-.name-cell { max-width: 420px; }
-/* Row hit target: the name link stretches over the whole row. */
-.row-link { color: var(--ink); font-weight: 600; font-size: var(--text-md); }
-tbody tr:hover .row-link .nm { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--tangerine); }
-.row-link .owner { color: var(--muted); font-weight: 400; }
-.row-link::after { content: ''; position: absolute; inset: 0; }
-.row-link:focus-visible { outline: none; }
-.row-link:focus-visible::after { outline: 3px solid var(--blue); outline-offset: -2px; border-radius: var(--radius-sm); }
-.sub { display: flex; gap: 8px; align-items: baseline; margin-top: 4px; font-size: var(--text-xs); color: var(--muted); min-width: 0; }
-.vis { display: inline-flex; align-items: center; gap: 4px; flex: none; }
-.desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-td.num app-status-bar { display: block; width: 96px; margin-left: auto; }
-.state { font-size: var(--text-xs); color: var(--muted); }
-.state.warn { color: var(--warn); font-weight: 600; }
-.chev { width: 40px; color: var(--muted); }
-
-.pager { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 16px; border-top: var(--line); font-size: var(--text-sm); background: var(--paper); }
+/* The grid scrolls inside its region; the page itself never scrolls. Padding leaves room for the cards' offset shadow. */
+.scroller { flex: 1; min-height: 0; overflow: auto; margin-top: 16px; padding: 4px 8px 32px 4px; margin-left: -4px; margin-right: -8px; }
+.count { margin: 0 0 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; align-items: stretch; }
+.ph { gap: 12px; }
+.empty { grid-column: 1 / -1; }
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; }
 .pager-btns { display: flex; gap: 8px; }
 
 @media (max-width: 767.98px) {
@@ -43,7 +26,9 @@ td.num app-status-bar { display: block; width: 96px; margin-left: auto; }
   .page-head { flex-direction: column; }
   .field.grow, .field { max-width: none; width: 100%; }
   .field .select { width: 100%; }
-  .status-line { margin-left: 0; }
+  .status-line { display: none; }
+  .grid { grid-template-columns: 1fr; }
   .pager { flex-direction: column; align-items: stretch; }
   .pager-btns .btn { flex: 1; }
+  .panel { position: fixed; left: 16px; right: 16px; top: auto; bottom: 16px; width: auto; z-index: 200; }
 }

@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
 import { config } from '../config.js';
-import type { Decision } from '../decisions/decision.model.js';
-import type { Analysis, ConflictFinding } from './analysis.model.js';
+import type { AnalysedDoc, Analysis, ConflictFinding } from './analysis.model.js';
 import { callClaudeForChecks, callClaudeForConflicts, claudeConfigured, describeLlmError, llmLog } from './claude-client.js';
 import { callOpenAi, openAiConfigured } from './openai-client.js';
 import { AI_ENGINE, SUMMARY_MODEL } from './summarizer.js';
@@ -21,8 +20,8 @@ export function clearAnalysisCache(): void {
 }
 
 const hash = (...parts: string[]) => createHash('sha256').update(parts.join('\n')).digest('hex');
-const own = (d: Decision) => `${d.id}|${d.status}|${d.title}|${d.tags.join(',')}|${d.supersedes.join(',')}|${d.supersededBy.join(',')}\n${d.body}`;
-const index = (all: Decision[]) => all.map((o) => `${o.id}|${o.status}|${o.title}|${o.tags.join(',')}`).join('\n');
+const own = (d: AnalysedDoc) => `${d.path}|${d.kind}|${d.facts.join(';')}|${d.title}\n${d.body}`;
+const index = (others: AnalysedDoc[]) => others.map((o) => `${o.path}|${o.title}|${o.facts.join(';')}`).join('\n');
 
 /** One model call per unchanged input; concurrent requests share it. Only answers that pass `keep` are cached. */
 function cachedCall(key: string, run: () => Promise<string | null>, keep: (text: string) => boolean): Promise<string | null> {
@@ -51,10 +50,10 @@ function provider(claudeCall: LlmCall): { model: string; name: string; call: Llm
 }
 
 /**
- * Best-practice checks by a model (D-029), hardened against prompt injection (D-017). Only the decision itself is sent.
+ * Best-practice checks by a model (D-029), hardened against prompt injection (D-017). Only the document itself is sent.
  * Returns null when no key is set, the call fails, or the answer does not validate, so the built-in checks stand.
  */
-export async function checkWithLlm(d: Decision, base: Analysis, claudeCall: LlmCall = callClaudeForChecks): Promise<Analysis | null> {
+export async function checkWithLlm(d: AnalysedDoc, base: Analysis, claudeCall: LlmCall = callClaudeForChecks): Promise<Analysis | null> {
   const p = provider(claudeCall);
   if (!p) return null;
   try {
@@ -76,22 +75,22 @@ export async function checkWithLlm(d: Decision, base: Analysis, claudeCall: LlmC
 }
 
 /**
- * Conflicts with the rest of the log by a model, on request (D-029). Sends the decision and the id, status and
- * title of every other decision. Returns null when no key is set, the call fails, or the answer does not validate.
+ * Conflicts with the other items of a collection by a model, on request (D-029). Sends the item, and the title and
+ * declared fields of every other item. Returns null when no key is set, the call fails, or the answer does not validate.
  */
-export async function findConflictsWithLlm(d: Decision, all: Decision[], claudeCall: LlmCall = callClaudeForConflicts): Promise<ConflictFinding[] | null> {
+export async function findConflictsWithLlm(d: AnalysedDoc, others: AnalysedDoc[], claudeCall: LlmCall = callClaudeForConflicts): Promise<ConflictFinding[] | null> {
   const p = provider(claudeCall);
   if (!p) return null;
   try {
     const text = await cachedCall(
-      hash('conflicts', p.model, own(d), index(all)),
+      hash('conflicts', p.model, own(d), index(others)),
       () => {
-        const { system, user } = buildConflictsPrompt(d, all, newNonce());
+        const { system, user } = buildConflictsPrompt(d, others, newNonce());
         return p.call(system, user);
       },
-      (t) => validateLlmConflicts(t, d, all) !== null,
+      (t) => validateLlmConflicts(t, others) !== null,
     );
-    const result = text ? validateLlmConflicts(text, d, all) : null;
+    const result = text ? validateLlmConflicts(text, others) : null;
     if (!result) llmLog.warn(`${p.name} conflicts were declined or did not validate; using the built-in rules`);
     return result;
   } catch (e) {

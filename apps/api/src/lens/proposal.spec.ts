@@ -149,6 +149,14 @@ describe('form changes', () => {
     expect(plan.summary).toEqual([`Change status of ${p}`, 'Update its row in docs/DECISIONS.md']);
   });
 
+  it('changes fields and the text of one item in a single change, keeping the new front matter', () => {
+    const plan = planProposal(decl, repo(), [{ op: 'fields', path: p, values: { status: 'Decided' }, baseSha: sha(p), body: '\n# New body\n' }]);
+    const fm = D1.replace('status: "Proposed"', 'status: "Decided"').match(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/)![0];
+    expect(plan.upserts[0]).toEqual({ path: p, content: fm + '\n# New body\n' });
+    expect(plan.summary[0]).toBe(`Change status and the text of ${p}`);
+    expect(plan.upserts[1].path).toBe('docs/DECISIONS.md');
+  });
+
   it('writes dates and lists, and adds a missing key', () => {
     const plan = planProposal(decl, repo(), [{ op: 'fields', path: 'docs/decisions/D-002-b.md', values: { date: '2026-02-02', tags: ['a b', 'c'] }, baseSha: sha('docs/decisions/D-002-b.md') }]);
     expect(plan.upserts[0].content).toBe(D2.replace('superseded_by: ["D-003"]', 'superseded_by: ["D-003"]\ndate: "2026-02-02"\ntags: ["a b","c"]'));

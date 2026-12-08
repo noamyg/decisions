@@ -1,40 +1,36 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { ApiService, UiError, toUiError } from '../../core/api.service';
-import { Decision, RepoList, RepoSummary } from '../../core/models';
-import { RepoStore, ScanState } from '../../core/repo-store';
+import { RepoList } from '../../core/models';
 import { ErrorNote } from '../../shared/error-note';
 import { Icon } from '../../shared/icon';
-import { StatusBar, countByStatus } from '../../shared/status-bar';
-import { relativeTime } from '../../shared/time';
+import { RepoCardComponent } from './repo-card';
 
-type Show = 'all' | 'logs' | 'none' | 'no-access';
-type SortKey = 'decisions' | 'name' | 'pushed';
+type Show = 'all' | 'access' | 'no-access';
+type SortKey = 'pushed' | 'name';
 
-interface Row {
-  repo: RepoSummary;
-  scan: ScanState | null;
-  decisions: Decision[];
-  latest: string;
-  counts: Record<string, number>;
-  pushed: string;
-}
+const PAGE = 24;
 
-const PAGE = 25;
-
-/** Page pattern: List / Index (page-patterns #1). */
+/**
+ * Page pattern: List / Index (page-patterns #1), with cards for rows. The catalog prefers a table, but Noam chose
+ * cards (D-037): projects keep different docs, so no shared columns fit, and each card shows what its LENS.md
+ * declares. The rest of the pattern holds: search with `/`, one Filters control with chips, default sort,
+ * pagination always shown.
+ */
 @Component({
   selector: 'app-repos-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Icon, StatusBar, ErrorNote],
+  imports: [Icon, ErrorNote, RepoCardComponent],
   templateUrl: './repos-page.html',
   styleUrl: './repos-page.scss',
-  host: { '(document:keydown)': 'onKey($event)' },
+  host: { '(document:keydown)': 'onKey($event)', '(document:click)': 'onDocClick($event)' },
 })
 export class ReposPage {
   private readonly api = inject(ApiService);
-  private readonly store = inject(RepoStore);
+  private readonly injector = inject(Injector);
   private readonly searchBox = viewChild<ElementRef<HTMLInputElement>>('searchBox');
+  private readonly filtersBtn = viewChild<ElementRef<HTMLButtonElement>>('filtersBtn');
+  private readonly filtersPanel = viewChild<ElementRef<HTMLElement>>('filtersPanel');
+  private readonly grid = viewChild<ElementRef<HTMLElement>>('grid');
 
   protected readonly list = signal<RepoList | null>(null);
   protected readonly error = signal<UiError | null>(null);
@@ -42,10 +38,12 @@ export class ReposPage {
   protected readonly show = signal<Show>('all');
   /** 'all' or an account login (D-016). */
   protected readonly owner = signal('all');
+  protected readonly sort = signal<SortKey>('pushed');
+  protected readonly page = signal(0);
+  protected readonly filtersOpen = signal(false);
+
   protected readonly owners = computed(() => this.list()?.owners ?? []);
   protected readonly me = computed(() => this.owners().find((o) => o.type === 'user')?.login ?? '');
-  protected readonly sort = signal<SortKey>('decisions');
-  protected readonly page = signal(0);
 
   constructor() {
     this.load();
@@ -56,51 +54,24 @@ export class ReposPage {
     this.api.repos().then((l) => this.list.set(l)).catch((e) => this.error.set(toUiError(e, 'your repositories')));
   }
 
-  private readonly rows = computed<Row[]>(() =>
-    (this.list()?.repos ?? []).map((repo) => {
-      const scan = repo.appAccess ? this.store.scan(repo.fullName)() : null;
-      const decisions = scan?.result?.state === 'ok' ? scan.result.decisions : [];
-      return {
-        repo,
-        scan,
-        decisions,
-        latest: decisions.reduce((m, d) => (d.date && d.date > m ? d.date : m), ''),
-        counts: countByStatus(decisions),
-        pushed: relativeTime(repo.pushedAt),
-      };
-    }),
-  );
-
-  protected readonly scanning = computed(() => this.rows().some((r) => r.scan?.loading));
-
   protected readonly filtered = computed(() => {
     const q = this.query().trim().toLowerCase();
     const show = this.show();
     const sort = this.sort();
-    return this.rows()
-      .filter((r) => this.owner() === 'all' || r.repo.owner.toLowerCase() === this.owner().toLowerCase())
-      .filter((r) => !q || r.repo.fullName.toLowerCase().includes(q) || (r.repo.description ?? '').toLowerCase().includes(q))
-      .filter((r) => {
-        if (show === 'logs') return r.decisions.length > 0;
-        if (show === 'none') return r.repo.appAccess && r.scan?.result?.state === 'empty';
-        if (show === 'no-access') return !r.repo.appAccess;
-        return true;
-      })
-      .sort((a, b) =>
-        sort === 'name'
-          ? a.repo.name.localeCompare(b.repo.name)
-          : sort === 'pushed'
-            ? b.repo.pushedAt.localeCompare(a.repo.pushedAt)
-            : b.decisions.length - a.decisions.length || b.repo.pushedAt.localeCompare(a.repo.pushedAt),
-      );
+    return (this.list()?.repos ?? [])
+      .filter((r) => this.owner() === 'all' || r.owner.toLowerCase() === this.owner().toLowerCase())
+      .filter((r) => !q || r.fullName.toLowerCase().includes(q) || (r.description ?? '').toLowerCase().includes(q))
+      .filter((r) => (show === 'access' ? r.appAccess : show === 'no-access' ? !r.appAccess : true))
+      .sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name) : b.pushedAt.localeCompare(a.pushedAt)));
   });
-
-  protected readonly pageRows = computed(() => this.filtered().slice(this.page() * PAGE, (this.page() + 1) * PAGE));
+  /** Cards are requested only for the page on screen. */
+  protected readonly shown = computed(() => this.filtered().slice(this.page() * PAGE, (this.page() + 1) * PAGE));
   protected readonly range = computed(() => {
     const total = this.filtered().length;
-    const from = total ? this.page() * PAGE + 1 : 0;
-    return { from, to: Math.min(total, (this.page() + 1) * PAGE), total, last: (this.page() + 1) * PAGE >= total };
+    return { from: total ? this.page() * PAGE + 1 : 0, to: Math.min(total, (this.page() + 1) * PAGE), total, last: (this.page() + 1) * PAGE >= total };
   });
+  protected readonly filterCount = computed(() => (this.show() !== 'all' ? 1 : 0) + (this.owner() !== 'all' ? 1 : 0));
+  protected readonly activeFilters = computed(() => !!this.query() || this.filterCount() > 0);
 
   protected setQuery(v: string) {
     this.query.set(v);
@@ -117,6 +88,11 @@ export class ReposPage {
     this.page.set(0);
   }
 
+  protected setSort(v: string) {
+    this.sort.set(v as SortKey);
+    this.page.set(0);
+  }
+
   protected clearAll() {
     this.owner.set('all');
     this.query.set('');
@@ -124,17 +100,35 @@ export class ReposPage {
     this.page.set(0);
   }
 
-  protected sortBy(key: SortKey) {
-    this.sort.set(key);
+  protected goPage(n: number) {
+    this.page.set(n);
+    this.grid()?.nativeElement.closest('.scroller')?.scrollTo({ top: 0 });
   }
 
-  protected ariaSort(key: SortKey) {
-    return this.sort() === key ? (key === 'name' ? 'ascending' : 'descending') : 'none';
+  protected toggleFilters() {
+    const open = !this.filtersOpen();
+    this.filtersOpen.set(open);
+    if (open) afterNextRender(() => this.filtersPanel()?.nativeElement.querySelector<HTMLElement>('select')?.focus(), { injector: this.injector });
+  }
+
+  private closeFilters(restoreFocus: boolean) {
+    if (!this.filtersOpen()) return;
+    this.filtersOpen.set(false);
+    if (restoreFocus) this.filtersBtn()?.nativeElement.focus();
+  }
+
+  protected onDocClick(e: MouseEvent) {
+    const t = e.target as Node;
+    if (this.filtersOpen() && !this.filtersPanel()?.nativeElement.contains(t) && !this.filtersBtn()?.nativeElement.contains(t)) this.closeFilters(false);
   }
 
   protected onKey(e: KeyboardEvent) {
     const t = e.target as HTMLElement;
-    if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(t.tagName)) {
+    if (e.key === 'Escape' && this.filtersOpen()) {
+      this.closeFilters(true);
+      return;
+    }
+    if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(t.tagName) && !t.isContentEditable) {
       e.preventDefault();
       this.searchBox()?.nativeElement.focus();
     }

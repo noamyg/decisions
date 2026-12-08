@@ -1,64 +1,82 @@
 import { Injectable, WritableSignal, inject, signal } from '@angular/core';
 import { ApiService, UiError, toUiError } from './api.service';
-import { ScanResult } from './models';
+import { RepoCard, RepoTree } from './models';
 
-export interface ScanState {
+export interface Loaded<T> {
   loading: boolean;
-  result?: ScanResult;
+  data?: T;
   error?: UiError;
 }
 
-/** Caches scans per repo for the session, so moving between pages is instant. */
+/** At most this many card requests at once, so a long repository list doesn't flood the API. */
+const CARD_CONCURRENCY = 4;
+
+/** Caches cards and trees per repository for the session, so moving between pages is instant. */
 @Injectable({ providedIn: 'root' })
 export class RepoStore {
   private readonly api = inject(ApiService);
-  private readonly scans = new Map<string, WritableSignal<ScanState>>();
+  private readonly cards = new Map<string, WritableSignal<Loaded<RepoCard>>>();
+  private readonly trees = new Map<string, WritableSignal<Loaded<RepoTree>>>();
+  private queue: (() => Promise<void>)[] = [];
+  private running = 0;
 
-  /** The repo's scan, starting it on first use. */
-  scan(repo: string) {
-    let s = this.scans.get(repo);
+  /** The repository's landing card, queued on first use. */
+  card(repo: string) {
+    let s = this.cards.get(repo);
     if (!s) {
-      s = signal<ScanState>({ loading: true });
-      this.scans.set(repo, s);
-      this.load(repo, s, false);
+      const sig = signal<Loaded<RepoCard>>({ loading: true });
+      this.cards.set(repo, sig);
+      this.enqueue(() =>
+        this.api
+          .card(repo)
+          .then((data) => sig.set({ loading: false, data }))
+          .catch((e) => sig.set({ loading: false, error: toUiError(e, 'this repository') })),
+      );
+      s = sig;
     }
     return s.asReadonly();
   }
 
-  /** Re-reads the repo from GitHub, keeping the current result on screen meanwhile. */
-  refresh(repo: string) {
-    const s = this.scans.get(repo);
-    if (!s) return this.scan(repo);
-    s.update((v) => ({ ...v, loading: true }));
-    this.load(repo, s, true);
+  /** The project tree, loaded on first use; `refresh` re-reads it from GitHub and keeps the old one on screen meanwhile. */
+  tree(repo: string) {
+    let s = this.trees.get(repo);
+    if (!s) {
+      s = signal<Loaded<RepoTree>>({ loading: true });
+      this.trees.set(repo, s);
+      this.loadTree(repo, s, false);
+    }
     return s.asReadonly();
   }
 
-  private load(repo: string, s: WritableSignal<ScanState>, fresh: boolean) {
+  refreshTree(repo: string) {
+    const s = this.trees.get(repo);
+    if (!s) return this.tree(repo);
+    s.update((v) => ({ ...v, loading: true, error: undefined }));
+    this.loadTree(repo, s, true);
+    this.cards.delete(repo); // the card may have changed too
+    return s.asReadonly();
+  }
+
+  private loadTree(repo: string, s: WritableSignal<Loaded<RepoTree>>, fresh: boolean) {
     this.api
-      .scan(repo, fresh)
-      .then((result) => s.set({ loading: false, result }))
-      .catch((e) => s.set({ loading: false, error: toUiError(e, 'this repository') }));
-  }
-}
-
-export interface PendingChange {
-  to: string;
-  url: string;
-  number: number;
-}
-
-/** Status-change PRs opened in this session: shown at once, before the next scan lists them from GitHub. */
-@Injectable({ providedIn: 'root' })
-export class PendingChanges {
-  private readonly map = signal<Record<string, PendingChange>>({});
-  readonly all = this.map.asReadonly();
-
-  add(repo: string, id: string, change: PendingChange) {
-    this.map.update((m) => ({ ...m, [`${repo}/${id}`]: change }));
+      .tree(repo, fresh)
+      .then((data) => s.set({ loading: false, data }))
+      .catch((e) => s.update((v) => ({ loading: false, data: v.data, error: toUiError(e, 'this repository') })));
   }
 
-  get(repo: string, id: string): PendingChange | undefined {
-    return this.map()[`${repo}/${id}`];
+  private enqueue(job: () => Promise<void>) {
+    this.queue.push(job);
+    this.pump();
+  }
+
+  private pump() {
+    while (this.running < CARD_CONCURRENCY && this.queue.length) {
+      const job = this.queue.shift()!;
+      this.running++;
+      void job().finally(() => {
+        this.running--;
+        this.pump();
+      });
+    }
   }
 }

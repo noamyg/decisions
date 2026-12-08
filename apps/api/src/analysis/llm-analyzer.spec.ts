@@ -1,19 +1,18 @@
-import { parseDecision } from '../decisions/decision-parser.js';
+import type { AnalysedDoc } from './analysis.model.js';
 import { checkHeuristically } from './heuristic-analyzer.js';
 
 const llm = vi.hoisted(() => ({ anthropicKey: 'test-key' as string | undefined, openaiKey: undefined as string | undefined }));
 vi.mock('../config.js', () => ({ config: { llm } }));
 const { checkWithLlm, clearAnalysisCache, findConflictsWithLlm } = await import('./llm-analyzer.js');
 
-const mk = (id: string, title: string, body: string) =>
-  parseDecision(`docs/decisions/${id}-x.md`, `---\nid: "${id}"\ntitle: "${title}"\nstatus: "Decided"\ndate: "2026-11-01"\n---\n${body}`);
+const mk = (path: string, title: string, body: string): AnalysedDoc => ({ path, key: path, title, kind: 'record', facts: [], body, badges: [], refs: [] });
 
-const a = mk('D-001', 'Use Postgres for everything', 'Context: we need joins.\n\n- **Decided:** all data lives in Postgres.');
-const b = mk('D-002', 'Store sessions in Redis', 'Sessions live in Redis, not Postgres.');
-const all = [a, b];
-const base = checkHeuristically(a, all);
+const a = mk('r/1.md', 'Use Postgres for everything', 'Context: we need joins.\n\n- **Decided:** all data lives in Postgres.');
+const b = mk('r/2.md', 'Store sessions in Redis', 'Sessions live in Redis, not Postgres.');
+const others = [b];
+const base = checkHeuristically(a, { paths: new Set(), keys: null, missingFields: [], unknownValues: [] });
 const checks = JSON.stringify({ summary: 'Clear decision; no alternatives listed.', score: 70, practices: [{ practice: 'Rejected alternatives', verdict: 'warn', note: 'No alternatives are listed.' }] });
-const conflicts = JSON.stringify({ conflicts: [{ id: 'D-002', kind: 'contradiction', severity: 'high', reason: 'Sessions are data, and D-002 puts them in Redis.' }] });
+const conflicts = JSON.stringify({ conflicts: [{ item: 1, kind: 'contradiction', severity: 'high', reason: 'Sessions are data, and the other puts them in Redis.' }] });
 
 beforeEach(() => {
   clearAnalysisCache();
@@ -30,7 +29,7 @@ describe('checkWithLlm', () => {
     expect(JSON.stringify(r)).not.toMatch(/claude|haiku|opus|sonnet|anthropic/i);
   });
 
-  it('calls Claude once while the decision is unchanged, and not again when only other decisions change (D-029)', async () => {
+  it('calls Claude once while the document is unchanged (D-029)', async () => {
     const call = vi.fn(async () => checks);
     await Promise.all([checkWithLlm(a, base, call), checkWithLlm(a, base, call)]);
     await checkWithLlm(a, base, call);
@@ -60,26 +59,26 @@ describe('checkWithLlm', () => {
 });
 
 describe('findConflictsWithLlm', () => {
-  it("returns Claude's conflicts with titles from the log", async () => {
-    expect(await findConflictsWithLlm(a, all, vi.fn(async () => conflicts))).toEqual([
-      expect.objectContaining({ id: 'D-002', kind: 'contradiction', title: 'Store sessions in Redis' }),
+  it("returns Claude's conflicts with paths and titles from Lens", async () => {
+    expect(await findConflictsWithLlm(a, others, vi.fn(async () => conflicts))).toEqual([
+      expect.objectContaining({ path: 'r/2.md', kind: 'contradiction', title: 'Store sessions in Redis' }),
     ]);
   });
 
-  it('calls Claude again when another decision in the log changes', async () => {
+  it('calls Claude again when another item changes', async () => {
     const call = vi.fn(async () => conflicts);
-    await findConflictsWithLlm(a, all, call);
-    await findConflictsWithLlm(a, all, call);
+    await findConflictsWithLlm(a, others, call);
+    await findConflictsWithLlm(a, others, call);
     expect(call).toHaveBeenCalledTimes(1);
-    await findConflictsWithLlm(a, [a, { ...b, title: 'Store sessions in Postgres' }], call);
+    await findConflictsWithLlm(a, [{ ...b, title: 'Store sessions in Postgres' }], call);
     expect(call).toHaveBeenCalledTimes(2);
   });
 
   it('returns null on failure or without a key, so the built-in rules answer', async () => {
-    expect(await findConflictsWithLlm(a, all, async () => 'no')).toBeNull();
+    expect(await findConflictsWithLlm(a, others, async () => 'no')).toBeNull();
     llm.anthropicKey = undefined;
     const call = vi.fn(async () => conflicts);
-    expect(await findConflictsWithLlm(a, all, call)).toBeNull();
+    expect(await findConflictsWithLlm(a, others, call)).toBeNull();
     expect(call).not.toHaveBeenCalled();
   });
 });

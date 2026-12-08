@@ -1,0 +1,87 @@
+@if (loading() && !file()) {
+  <div class="skeleton" style="height: 14px; width: 20%"></div>
+  <div class="skeleton" style="height: 28px; width: 60%; margin-top: 12px"></div>
+  <div class="skeleton" style="height: 200px; margin-top: 24px"></div>
+} @else if (error(); as err) {
+  <app-error-note [error]="err" retryLabel="Retry" (retry)="load()" />
+} @else if (file(); as f) {
+  <article [attr.aria-labelledby]="'doc-title'" [class.stale]="loading()">
+    <header class="rec-head">
+      <div class="kind small">{{ kindLabel() }}</div>
+      <h2 id="doc-title" #titleEl tabindex="-1">{{ title() }}</h2>
+      @if (f.item?.subtitle) { <p class="sub">{{ f.item?.subtitle }}</p> }
+      @if (f.item?.badges?.length) { <app-badges [badges]="f.item!.badges" size="lg" /> }
+      <div class="acts">
+        <button class="btn btn-ai" [class.busy]="analysis().state === 'loading'" (click)="analyze()" [disabled]="analysis().state === 'loading'">
+          <app-icon name="sparkles" [size]="18" />
+          @if (analysis().state === 'loading') { Analyzing… } @else { Analyze }
+        </button>
+        @if (canPropose()) { <button #proposeBtn class="btn btn-light" (click)="openPropose('edit', proposeBtn)">Propose changes</button> }
+        <a class="btn btn-ghost" [href]="f.url" target="_blank" rel="noopener"><app-icon name="github" /> Open on GitHub</a>
+      </div>
+      @if (!canPropose()) {
+        <p class="small muted">@if (f.kind.kind === 'undeclared') { LENS.md doesn’t declare this file, so it’s read-only here. } @else { LENS.md keeps this file read-only. }</p>
+      }
+    </header>
+
+    @for (p of f.pending; track p.number) {
+      <div class="note callout mint">Pull request <a [href]="p.url" target="_blank" rel="noopener">#{{ p.number }}</a> is open: {{ p.title }}. Merge it on GitHub to apply it.</div>
+    }
+
+    @if (fields().length || f.item?.relations?.length) {
+      <dl class="fields">
+        @for (x of fields(); track x.name) { <div><dt>{{ x.name }}</dt><dd>{{ x.text }}</dd></div> }
+        @for (r of f.item?.relations ?? []; track r.label) {
+          @if (r.items.length) {
+            <div class="rel"><dt>{{ r.label }}</dt><dd>
+              @for (it of r.items; track it.key; let last = $last) {
+                @if (it.path) { <a [routerLink]="[]" [queryParams]="{ path: it.path }">{{ it.title }}</a> } @else { <span>{{ it.title }} <span class="muted">(not found)</span></span> }@if (!last) {, }
+              }
+            </dd></div>
+          }
+        }
+      </dl>
+    }
+
+    @switch (analysis().state) {
+      @case ('loading') {
+        <div class="analysis-ph card card-ai busy" aria-busy="true">
+          <div class="skeleton" style="height: 16px; width: 30%"></div>
+          <div class="skeleton" style="height: 14px; width: 70%; margin-top: 12px"></div>
+          <div class="skeleton" style="height: 14px; width: 55%; margin-top: 8px"></div>
+        </div>
+      }
+      @case ('done') {
+        @if (analysis(); as a) { @if (a.state === 'done') { <app-analysis-panel [analysis]="a.data" /> } }
+        @if (f.kind.kind === 'item') {
+          @switch (conflicts().state) {
+            @case ('idle') {
+              <div class="more"><button class="btn btn-ai" (click)="findConflicts()"><app-icon name="sparkles" [size]="18" /> Find conflicts</button></div>
+            }
+            @case ('loading') {
+              <div class="more"><button class="btn btn-ai busy" disabled><app-icon name="sparkles" [size]="18" /> Finding conflicts…</button></div>
+              <div class="analysis-ph card card-ai busy" aria-busy="true"><div class="skeleton" style="height: 16px; width: 30%"></div><div class="skeleton" style="height: 14px; width: 60%; margin-top: 12px"></div></div>
+            }
+            @case ('done') {
+              @if (conflicts(); as c) { @if (c.state === 'done') { <app-conflicts-panel [result]="c.data" /> } }
+            }
+            @case ('error') {
+              @if (conflicts(); as c) { @if (c.state === 'error') { <div class="gap"><app-error-note [error]="c.error" retryLabel="Retry" (retry)="findConflicts()" /></div> } }
+            }
+          }
+        }
+      }
+      @case ('error') {
+        @if (analysis(); as a) { @if (a.state === 'error') { <div class="gap"><app-error-note [error]="a.error" retryLabel="Retry analysis" (retry)="analyze()" /></div> } }
+      }
+    }
+
+    @if (f.frontMatter && !f.item) {
+      <details class="fm small"><summary>Front matter</summary><pre class="mono">{{ f.frontMatter }}</pre></details>
+    }
+    <div class="prose md body" [innerHTML]="html()" (click)="onBodyClick($event)"></div>
+    <p class="small path"><span class="mono">{{ f.path }}</span> · {{ f.file.words }} words</p>
+  </article>
+}
+
+<app-propose-sheet [repo]="repo()" [blobBase]="blobBase()" [mdPaths]="mdPaths()" (created)="onProposed($event)" />
