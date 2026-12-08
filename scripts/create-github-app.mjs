@@ -6,11 +6,11 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const name = process.argv[2] ?? "decisions-lens-noamyg";
+const name = process.argv[2] ?? "lens-noamyg";
 const manifest = {
   name,
-  url: "https://decisions.sdlc-experts.com/",
-  hook_attributes: { url: "https://sdlc-experts.github.io/decisions/hooks-unused", active: false },
+  url: "https://lens.sdlc-experts.com/",
+  hook_attributes: { url: "https://sdlc-experts.github.io/lens/hooks-unused", active: false },
   redirect_url: "http://localhost:3999/done",
   callback_urls: ["http://localhost:3000/api/auth/callback"],
   public: false,
@@ -48,8 +48,8 @@ http.createServer(async (req, res) => {
       `GITHUB_PRIVATE_KEY_PATH=secrets/github-app.pem`,
       `SESSION_SECRET=${crypto.randomUUID()}${crypto.randomUUID()}`,
       `PORT=3000`,
-      `FRONTEND_ORIGINS=http://localhost:4200,https://decisions.sdlc-experts.com`,
-      `FRONTEND_URL=https://decisions.sdlc-experts.com/`,
+      `FRONTEND_ORIGINS=http://localhost:4200,https://lens.sdlc-experts.com`,
+      `FRONTEND_URL=https://lens.sdlc-experts.com/`,
       "",
     ].join("\n"));
     res.writeHead(302, { Location: `https://github.com/apps/${app.slug}/installations/new` });

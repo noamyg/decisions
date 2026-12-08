@@ -20,3 +20,8 @@ Context: Noam asked to move the repository from his personal account to the `sdl
 - **GitHub App:** `decisions-lens-noamyg` was already installed on `sdlc-experts` for all repositories, so status PRs on this repo keep working without a new installation.
 - **Unchanged:** the API still acts as noamyg through the env token (D-009), and still lists noamyg's repos and his organizations' repos (D-016).
 - **Consequences:** `https://noamyg.github.io/decisions/` stops working. GitHub redirects the old repo URLs and git remotes, but not project Pages sites. Local clones should point `origin` at `https://github.com/sdlc-experts/decisions.git`.
+
+## Updates
+
+### Repository renamed (2026-12-08)
+The repo is now `sdlc-experts/lens` ([D-031](D-031-the-app-is-renamed-lens.md)).

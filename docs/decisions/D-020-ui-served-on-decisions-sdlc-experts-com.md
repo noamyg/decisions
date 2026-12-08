@@ -26,3 +26,6 @@ Context: Noam asked to add DNS in GoDaddy for `decisions.sdlc-experts.com`. D-01
 
 ### github.io origin removed (2026-12-06)
 The redirect window is over: the github.io origin is no longer allowed by the local API ([D-021](D-021-security-hardening-after-the-secrets-audit.md)).
+
+### Domain renamed (2026-12-08)
+The UI moves to `lens.sdlc-experts.com` and `decisions.sdlc-experts.com` is dropped as an allowed origin ([D-031](D-031-the-app-is-renamed-lens.md)).

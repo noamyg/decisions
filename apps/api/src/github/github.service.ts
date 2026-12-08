@@ -36,7 +36,7 @@ export class GithubService {
       headers: {
         Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28',
-        'User-Agent': 'decisions-lens',
+        'User-Agent': 'lens',
         Authorization: `Bearer ${token}`,
         ...(init.body ? { 'Content-Type': 'application/json' } : {}),
         ...init.headers,
@@ -76,7 +76,7 @@ export class GithubService {
     return orgs;
   }
 
-  /** Accounts whose repos Decisions Lens may show: the owner plus their organizations. */
+  /** Accounts whose repos Lens may show: the owner plus their organizations. */
   async allowedOwners(): Promise<Set<string>> {
     return new Set([config.owner, ...(await this.orgs()).map((o) => o.login)].map((l) => l.toLowerCase()));
   }

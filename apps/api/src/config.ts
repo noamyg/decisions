@@ -41,7 +41,7 @@ export const config = {
           privateKey: readFileSync(resolve(API_DIR, keyPath), 'utf8'),
         }
       : undefined,
-  corsOrigins: (optional('FRONTEND_ORIGINS') ?? 'http://localhost:4200,https://decisions.sdlc-experts.com')
+  corsOrigins: (optional('FRONTEND_ORIGINS') ?? 'http://localhost:4200,https://lens.sdlc-experts.com')
     .split(',')
     .map((s) => s.trim()),
   llm: {

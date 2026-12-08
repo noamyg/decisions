@@ -1,6 +1,6 @@
 <a class="skip" href="#main" (click)="skipToMain($event)">Skip to content</a>
 <header class="site-header ruled bar">
-  <a routerLink="/" class="brand" aria-label="Decisions Lens, all repositories"><app-logo /></a>
+  <a routerLink="/" class="brand" aria-label="Lens, all repositories"><app-logo /></a>
   <span class="spacer"></span>
   @if (apiDown()) {
     <span class="sticker api"><span class="status-dot rose"></span>API offline</span>
@@ -24,7 +24,7 @@
         <button class="btn btn-cta" (click)="ping()">Retry connection</button>
       </div>
       <div class="card ink term" aria-label="Command to run">
-        <div class="term-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="path">~/decisions</span></div>
+        <div class="term-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="path">~/lens</span></div>
         <div class="term-body"><p class="cmd"><span class="ps" aria-hidden="true">$</span>npm run api<span class="cursor" aria-hidden="true"></span></p></div>
       </div>
     </div>

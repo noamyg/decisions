@@ -1,4 +1,4 @@
-# Project rules — Decisions Lens
+# Project rules — Lens
 
 These rules are set by Noam and apply to every session working in this repo.
 
