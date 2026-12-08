@@ -17,6 +17,8 @@ npm run api                       # API on http://localhost:3000
 npm run web                       # optional: UI on http://localhost:4200 (or use the Pages site)
 ```
 
+Locally the UI calls `/api` on its own origin and `ng serve` forwards it to the API, as hosted Lens will (D-043). If the API runs on another port than 3000, start the UI with `LENS_API_PORT` set to that port.
+
 The GitHub App's credentials live in `apps/api/.env` and `apps/api/secrets/` (both git-ignored). They were created with `node scripts/create-github-app.mjs`.
 
 ## Quality gate
