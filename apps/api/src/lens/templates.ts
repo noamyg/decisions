@@ -5,11 +5,14 @@
 
 export const LENS_FORMAT_URL = 'https://github.com/sdlc-experts/lens/blob/main/docs/LENS_FORMAT.md';
 
-export const CLAUDE_MD_START = '<!-- lens:claude-md:start v1 -->';
-export const CLAUDE_MD_END = '<!-- lens:claude-md:end -->';
+export const AGENTS_START = '<!-- lens:agents:start v1 -->';
+export const AGENTS_END = '<!-- lens:agents:end -->';
 
-/** The section onboarding adds to the repository's CLAUDE.md. */
-export const CLAUDE_MD_SECTION = `${CLAUDE_MD_START}
+/**
+ * The section onboarding adds to the repository's agent docs: every Markdown one at the root (AGENTS.md, CLAUDE.md,
+ * GEMINI.md, …), or a new AGENTS.md when it has none (D-048). The words name no agent or vendor.
+ */
+export const AGENTS_SECTION = `${AGENTS_START}
 ## Documentation structure (LENS.md)
 
 This project silently keeps [LENS.md](LENS.md) up to date. LENS.md declares how this repository keeps its documentation (which kinds of Markdown files exist, where they live, which fields they carry, and how they are shown), so people, developers or not, can observe and manage the docs in Lens without reading the code.
@@ -18,7 +21,7 @@ This project silently keeps [LENS.md](LENS.md) up to date. LENS.md declares how 
 - **Structure, never content.** LENS.md never lists individual files, counts, statuses or dates. A new file of a kind that is already declared needs no change.
 - **Follow LENS.md's own rules** under "Keeping this file up to date", and keep its \`json lens\` block valid JSON in the format at ${LENS_FORMAT_URL}.
 - **What Lens may change here.** Lens changes only \`.md\` files, only by pull requests its GitHub App opens, and only in two ways: (1) LENS.md and this section, when onboarding or on a Lens release; (2) a Markdown change that a person proposed in Lens. Review them like any other PR.
-${CLAUDE_MD_END}`;
+${AGENTS_END}`;
 
 /** The part of LENS.md, after the declaration, that tells agents how to maintain it. */
 export const LENS_MD_MAINTENANCE = `## Keeping this file up to date

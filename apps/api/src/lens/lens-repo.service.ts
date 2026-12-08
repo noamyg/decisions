@@ -3,6 +3,7 @@ import { GhRepo, GithubService } from '../github/github.service.js';
 import { codeSpan, inertText } from '../github/safe-text.js';
 import type { AnalysedDoc } from '../analysis/analysis.model.js';
 import type { CheckContext } from '../analysis/heuristic-analyzer.js';
+import { agentDocs } from './agent-files.js';
 import { parseLensMd, type Collection, type LensDeclaration, type LensProblem } from './declaration.js';
 import { buildTree, classify, evaluateWidgets, fileCore, readFrontMatter, resolve, toItem, toText, truthy, type FileKind, type Item, type TreeFolder, type TreeNode, type WidgetResult } from './evaluate.js';
 import { editRights, planProposal, ProposalError, type Change } from './proposal.js';
@@ -28,6 +29,10 @@ export interface Snapshot {
   onboarded: boolean;
   decl: LensDeclaration | null;
   problems: LensProblem[];
+  /** Agent docs of any vendor (D-048). */
+  agentDocs: string[];
+  /** Nothing pushed yet: the repository has no files. */
+  empty: boolean;
 }
 
 export interface RepoFacts {
@@ -44,6 +49,10 @@ export interface RepoFacts {
   valid: boolean;
   problems: LensProblem[];
   truncated: boolean;
+  /** Agent docs of any vendor (AGENTS.md, CLAUDE.md, .cursor/rules/, …): evidence an AI agent works here (D-048). */
+  agentDocs: string[];
+  /** Nothing pushed yet. */
+  empty: boolean;
 }
 
 export interface PendingProposal {
@@ -108,7 +117,8 @@ export class LensRepoService {
       if (decl && !classify(decl, e.path)) continue; // ignored by LENS.md
       md.set(e.path, { sha: e.sha, size: e.size ?? 0 });
     }
-    const snap: Snapshot = { full: repo.full_name, repo, branch, md, truncated, onboarded: !!lensEntry, decl, problems };
+    const blobs = entries.filter((e) => e.type === 'blob').map((e) => e.path);
+    const snap: Snapshot = { full: repo.full_name, repo, branch, md, truncated, onboarded: !!lensEntry, decl, problems, agentDocs: agentDocs(blobs), empty: blobs.length === 0 };
     this.snapshots.set(key, { at: Date.now(), snap });
     return snap;
   }
@@ -128,6 +138,8 @@ export class LensRepoService {
       valid: s.onboarded && !!s.decl,
       problems: s.problems,
       truncated: s.truncated,
+      agentDocs: s.agentDocs,
+      empty: s.empty,
     };
   }
 

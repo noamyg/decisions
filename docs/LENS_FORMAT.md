@@ -157,7 +157,7 @@ run only on a file name, so a hostile LENS.md can't stall the API.
 
 ## 6. Keeping it up to date (the agent contract)
 
-Onboarding writes LENS.md with this section and adds a fixed section to `CLAUDE.md`
+Onboarding writes LENS.md with this section and adds a fixed section to the repository's agent docs: every Markdown one at the root (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, …), or a new `AGENTS.md` when it has none ([D-048](decisions/D-048-agent-docs-are-model-agnostic.md))
 ([D-034](decisions/D-034-lens-changes-a-repository-only-by-two-kinds-of-md-only-pull-request.md)). The text of both
 lives in `apps/api/src/lens/templates.ts`, so every onboarded repo gets the same words and a Lens release
 can update them by PR.

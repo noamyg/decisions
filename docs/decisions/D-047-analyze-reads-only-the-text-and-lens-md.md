@@ -1,8 +1,8 @@
 ---
 id: "D-047"
 title: "Analyze works on any document and reads only its text and LENS.md"
-status: "Proposed"
-status_note: "Claude recommends, Noam decides"
+status: "Decided"
+status_note: null
 date: "2026-12-08"
 stage: null
 supersedes: []
@@ -10,7 +10,7 @@ superseded_by: []
 tags: ["analysis", "lens-md"]
 ---
 
-# D-047 — Analyze on any document · Proposed
+# D-047 — Analyze on any document · Decided
 
 M6 asks that "Analyze works on any document". The old Analyze was built for decision logs:
 - **Checks:** context, rejected alternatives, `D-NNN` references, "Superseded" status.
@@ -42,3 +42,6 @@ That breaks "Lens never assumes the structure of a Markdown file" (D-033), so M6
 
 ## Why
 D-033 and D-034. One Analyze serves every repository. What makes a doc good is judged from the doc itself and from its declaration, never from a layout Lens assumes.
+
+## Updates
+- **2026-12-08:** Noam accepted it.

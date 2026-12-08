@@ -10,7 +10,7 @@
 ## 2. LENS.md
 - A repository is **onboarded** when it has a root `LENS.md`: Markdown for people and agents, plus one `json lens` block that declares the **structure** of its docs (collections, single documents, fields, vocabularies, badges, forms, landing widgets), never the docs themselves. Format: [LENS_FORMAT.md](LENS_FORMAT.md) ([D-035](decisions/D-035-lens-md-format-v1.md)).
 - **Always shown, declared or not:** the repository's facts (name, owner, visibility, last push, Markdown count, onboarded or not) and every Markdown file as a plain document.
-- **Kept up to date silently** by the repository's coding agents, as the fixed CLAUDE.md section tells them ([D-034](decisions/D-034-lens-changes-a-repository-only-by-two-kinds-of-md-only-pull-request.md)).
+- **Kept up to date silently** by the repository's coding agents, as the fixed section in their agent docs tells them, whichever agents they use ([D-048](decisions/D-048-agent-docs-are-model-agnostic.md), [D-034](decisions/D-034-lens-changes-a-repository-only-by-two-kinds-of-md-only-pull-request.md)).
 - An `index` such as `DECISIONS.md` stays. LENS.md declares it ([D-038](decisions/D-038-decisions-md-stays-lens-md-declares-it-as-the-index.md)).
 
 ## 3. Screens
@@ -22,10 +22,10 @@
   - **Open on GitHub.**
   - **Propose changes** ([D-036](decisions/D-036-propose-changes-replaces-change-status.md)): the form the collection declares (for example a status select, locked while a decision is superseded), or the Markdown editor for text documents. Edit, create, rename or move, and delete are supported. A preview shows the exact diff, then the Lens GitHub App opens a pull request. Generated files (`edit: "none"`) can't be changed.
   - **Waiting changes:** an open Lens PR shows on its file and in the tree, also after a reload. It is read from GitHub, nothing is stored ([D-024](decisions/D-024-waiting-status-changes-are-read-from-open-pull-requests.md)).
-- **Onboard:** Lens reads every Markdown file, drafts LENS.md and the CLAUDE.md section, shows them, and opens the PR on the owner's click ([D-034](decisions/D-034-lens-changes-a-repository-only-by-two-kinds-of-md-only-pull-request.md)).
+- **Onboard:** Lens reads every Markdown file, drafts LENS.md and the section for its agent docs (AGENTS.md when it has none, D-048), shows them, and opens the PR on the owner's click ([D-034](decisions/D-034-lens-changes-a-repository-only-by-two-kinds-of-md-only-pull-request.md)).
 
 ## 4. What Lens changes in a repository
-Only `.md` files, only by pull requests its GitHub App opens, and only in two ways: **LENS.md maintenance** (LENS.md plus Lens's marked CLAUDE.md section, on onboarding or a Lens release) and **Propose changes** (a person's edit). Never a direct commit ([D-034](decisions/D-034-lens-changes-a-repository-only-by-two-kinds-of-md-only-pull-request.md)).
+Only `.md` files, only by pull requests its GitHub App opens, and only in two ways: **LENS.md maintenance** (LENS.md plus Lens's marked section in the agent docs, on onboarding or a Lens release) and **Propose changes** (a person's edit). Never a direct commit ([D-034](decisions/D-034-lens-changes-a-repository-only-by-two-kinds-of-md-only-pull-request.md)).
 
 ## 5. Failure handling
 - **API not reachable:** a banner explains it, with a Retry button.

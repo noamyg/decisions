@@ -27,6 +27,10 @@ export interface RepoFacts {
   valid: boolean;
   problems: LensProblem[];
   truncated: boolean;
+  /** Agent docs of any vendor (AGENTS.md, CLAUDE.md, .cursor/rules/, …): evidence an AI agent works here (D-048). */
+  agentDocs: string[];
+  /** Nothing pushed yet. */
+  empty: boolean;
 }
 
 export interface Project {

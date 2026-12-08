@@ -45,9 +45,15 @@
     <div class="notice-wrap"><app-error-note [error]="err" retryLabel="Retry" (retry)="refresh()" /></div>
   }
 } @else if (data(); as d) {
-  @if (!d.repo.onboarded) {
+  @if (!d.repo.onboarded && d.repo.empty) {
+    <div class="banner callout" [class.hide-narrow]="!!selectedFile()"><b>Empty repository.</b> Nothing has been pushed yet, so there is nothing to show.</div>
+  } @else if (!d.repo.onboarded && !d.repo.agentDocs.length) {
+    <div class="banner callout" [class.hide-narrow]="!!selectedFile()">
+      <b>No agent docs here.</b> Lens found no AGENTS.md, CLAUDE.md, Cursor rules or any other agent’s instructions, so this repository doesn’t look AI-managed. Its Markdown is shown read-only.
+    </div>
+  } @else if (!d.repo.onboarded) {
     <div class="banner callout lilac-soft" [class.focus]="onboard()" [class.hide-narrow]="!!selectedFile()">
-      <b>No LENS.md yet.</b> Lens shows every Markdown file here, read-only. A LENS.md at the root declares which files are what and what people may change.
+      <b>Ready to onboard.</b> Agents work here (<span class="mono">{{ d.repo.agentDocs.slice(0, 3).join(', ') }}</span>), but there is no LENS.md yet, so every Markdown file shows read-only. A LENS.md at the root declares which files are what and what people may change.
       Onboarding, which writes it for you as a pull request, is not built yet; until then you can write one by hand with the <a [href]="formatUrl" target="_blank" rel="noopener">LENS.md format</a>.
     </div>
   } @else if (!d.repo.valid) {

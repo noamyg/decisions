@@ -21,3 +21,6 @@ Noam: Lens "is capable of performing 2 changes in the child repo … This projec
 - **Only `.md` files.** The API refuses any other path, and any path outside the repository, before it builds a commit. This is enforced in code and covered by tests (M5, M7).
 - **Upkeep is the repo's agents' job.** Between Lens's own PRs, the repo's coding agents keep LENS.md in step, as the CLAUDE.md section tells them. Lens shows drift (files no declaration matches) and can offer a maintenance PR.
 - **Development** never opens PRs on other people's repositories; tests use made-up declarations, and no repository's LENS.md is kept in this repo. Lens onboards itself through the site once it is up (Noam, 2026-12-08), like any other repository.
+
+## Updates
+- **2026-12-08 (D-048):** the marked section lives in the repository's agent docs, not only CLAUDE.md: every Markdown agent doc at the root (AGENTS.md, CLAUDE.md, GEMINI.md, …), or a new AGENTS.md when there is none. The markers become `<!-- lens:agents:start v1 -->` and `<!-- lens:agents:end -->`. Agents of every vendor keep LENS.md in step.
