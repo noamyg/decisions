@@ -9,7 +9,7 @@ import { Analysis } from '../../core/models';
     <section class="panel card card-ai enter-fade" aria-labelledby="an-title">
       @if (a.gist) {
         <div class="gist callout lilac-soft">
-          <h3 class="gist-label">What this decision does</h3>
+          <h3 class="gist-label">What this says</h3>
           <p>{{ a.gist }}</p>
           <p class="gist-by small">{{ a.gistBy === 'rules' ? 'Picked from the text by built-in rules' : 'Written by AI' }}</p>
         </div>

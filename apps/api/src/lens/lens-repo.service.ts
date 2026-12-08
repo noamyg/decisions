@@ -1,14 +1,18 @@
 import { ForbiddenException, HttpException, Injectable, NotFoundException } from '@nestjs/common';
 import { GhRepo, GithubService } from '../github/github.service.js';
 import { codeSpan, inertText } from '../github/safe-text.js';
-import { parseLensMd, type LensDeclaration, type LensProblem } from './declaration.js';
-import { buildTree, classify, evaluateWidgets, fileCore, readFrontMatter, resolve, toItem, toText, type FileKind, type Item, type TreeFolder, type TreeNode, type WidgetResult } from './evaluate.js';
+import type { AnalysedDoc } from '../analysis/analysis.model.js';
+import type { CheckContext } from '../analysis/heuristic-analyzer.js';
+import { parseLensMd, type Collection, type LensDeclaration, type LensProblem } from './declaration.js';
+import { buildTree, classify, evaluateWidgets, fileCore, readFrontMatter, resolve, toItem, toText, truthy, type FileKind, type Item, type TreeFolder, type TreeNode, type WidgetResult } from './evaluate.js';
 import { editRights, planProposal, ProposalError, type Change } from './proposal.js';
 
 export const LENS_MD = 'LENS.md';
 const SNAPSHOT_MS = 60_000;
 const BLOB_CACHE_MAX = 5000;
 const MAX_PENDING_PRS = 20;
+/** A leading front-matter block on any Markdown file. */
+const LEADING_BLOCK = /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/;
 
 interface TreeEntry { path: string; type: string; sha: string; size?: number }
 interface DirBlobs { repository: { object: { entries: { path: string; oid: string; object: { text: string | null } | null }[] } | null } | null }
@@ -223,7 +227,10 @@ export class LensRepoService {
     const text = (await this.readBlobs(s.full, s.branch, new Map([[path, f.sha]]))).get(path) ?? '';
     const kind: FileKind = s.decl ? classify(s.decl, path)! : { kind: 'undeclared' };
     const rights = editRights(s.decl, path);
-    const body = rights.collection ? readFrontMatter(text, rights.collection.frontMatter).body : text;
+    // A leading --- block is metadata on any Markdown file (GitHub shows it as a table, not text). For an item the
+    // collection's mode reads it; for any other file it is set apart as is, never parsed.
+    const body = rights.collection ? readFrontMatter(text, rights.collection.frontMatter).body : text.replace(LEADING_BLOCK, '');
+    const frontMatter = text.length > body.length ? text.slice(0, text.length - body.length) : null;
     const headings = [...body.matchAll(/^(#{1,6})\s+(.+)$/gm)].slice(0, 200).map((m) => ({ level: m[1].length, text: m[2].trim() }));
     const file = {
       ...fileCore(path, f.size),
@@ -232,13 +239,14 @@ export class LensRepoService {
       headings,
     };
 
-    let item: (Item & { relations: { label: string; items: { key: string; path: string | null; title: string }[] }[] }) | null = null;
+    let item: (Item & { relations: { field: string; label: string; items: { key: string; path: string | null; title: string }[] }[] }) | null = null;
     let form: { field: string; control: string; value: unknown; options: { name: string; label: string; color: string }[] | null; locked: boolean; lockedBy: string | null }[] | null = null;
     if (rights.collection && s.decl) {
       const c = rights.collection;
       const all = c.relations?.length ? await this.items(s, new Set([c.id])) : [];
       const base = toItem(s.decl, c, path, text);
       const relations = (c.relations ?? []).map((r) => ({
+        field: r.field,
         label: r.label,
         items: ([] as string[]).concat((base.fields[r.field] as string[] | null) ?? []).map((key) => {
           const hit = all.find((i) => i.key === key);
@@ -266,12 +274,66 @@ export class LensRepoService {
       sha: f.sha,
       url: `${s.repo.html_url}/blob/${encodeURIComponent(s.branch)}/${path.split('/').map(encodeURIComponent).join('/')}`,
       kind,
+      /** What LENS.md calls this file: its collection's label, its document label or role, or null when undeclared. */
+      kindLabel: rights.collection ? rights.collection.label : kind.kind === 'document' ? (kind.label ?? kind.role ?? null) : null,
       text,
+      /** The text without front matter, for reading. */
+      body,
+      /** The leading --- block, verbatim, or null. */
+      frontMatter,
       file,
       item,
       edit: { text: rights.text, form },
       pending,
     };
+  }
+
+  /**
+   * What Analyze reads (D-029): one document as LENS.md describes it, and for an item every item of its
+   * collection, so checks can resolve declared refs and "Find conflicts" can compare. Nothing else is assumed.
+   */
+  async analysisInput(full: string, path: string): Promise<{ doc: AnalysedDoc; ctx: CheckContext; peers: AnalysedDoc[] | null }> {
+    await this.requireAccess(full);
+    const s = await this.snapshot(full);
+    if (!s.md.has(path)) throw new NotFoundException(`${path} is not a Markdown file Lens shows in this repository`);
+    const decl = s.decl;
+    const c = editRights(decl, path).collection;
+    const paths = c && decl ? [...s.md.keys()].filter((p) => { const k = classify(decl, p); return k?.kind === 'item' && k.collection === c.id; }) : [path];
+    const texts = await this.readBlobs(s.full, s.branch, new Map(paths.map((p) => [p, s.md.get(p)!.sha])));
+    const docs = paths.map((p) => this.toDoc(s, p, texts.get(p) ?? '', c));
+    const doc = docs.find((d) => d.path === path)!;
+    const ctx: CheckContext = { paths: new Set(s.md.keys()), keys: null, missingFields: [], unknownValues: [] };
+    if (c && decl) {
+      ctx.keys = new Set(docs.flatMap((d) => (d.key ? [d.key] : [])));
+      const { fields } = toItem(decl, c, path, texts.get(path) ?? '');
+      for (const [name, f] of Object.entries(c.fields)) {
+        const v = fields[name];
+        if (!truthy(v)) ctx.missingFields.push(name);
+        else if (f.vocabulary && typeof v === 'object' && v && 'name' in v && !Object.hasOwn(decl.vocabularies[f.vocabulary] ?? {}, v.name)) ctx.unknownValues.push(`${name}: ${v.name}`);
+      }
+    }
+    return { doc, ctx, peers: c ? docs : null };
+  }
+
+  private toDoc(s: Snapshot, path: string, text: string, c: Collection | null): AnalysedDoc {
+    const heading = (body: string) => body.match(/^#\s+(.+)$/m)?.[1].trim() ?? path.split('/').pop()!;
+    if (c && s.decl) {
+      const it = toItem(s.decl, c, path, text);
+      const { body } = readFrontMatter(text, c.frontMatter);
+      return {
+        path,
+        key: it.key,
+        title: it.title,
+        kind: c.item ?? c.label,
+        facts: Object.entries(it.fields).filter(([, v]) => truthy(v)).slice(0, 20).map(([k, v]) => `${k}: ${toText(v).slice(0, 200)}`),
+        body,
+        badges: it.badges,
+        refs: Object.entries(c.fields).filter(([, f]) => f.type === 'refs').flatMap(([n]) => ([] as string[]).concat((it.fields[n] as string[] | null) ?? [])),
+      };
+    }
+    const k = s.decl ? classify(s.decl, path) : null;
+    const kind = k?.kind === 'document' ? (k.label ?? k.role ?? 'document') : 'document';
+    return { path, key: null, title: heading(text), kind, facts: [], body: text, badges: [], refs: [] };
   }
 
   /**
@@ -306,7 +368,20 @@ export class LensRepoService {
    * "Propose changes" (D-036): one commit on a new `lens/` branch and a pull request, both by the GitHub App.
    * The branch is created only after the commit exists, so a failure leaves nothing half-written.
    */
-  async propose(full: string, input: { title?: unknown; description?: unknown; changes?: unknown }, proposedBy: string | null) {
+  /**
+   * The exact commit a proposal would make, without writing anything: every file before and after, after the same
+   * checks as a real proposal. "Propose changes" shows it as the diff to review (D-036).
+   */
+  async preview(full: string, input: { changes?: unknown }) {
+    const { s, plan, texts } = await this.plan(full, input);
+    const before = (p: string) => (s.md.has(p) ? (texts.get(p) ?? '') : null);
+    return {
+      summary: plan.summary,
+      files: [...plan.upserts.map((f) => ({ path: f.path, before: before(f.path), after: f.content })), ...plan.deletes.map((p) => ({ path: p, before: before(p), after: null }))],
+    };
+  }
+
+  private async plan(full: string, input: { changes?: unknown }) {
     const a = await this.requireAccess(full);
     const s = await this.snapshot(full, true);
     const changes = (Array.isArray(input?.changes) ? input.changes : []) as Change[];
@@ -324,7 +399,11 @@ export class LensRepoService {
       if (e instanceof ProposalError) throw new HttpException({ statusCode: e.status, message: e.message }, e.status);
       throw e;
     }
+    return { a, s, plan, texts };
+  }
 
+  async propose(full: string, input: { title?: unknown; description?: unknown; changes?: unknown }, proposedBy: string | null) {
+    const { a, s, plan } = await this.plan(full, input);
     const token = await this.gh.installationToken(a.installation!);
     const req = <T>(path: string, init?: RequestInit) => this.gh.request<T>(path, init, token);
     const head = await req<{ object: { sha: string } }>(`/repos/${s.full}/git/ref/heads/${encodeURIComponent(s.branch)}`);

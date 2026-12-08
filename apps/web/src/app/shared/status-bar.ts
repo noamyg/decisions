@@ -1,22 +1,26 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, viewChild } from '@angular/core';
-import { STATUSES } from '../core/models';
-import { statusMeta } from '../core/status';
+import { Color } from '../core/models';
 
 let nextId = 0;
 
+export interface Segment {
+  label: string;
+  color: Color;
+  count: number;
+  hint?: string | null;
+}
+
 /**
- * A segmented bar of status counts. Static: data, not decoration.
- * With [details]="true" the numbers stay out of the layout and show in a tooltip on hover or keyboard
- * focus. The tooltip is a popover in the browser's top layer, so table overflow and row-link overlays
- * can't clip or cover it.
+ * The `distribution` widget: a segmented bar of counts (the design system's .seg-bar). Data, not decoration.
+ * The numbers show in a tooltip on hover or keyboard focus. The tooltip is a popover in the browser's top
+ * layer, so card overflow can't clip it.
  */
 @Component({
   selector: 'app-status-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[class.has-details]': 'details()',
-    '[attr.tabindex]': 'details() ? 0 : null',
-    '[attr.aria-describedby]': 'details() ? tipId : null',
+    tabindex: '0',
+    '[attr.aria-describedby]': 'tipId',
     '(mouseenter)': 'show()',
     '(mouseleave)': 'hide()',
     '(focus)': 'show()',
@@ -25,60 +29,50 @@ let nextId = 0;
   },
   template: `
     <div class="seg-bar" role="img" [attr.aria-label]="label()">
-      @for (s of segments(); track s.status) {
-        <span class="seg" [style.flex-grow]="s.count" [style.background]="s.color"></span>
+      @for (s of shown(); track s.label) {
+        <span [style.flex-grow]="s.count" [style.--dot]="'var(--' + s.color + ')'"></span>
       }
     </div>
-    @if (details()) {
-      <div #tip class="tip popover" popover="manual" role="tooltip" [id]="tipId">
-        <ul>
-          @for (s of segments(); track s.status) {
-            <li><span class="status-dot" [style.background]="s.color"></span><span class="name">{{ s.status }}</span><span class="n">{{ s.count }}</span></li>
-          }
-        </ul>
-        <div class="total"><span>Total</span><span class="n">{{ total() }}</span></div>
-      </div>
-    }`,
+    <div #tip class="tip popover" popover="manual" role="tooltip" [id]="tipId">
+      <ul>
+        @for (s of shown(); track s.label) {
+          <li [attr.title]="s.hint || null"><span class="status-dot" [style.--dot]="'var(--' + s.color + ')'"></span><span class="name">{{ s.label }}</span><span class="n">{{ s.count }}</span></li>
+        }
+      </ul>
+      <div class="total"><span>Total</span><span class="n">{{ total() }}</span></div>
+    </div>`,
   styles: `
-    :host { display: block; }
-    /* A taller hit area than the 12px bar, and above the row's full-width link overlay. */
-    :host(.has-details) { position: relative; z-index: 1; padding: 8px 0; cursor: default; border-radius: var(--radius-sm); }
-    :host(.has-details:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+    :host { display: block; position: relative; padding: 8px 0; cursor: default; border-radius: var(--radius-sm); }
+    :host(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
     .tip { position: fixed; inset: auto; margin: 0; min-width: 176px; font-size: var(--text-xs); line-height: 1.4; text-align: left; }
     ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
     li, .total { display: flex; align-items: center; gap: 8px; }
     .name { flex: 1; color: var(--muted); }
     .n { font-variant-numeric: tabular-nums; font-weight: 600; margin-left: auto; }
-    .total { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--hairline); color: var(--muted); }
+    .total { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hairline); color: var(--muted); }
   `,
 })
 export class StatusBar {
-  readonly counts = input.required<Record<string, number>>();
-  /** Show the per-status numbers in a hover/focus tooltip. */
-  readonly details = input(false);
+  readonly segments = input.required<Segment[]>();
 
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly tipId = `status-bar-tip-${nextId++}`;
   private readonly tip = viewChild<ElementRef<HTMLElement>>('tip');
 
-  protected readonly segments = computed(() => {
-    const c = this.counts();
-    const order = [...STATUSES, ...Object.keys(c).filter((k) => !(STATUSES as readonly string[]).includes(k))];
-    return order.filter((s) => c[s]).map((s) => ({ status: s, count: c[s], color: statusMeta(s).color }));
-  });
-  protected readonly total = computed(() => this.segments().reduce((n, s) => n + s.count, 0));
-  protected readonly label = computed(() => this.segments().map((s) => `${s.count} ${s.status}`).join(', '));
+  protected readonly shown = computed(() => this.segments().filter((s) => s.count > 0));
+  protected readonly total = computed(() => this.shown().reduce((n, s) => n + s.count, 0));
+  protected readonly label = computed(() => this.shown().map((s) => `${s.count} ${s.label}`).join(', '));
 
   protected show() {
     const tip = this.tip()?.nativeElement;
     if (!tip || tip.matches(':popover-open')) return;
     tip.showPopover();
-    // Place it under the bar, right-aligned with it, and flip above when there is no room below.
+    // Under the bar, left-aligned with it; flip above when there is no room below.
     const bar = this.el.nativeElement.getBoundingClientRect();
     const box = tip.getBoundingClientRect();
     const below = bar.bottom + 6;
     const top = below + box.height > window.innerHeight - 8 ? bar.top - box.height - 6 : below;
-    const left = Math.min(Math.max(8, bar.right - box.width), window.innerWidth - box.width - 8);
+    const left = Math.min(Math.max(8, bar.left), window.innerWidth - box.width - 8);
     tip.style.top = `${Math.round(top)}px`;
     tip.style.left = `${Math.round(left)}px`;
   }
@@ -87,10 +81,4 @@ export class StatusBar {
     const tip = this.tip()?.nativeElement;
     if (tip?.matches(':popover-open')) tip.hidePopover();
   }
-}
-
-export function countByStatus(items: { status: string }[]): Record<string, number> {
-  const out: Record<string, number> = {};
-  for (const i of items) out[i.status] = (out[i.status] ?? 0) + 1;
-  return out;
 }

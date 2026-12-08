@@ -1,140 +1,101 @@
-<header class="page-head" [class.has-selection]="!!id()">
-  <nav class="crumbs small" aria-label="Breadcrumb"><a routerLink="/">Repositories</a> <span aria-hidden="true">/</span> <span>{{ owner() }}</span> <span aria-hidden="true">/</span> <span>{{ repo() }}</span></nav>
+<header class="page-head" [class.has-selection]="!!selectedFile()">
+  <nav class="crumbs small" aria-label="Breadcrumb">
+    <a routerLink="/">Repositories</a> <span aria-hidden="true">/</span> <span>{{ owner() }}</span> <span aria-hidden="true">/</span>
+    @if (crumbs().length) {
+      <a [routerLink]="['/r', owner(), repo()]">{{ repo() }}</a>
+      @for (c of crumbs(); track $index; let last = $last) {
+        <span aria-hidden="true">/</span> <span [attr.aria-current]="last ? 'page' : null" [class.cur]="last">{{ c }}</span>
+      }
+    } @else {
+      <span aria-current="page" class="cur">{{ repo() }}</span>
+    }
+  </nav>
   <div class="head-row">
     <div>
-      <h1>{{ repo() }}</h1>
-      @if (summary()) { <p class="lede">{{ summary() }}</p> }
+      <h1>{{ data()?.project?.name || repo() }}</h1>
+      @if (data(); as d) {
+        <p class="lede">{{ d.project?.summary || d.repo.description || '' }} <span class="facts">{{ d.repo.markdownCount }} Markdown {{ d.repo.markdownCount === 1 ? 'file' : 'files' }} on {{ d.repo.defaultBranch }}.</span></p>
+      }
     </div>
-    <button class="btn btn-light" (click)="refresh()" [disabled]="scan().loading">
-      @if (scan().loading && result()) { <span class="spinner"></span> Refreshing } @else { Refresh from GitHub }
+    <button class="btn btn-light" (click)="refresh()" [disabled]="state().loading">
+      @if (state().loading && data()) { <span class="spinner"></span> Refreshing } @else { Refresh from GitHub }
     </button>
   </div>
 </header>
 
-@if (scan().loading && !result()) {
+@if (state().loading && !data()) {
   <div class="split">
     <div class="list-pane card flush">
       <div class="tools"><div class="skeleton" style="height: 44px"></div></div>
       @for (i of [1, 2, 3, 4, 5, 6, 7]; track i) {
-        <div class="row-ph"><div class="skeleton" style="height: 12px; width: 30%"></div><div class="skeleton" style="height: 14px; width: 85%; margin-top: 8px"></div></div>
+        <div class="row-ph"><div class="skeleton" style="height: 14px; width: 70%"></div></div>
       }
     </div>
     <div class="detail-pane card"><div class="skeleton" style="height: 24px; width: 45%"></div><div class="skeleton" style="height: 160px; margin-top: 24px"></div></div>
   </div>
-} @else if (scan().error; as err) {
-  <div class="notice-wrap"><app-error-note [error]="err" retryLabel="Retry scan" (retry)="refresh()" /></div>
-} @else if (result(); as r) {
-  @if (r.state === 'no-access') {
+} @else if (state().error && !data()) {
+  @let err = state().error!;
+  @if (card().data?.access === false) {
     <div class="notice card">
       <h2>The GitHub App can’t read this repository yet</h2>
-      <p class="muted">Grant the Lens app access to {{ full() }} (for an organization, an org owner installs it) so its decision log shows up here. Then refresh this page.</p>
-      @if (r.installUrl) { <a class="btn btn-cta" [href]="r.installUrl" target="_blank" rel="noopener">Grant app access</a> }
-    </div>
-  } @else if (r.state === 'empty') {
-    <div class="notice card">
-      <h2>No decision log in this repository</h2>
-      <p class="muted">A log is one Markdown file per decision, like <span class="mono">docs/decisions/D-001-use-postgres.md</span>. Add the first one and every later decision gets a status, history and links here.</p>
-      <a class="btn btn-cta" [href]="'https://github.com/' + r.repo + '/new/' + r.branch + '?filename=docs/decisions/D-001-first-decision.md'" target="_blank" rel="noopener">Create the first decision on GitHub</a>
+      <p>Install the Lens app on {{ full() }} (for an organization, an org owner installs it). Then refresh this page.</p>
+      @if (card().data?.installUrl) { <a class="btn btn-cta" [href]="card().data!.installUrl" target="_blank" rel="noopener">Grant app access</a> }
     </div>
   } @else {
-    <div class="split" [class.has-selection]="!!id()">
-      <aside class="list-pane card flush" aria-label="Decisions">
-        <div class="tools">
-          <div class="tool-row">
-            <div class="grow">
-              <label class="field-label" for="dec-search">Search</label>
-              <div class="search">
-                <app-icon name="search" />
-                <input #searchBox id="dec-search" class="input" type="search" placeholder="Search by ID or words" [value]="query()" (input)="query.set($any($event.target).value)" />
-              </div>
-            </div>
-            <div class="filters-wrap">
-              <button #filtersBtn class="btn btn-light" (click)="toggleFilters()" [attr.aria-expanded]="filtersOpen()" aria-controls="filters-panel">
-                <app-icon name="filter" /> Filters @if (activeFilterCount()) { <span class="badge">{{ activeFilterCount() }}</span> }
-              </button>
-              @if (filtersOpen()) {
-                <div #filtersPanel id="filters-panel" class="popover" role="group" aria-label="Filter decisions" animate.enter="enter-fade" animate.leave="leave-fade">
-                  <fieldset>
-                    <legend>Status</legend>
-                    @for (o of statusOptions(); track o.status) {
-                      <label class="check"><input type="checkbox" [checked]="statusFilter().has(o.status)" (change)="toggle('status', o.status)" /><span class="status-dot" [style.background]="o.color"></span>{{ o.status }}<span class="n">{{ o.count }}</span></label>
-                    }
-                  </fieldset>
-                  @if (tagOptions().length) {
-                    <fieldset>
-                      <legend>Tags</legend>
-                      <div class="tag-grid">
-                        @for (t of tagOptions(); track t[0]) {
-                          <label class="check"><input type="checkbox" [checked]="tagFilter().has(t[0])" (change)="toggle('tag', t[0])" /><span class="t">{{ t[0] }}</span><span class="n">{{ t[1] }}</span></label>
-                        }
-                      </div>
-                    </fieldset>
-                  }
-                </div>
-              }
-            </div>
-          </div>
-          @if (activeFilterCount() || query()) {
-            <div class="chips">
-              @if (query()) { <button class="chip" (click)="query.set('')">Search: {{ query() }} <span class="x" aria-hidden="true">×</span></button> }
-              @for (s of statusFilter(); track s) { <button class="chip" (click)="toggle('status', s)">Status: {{ s }} <span class="x" aria-hidden="true">×</span></button> }
-              @for (t of tagFilter(); track t) { <button class="chip" (click)="toggle('tag', t)">Tag: {{ t }} <span class="x" aria-hidden="true">×</span></button> }
-              <button class="link" (click)="clearFilters()">Clear all</button>
-            </div>
-          }
-          <div class="small list-count" aria-live="polite">{{ filtered().length }} of {{ all().length }} · {{ ranked() ? 'best match first' : 'newest first' }}</div>
-        </div>
-
-        <nav class="dlist" #list aria-label="Decision list">
-          @for (d of filtered(); track d.id) {
-            <a class="row" [routerLink]="['/r/' + full(), d.id]" [class.active]="d.id === id()" [attr.aria-current]="d.id === id() ? 'true' : null" [attr.data-id]="d.id">
-              <div class="row-top">
-                <span class="mono id">{{ d.id }}</span>
-                <span class="spacer"></span>
-                <app-status-pill [status]="d.status" />
-              </div>
-              <div class="row-title" [class.dim]="d.status === 'Superseded' || d.status === 'Withdrawn'">@for (p of titleParts(d); track $index) {@if (p.hit) {<mark>{{ p.text }}</mark>} @else {{{ p.text }}}}</div>
-              @if (snippetParts(d); as sn) {
-                <div class="row-snippet">@for (p of sn; track $index) {@if (p.hit) {<mark>{{ p.text }}</mark>} @else {{{ p.text }}}}</div>
-              }
-              <div class="row-meta small">
-                @if (d.date) { <span>{{ d.date }}</span> }
-                @if (d.supersededBy.length) { <span>Superseded by {{ d.supersededBy.join(', ') }}</span> }
-                @if (pendingTo().get(d.id); as to) { <span class="waiting">PR open: → {{ to }}</span> }
-              </div>
-            </a>
-          } @empty {
-            @if (!hiddenMentions()) {
-              <div class="empty">
-                @if (query().trim()) {
-                  <h2>No decisions match “{{ query().trim() }}”</h2>
-                  <p class="muted">Every word must match. Try fewer words, the start of a word, or a decision ID such as D-111.</p>
-                  <button class="btn btn-cta" (click)="clearFilters()">Clear search and filters</button>
-                } @else {
-                  <h2>No decisions match these filters</h2>
-                  <p class="muted">Clear the filters to see all {{ all().length }} decisions again.</p>
-                  <button class="btn btn-cta" (click)="clearFilters()">Clear all filters</button>
-                }
-              </div>
-            }
-          }
-          @if (hiddenMentions(); as n) {
-            <button class="mentions" (click)="showMentions.set(true)">
-              {{ filtered().length ? 'Also mentioned in' : 'No decision has this ID, but it is mentioned in' }} {{ n }} {{ n === 1 ? 'other decision' : 'other decisions' }} · <span class="link">Show</span>
-            </button>
-          }
-        </nav>
-        <div class="keys small"><span class="kbd">↑</span><span class="kbd">↓</span> move · <span class="kbd">Enter</span> read · <span class="kbd">Esc</span> close · <span class="kbd">/</span> search</div>
-      </aside>
-
-      <section class="detail-pane card" #detail aria-label="Decision detail">
-        @if (selected(); as d) {
-          <a class="back link" [routerLink]="['/r/' + full()]">← Back to decisions</a>
-          <app-decision-detail [decision]="d" [all]="all()" [repo]="full()" [result]="r" />
-        } @else {
-          <app-repo-overview [decisions]="all()" [repo]="full()" [counts]="counts()" />
-        }
-      </section>
+    <div class="notice-wrap"><app-error-note [error]="err" retryLabel="Retry" (retry)="refresh()" /></div>
+  }
+} @else if (data(); as d) {
+  @if (!d.repo.onboarded) {
+    <div class="banner callout lilac-soft" [class.focus]="onboard()" [class.hide-narrow]="!!selectedFile()">
+      <b>No LENS.md yet.</b> Lens shows every Markdown file here, read-only. A LENS.md at the root declares which files are what and what people may change.
+      Onboarding, which writes it for you as a pull request, is not built yet; until then you can write one by hand with the <a [href]="formatUrl" target="_blank" rel="noopener">LENS.md format</a>.
+    </div>
+  } @else if (!d.repo.valid) {
+    <div class="banner callout danger" role="alert" [class.hide-narrow]="!!selectedFile()">
+      <b>LENS.md has {{ d.repo.problems.length }} {{ d.repo.problems.length === 1 ? 'problem' : 'problems' }},</b> so Lens shows the files without it:
+      <ul class="problems">@for (p of d.repo.problems.slice(0, 8); track $index) { <li><span class="mono">{{ p.path }}</span> {{ p.message }}</li> }</ul>
     </div>
   }
+  @if (d.repo.truncated) { <p class="banner small warn">GitHub cut this repository’s file list short, so some files may be missing.</p> }
+
+  <div class="split" [class.has-selection]="!!selectedFile()">
+    <aside class="list-pane card flush" aria-label="Project files">
+      <div class="tools">
+        <div class="tool-row">
+          <div class="grow">
+            <label class="field-label" for="tree-search">Find a file</label>
+            <div class="search">
+              <app-icon name="search" />
+              <input #searchBox id="tree-search" class="input" type="search" placeholder="Title, key or path" [value]="query()" (input)="query.set($any($event.target).value)" />
+            </div>
+          </div>
+          @if (canCreate()) { <button #newBtn class="btn btn-light" (click)="newFile(newBtn)">Add file</button> }
+        </div>
+        @if (d.pending.length) {
+          <p class="small waiting">{{ d.pending.length }} Lens pull {{ d.pending.length === 1 ? 'request is' : 'requests are' }} waiting to be merged.</p>
+        }
+      </div>
+      <app-project-tree class="tree" [tree]="d.tree" [selected]="selectedFile()" [query]="query()" (enter)="focusDoc()" (clearQuery)="query.set('')" />
+      <div class="keys small"><span class="kbd">↑</span><span class="kbd">↓</span> select · <span class="kbd">←</span><span class="kbd">→</span> folders · <span class="kbd">Enter</span> read · <span class="kbd">/</span> find · <span class="kbd">Esc</span> close</div>
+    </aside>
+
+    <section class="detail-pane card" aria-label="Document">
+      @if (selectedFile(); as p) {
+        <a class="back link" [routerLink]="[]" [queryParams]="{ path: null }">← Back to files</a>
+        <app-doc-view [repo]="full()" [path]="p" [blobBase]="blobBase()" [mdPaths]="mdPaths()" (proposed)="onProposed()" />
+      } @else {
+        @if (path()) {
+          <div class="callout">Lens doesn’t show <span class="mono">{{ path() }}</span> in this repository. Pick a file from the tree.</div>
+        }
+        <div class="overview">
+          <h2>Overview</h2>
+          @if (card().data?.widgets?.length) {
+            <app-widgets class="ov-widgets" [widgets]="card().data!.widgets" [link]="['/r', owner(), repo()]" />
+          }
+          <p class="muted small">Pick a document from the tree to read it, analyze it, or propose a change.</p>
+        </div>
+      }
+    </section>
+  </div>
+  <app-propose-sheet [repo]="full()" [blobBase]="blobBase()" [mdPaths]="mdPaths()" (created)="onCreated($event)" />
 }

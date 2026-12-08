@@ -20,7 +20,8 @@ export type Change =
   | { op: 'create'; path: string; text: string }
   | { op: 'rename'; path: string; to: string; text?: string; baseSha: string }
   | { op: 'delete'; path: string; baseSha: string }
-  | { op: 'fields'; path: string; values: Record<string, unknown>; baseSha: string };
+  /** Form values; `body`, when given, also replaces the text after the front matter (one change per file). */
+  | { op: 'fields'; path: string; values: Record<string, unknown>; baseSha: string; body?: string };
 
 /** The repository's Markdown files as they are now: path → blob SHA and text. */
 export interface RepoFiles {
@@ -139,8 +140,13 @@ export function planProposal(decl: LensDeclaration | null, files: RepoFiles, cha
         if (!rights.form || !rights.collection || !decl) throw new ProposalError(`LENS.md declares no form for ${path}`, 403);
         const before = current(path, ch.baseSha);
         const { content, index } = applyFields(decl, rights.collection, path, before, ch.values, files);
-        out.upserts.push({ path, content });
-        out.summary.push(`Change ${Object.keys(ch.values ?? {}).join(', ')} of ${path}`);
+        let next = content;
+        if (ch.body !== undefined) {
+          mayWriteText(path, 'edit');
+          next = frontMatterBlock(content) + text(ch.body);
+        }
+        out.upserts.push({ path, content: next });
+        out.summary.push(`Change ${Object.keys(ch.values ?? {}).join(', ')}${ch.body !== undefined ? ' and the text' : ''} of ${path}`);
         if (index) {
           touch(index.path);
           out.upserts.push(index);

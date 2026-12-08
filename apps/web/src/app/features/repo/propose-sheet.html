@@ -1,0 +1,153 @@
+<dialog #dialog class="sheet wide" [class.closing]="closing()" (click)="onBackdrop($event)" (cancel)="onCancel($event)" aria-labelledby="ps-title">
+  <div class="sheet-panel">
+    <div class="sheet-head">
+      <h2 id="ps-title">{{ heading() }}</h2>
+      <button class="btn btn-ghost" (click)="close()" [disabled]="busy()">Close</button>
+    </div>
+
+    @switch (step()) {
+      @case ('done') {
+        @if (pr(); as p) {
+          <div class="sheet-body">
+            <div class="callout mint"><b>Pull request #{{ p.number }} is open.</b> The GitHub App opened it on <span class="mono">{{ p.branch }}</span>. Nothing changes until someone merges it on GitHub.</div>
+            <ul class="files">@for (f of p.files; track f) { <li class="mono">{{ f }}</li> }</ul>
+          </div>
+          <div class="sheet-foot">
+            <button class="btn btn-light" (click)="close()">Close</button>
+            <a class="btn btn-cta" [href]="p.url" target="_blank" rel="noopener">Open pull request on GitHub</a>
+          </div>
+        }
+      }
+
+      @case ('review') {
+        <div class="sheet-body">
+          <p class="lead-in"><span class="gate-tag">✓ Human gate</span>This is the exact change. It opens as a pull request, and nothing changes until it is merged.</p>
+          <div class="pr-fields">
+            <div>
+              <label class="field-label" for="ps-pr-title">Pull request title</label>
+              <input id="ps-pr-title" class="input" maxlength="100" [value]="title()" (input)="title.set($any($event.target).value)" />
+            </div>
+            <div>
+              <label class="field-label" for="ps-pr-desc">Why (optional)</label>
+              <textarea id="ps-pr-desc" class="input area" maxlength="1000" rows="2" placeholder="What this change is for, for whoever reviews it" [value]="description()" (input)="description.set($any($event.target).value)"></textarea>
+            </div>
+          </div>
+          @for (d of diffs(); track d.path) {
+            <section class="diff" [attr.aria-label]="'Changes to ' + d.path">
+              <div class="file"><span class="mono">{{ d.path }}</span><span class="tag">{{ d.state === 'new' ? 'New file' : d.state === 'deleted' ? 'Deleted' : '' }}</span><span class="stats mono"><span class="plus">+{{ d.stats.add }}</span> <span class="minus">−{{ d.stats.del }}</span></span></div>
+              <div class="lines mono">
+                @for (l of d.lines; track $index) {
+                  @if (l.kind === 'gap') { <div class="ln gap">⋯ {{ l.text }}</div> }
+                  @else { <div class="ln" [class]="'ln ' + l.kind"><span class="no">{{ l.kind === 'add' ? '' : l.a }}</span><span class="no">{{ l.kind === 'del' ? '' : l.b }}</span><span class="sg" aria-hidden="true">{{ l.kind === 'add' ? '+' : l.kind === 'del' ? '−' : ' ' }}</span><span class="sr-only">{{ l.kind === 'add' ? 'added' : l.kind === 'del' ? 'removed' : '' }}</span><span class="tx">{{ l.text }}</span></div> }
+                }
+              </div>
+            </section>
+          }
+          @if (error(); as err) { <div class="gap"><app-error-note [error]="err" /></div> }
+        </div>
+        <div class="sheet-foot">
+          <button class="btn btn-light" (click)="back()" [disabled]="busy()">Return to editing</button>
+          <button class="btn btn-cta" (click)="submit()" [disabled]="busy()">
+            @if (busy()) { <span class="spinner"></span> Opening pull request } @else if (mode() === 'delete') { Open pull request to delete {{ file()?.file?.name }} } @else { Open pull request }
+          </button>
+        </div>
+      }
+
+      @default {
+        <div class="sheet-body compose">
+          @if (restored()) {
+            <div class="callout lilac-soft draft" role="status">Your unsent changes to this file are back. <button class="btn btn-ghost btn-sm" (click)="discardDraft()">Discard changes</button></div>
+          }
+          @if (mode() !== 'create' && canText()) {
+            <div class="modes" role="radiogroup" aria-label="Kind of change">
+              @for (m of [['edit', 'Edit'], ['move', 'Move or rename'], ['delete', 'Delete']]; track m[0]) {
+                <label class="mode" [class.on]="mode() === m[0]"><input type="radio" name="ps-mode" [value]="m[0]" [checked]="mode() === m[0]" (change)="setMode($any(m[0]))" />{{ m[1] }}</label>
+              }
+            </div>
+          }
+
+          @switch (mode()) {
+            @case ('edit') {
+              @if (form().length) {
+                <fieldset class="form">
+                  <legend class="field-label">Fields</legend>
+                  @for (c of form(); track c.field) {
+                    <div class="ctl">
+                      <label class="field-label" [for]="'ps-f-' + c.field">{{ c.field }}</label>
+                      @switch (c.control) {
+                        @case ('select') {
+                          <select class="select" [id]="'ps-f-' + c.field" [disabled]="c.locked" [value]="textValue(c.field)" (change)="setValue(c.field, $any($event.target).value)">
+                            @for (o of c.options ?? []; track o.name) { <option [value]="o.name">{{ o.label }}</option> }
+                          </select>
+                        }
+                        @case ('date') {
+                          <input class="input" type="date" [id]="'ps-f-' + c.field" [disabled]="c.locked" [value]="textValue(c.field)" (input)="setValue(c.field, $any($event.target).value)" />
+                        }
+                        @case ('list') {
+                          <input class="input" [id]="'ps-f-' + c.field" [disabled]="c.locked" placeholder="Comma-separated" [value]="listText(c.field)" (change)="setList(c.field, $any($event.target).value)" />
+                        }
+                        @default {
+                          <input class="input" [id]="'ps-f-' + c.field" [disabled]="c.locked" [value]="textValue(c.field)" (input)="setValue(c.field, $any($event.target).value)" />
+                        }
+                      }
+                      @if (optionHint(c); as h) { <p class="hint small">{{ h }}</p> }
+                    </div>
+                  }
+                </fieldset>
+              }
+              @if (canText()) {
+                <div class="text-head">
+                  <span class="field-label">Text</span>
+                  <div class="seg" role="radiogroup" aria-label="Editor view">
+                    <label [class.on]="!showPreview()"><input type="radio" name="ps-view" [checked]="!showPreview()" (change)="showPreview.set(false)" />Write</label>
+                    <label [class.on]="showPreview()"><input type="radio" name="ps-view" [checked]="showPreview()" (change)="showPreview.set(true)" />Preview</label>
+                  </div>
+                </div>
+                @if (showPreview()) {
+                  <div class="prose md preview" [innerHTML]="previewHtml()"></div>
+                } @else {
+                  @for (k of [editorKey()]; track k) { <app-md-editor class="editor" [value]="body()" label="the text" (valueChange)="body.set($event)" /> }
+                }
+              } @else if (!form().length) {
+                <p class="muted">LENS.md doesn’t let people change this file.</p>
+              }
+            }
+            @case ('move') {
+              <label class="field-label" for="ps-to">New path</label>
+              <input id="ps-to" class="input mono" [value]="target()" (input)="target.set($any($event.target).value)" spellcheck="false" />
+              <p class="hint small">A Markdown path in this repository. LENS.md must let people create files there.</p>
+            }
+            @case ('delete') {
+              <div class="callout danger">The pull request deletes <span class="mono">{{ file()?.path }}</span>. It stays in git history, and nothing changes until the pull request is merged.</div>
+            }
+            @case ('create') {
+              <label class="field-label" for="ps-new">Path</label>
+              <input id="ps-new" class="input mono" [value]="target()" (input)="target.set($any($event.target).value)" spellcheck="false" />
+              <p class="hint small">A Markdown path in this repository, where LENS.md lets people create files.</p>
+              <div class="text-head">
+                <span class="field-label">Text</span>
+                <div class="seg" role="radiogroup" aria-label="Editor view">
+                  <label [class.on]="!showPreview()"><input type="radio" name="ps-view2" [checked]="!showPreview()" (change)="showPreview.set(false)" />Write</label>
+                  <label [class.on]="showPreview()"><input type="radio" name="ps-view2" [checked]="showPreview()" (change)="showPreview.set(true)" />Preview</label>
+                </div>
+              </div>
+              @if (showPreview()) {
+                <div class="prose md preview" [innerHTML]="previewHtml()"></div>
+              } @else {
+                <app-md-editor class="editor" [value]="newText()" label="the new file" (valueChange)="newText.set($event)" />
+              }
+            }
+          }
+          @if (error(); as err) { <div class="gap"><app-error-note [error]="err" /></div> }
+        </div>
+        <div class="sheet-foot">
+          @if (tried() && !changes()) { <span class="small foot-note" role="status">{{ mode() === 'create' ? 'Enter a path for the new file to continue.' : mode() === 'move' ? 'Enter a different path to continue.' : 'Change a field or the text to continue.' }}</span> }
+          <button class="btn btn-light" (click)="close()" [disabled]="busy()">Cancel</button>
+          <button class="btn btn-cta" (click)="review()" [disabled]="busy()">
+            @if (busy()) { <span class="spinner"></span> Checking } @else { Review changes }
+          </button>
+        </div>
+      }
+    }
+  </div>
+</dialog>

@@ -1,0 +1,32 @@
+:host { display: block; }
+article.stale { opacity: 0.6; transition: opacity var(--t-1) var(--ease-out); }
+.kind { color: var(--muted); }
+h2 { margin-top: 8px; line-height: 1.1; max-width: 32ch; }
+h2:focus-visible { outline-offset: 4px; }
+.sub { margin: 8px 0 0; color: var(--muted); font-size: var(--text-sm); }
+app-badges { margin-top: 12px; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.rec-head > p.small { margin: 8px 0 0; }
+
+/* Notes are .callout from the design system; mint marks a pull request waiting on a person. */
+.note { margin-top: 16px; max-width: 72ch; }
+
+/* Declared fields: a compact definition list. */
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px 24px; margin: 20px 0 0; font-size: var(--text-sm); }
+.fields > div { min-width: 0; }
+.fields .rel { grid-column: 1 / -1; }
+dt { font-size: var(--text-xs); color: var(--muted); }
+dd { margin: 4px 0 0; color: var(--ink); overflow-wrap: anywhere; }
+dd a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+dd a:hover { text-decoration-color: var(--tangerine); }
+
+.analysis-ph { margin-top: 24px; }
+.gap { margin-top: 16px; }
+.more { margin-top: 24px; }
+.body { margin-top: 24px; padding-top: 24px; border-top: var(--line); }
+/* Metadata of a file no collection reads: shown verbatim, folded away. */
+.fm { margin-top: 24px; color: var(--muted); }
+.fm summary { cursor: pointer; min-height: var(--hit); display: flex; align-items: center; }
+.fm pre { margin: 0; padding: 12px 16px; border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--paper); white-space: pre-wrap; overflow-wrap: anywhere; }
+.fm + .body { margin-top: 16px; }
+.path { margin-top: 32px; color: var(--muted); }

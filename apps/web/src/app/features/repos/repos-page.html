@@ -1,7 +1,7 @@
 <header class="page-head">
   <div>
     <h1>Repositories</h1>
-    <p class="lede">Decision logs found in {{ list()?.repos?.length ?? '…' }} repositories across your account and {{ owners().length > 1 ? owners().length - 1 : 0 }} {{ owners().length === 2 ? 'organization' : 'organizations' }}. Open one to read its decisions, follow what replaced what, and propose status changes.</p>
+    <p class="lede">The docs of {{ list()?.repos?.length ?? '…' }} repositories across your account and {{ owners().length > 1 ? owners().length - 1 : 0 }} {{ owners().length === 2 ? 'organization' : 'organizations' }}. Each card shows what that repository’s LENS.md declares.</p>
   </div>
   <button class="btn btn-light" (click)="load()">Refresh list</button>
 </header>
@@ -14,106 +14,82 @@
       <input #searchBox id="repo-search" class="input" type="search" placeholder="Search repositories by name" [value]="query()" (input)="setQuery($any($event.target).value)" />
     </div>
   </div>
-  <div class="field">
-    <label class="field-label" for="repo-owner">Account</label>
-    <select id="repo-owner" class="select" [value]="owner()" (change)="setOwner($any($event.target).value)">
-      <option value="all">All accounts</option>
-      @for (o of owners(); track o.login) { <option [value]="o.login">{{ o.login }}{{ o.type === 'org' ? ' (organization)' : '' }}</option> }
-    </select>
+  <!-- One Filters control (page-patterns #1): every filter dimension lives in its panel; active ones show as chips. -->
+  <div class="filters-wrap">
+    <button #filtersBtn class="btn btn-light" (click)="toggleFilters()" [attr.aria-expanded]="filtersOpen()" aria-controls="repo-filters">
+      <app-icon name="filter" /> Filters @if (filterCount()) { <span class="badge">{{ filterCount() }}</span> }
+    </button>
+    @if (filtersOpen()) {
+      <div #filtersPanel id="repo-filters" class="popover panel" role="group" aria-label="Filter repositories" animate.enter="enter-fade" animate.leave="leave-fade">
+        <div class="field">
+          <label class="field-label" for="repo-owner">Account</label>
+          <select id="repo-owner" class="select" [value]="owner()" (change)="setOwner($any($event.target).value)">
+            <option value="all">All accounts</option>
+            @for (o of owners(); track o.login) { <option [value]="o.login">{{ o.login }}{{ o.type === 'org' ? ' (organization)' : '' }}</option> }
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="repo-show">Show</label>
+          <select id="repo-show" class="select" [value]="show()" (change)="setShow($any($event.target).value)">
+            <option value="all">All repositories</option>
+            <option value="access">Lens can read</option>
+            <option value="no-access">App not installed</option>
+          </select>
+        </div>
+      </div>
+    }
   </div>
   <div class="field">
-    <label class="field-label" for="repo-show">Show</label>
-    <select id="repo-show" class="select" [value]="show()" (change)="setShow($any($event.target).value)">
-      <option value="all">All repositories</option>
-      <option value="logs">With a decision log</option>
-      <option value="none">Without a decision log</option>
-      <option value="no-access">No app access</option>
+    <label class="field-label" for="repo-sort">Sort</label>
+    <select id="repo-sort" class="select" [value]="sort()" (change)="setSort($any($event.target).value)">
+      <option value="pushed">Last push</option>
+      <option value="name">Name</option>
     </select>
   </div>
-  <span class="status-line small" aria-live="polite">@if (scanning()) { <span class="spinner"></span> Scanning repositories } <span class="kbd">/</span> to search</span>
+  <span class="status-line small"><span class="kbd">/</span> to search</span>
 </div>
-@if (query() || show() !== 'all' || owner() !== 'all') {
+@if (activeFilters()) {
   <div class="active-filters">
     @if (owner() !== 'all') { <button class="chip" (click)="setOwner('all')">Account: {{ owner() }} <span class="x" aria-hidden="true">×</span><span class="sr-only">Remove</span></button> }
     @if (query()) { <button class="chip" (click)="setQuery('')">Search: {{ query() }} <span class="x" aria-hidden="true">×</span><span class="sr-only">Remove</span></button> }
-    @if (show() !== 'all') { <button class="chip" (click)="setShow('all')">Show: {{ show() === 'logs' ? 'with a decision log' : show() === 'none' ? 'without a decision log' : 'no app access' }} <span class="x" aria-hidden="true">×</span><span class="sr-only">Remove</span></button> }
+    @if (show() !== 'all') { <button class="chip" (click)="setShow('all')">Show: {{ show() === 'access' ? 'Lens can read' : 'app not installed' }} <span class="x" aria-hidden="true">×</span><span class="sr-only">Remove</span></button> }
     <button class="link" (click)="clearAll()">Clear all</button>
   </div>
 }
 
-<section class="frame card flush" aria-label="Repositories">
+<section class="scroller" aria-label="Repositories">
   @if (error(); as err) {
-    <div class="pad"><app-error-note [error]="err" retryLabel="Retry loading repositories" (retry)="load()" /></div>
+    <app-error-note [error]="err" retryLabel="Retry loading repositories" (retry)="load()" />
+  } @else if (!list()) {
+    <div class="grid">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="card ph"><div class="skeleton" style="height: 18px; width: 50%"></div><div class="skeleton" style="height: 12px; width: 90%"></div><div class="skeleton" style="height: 12px; width: 100%; margin-top: 24px"></div></div>
+      }
+    </div>
   } @else {
-    <div class="scroll">
-      <table class="table">
-        <thead>
-          <tr>
-            <th scope="col" [attr.aria-sort]="ariaSort('name')"><button class="th" (click)="sortBy('name')">Repository @if (sort() === 'name') { <span aria-hidden="true">↑</span> }</button></th>
-            <th scope="col" class="num" [attr.aria-sort]="ariaSort('decisions')"><button class="th" (click)="sortBy('decisions')">Decisions @if (sort() === 'decisions') { <span aria-hidden="true">↓</span> }</button></th>
-            <th scope="col">Latest decision</th>
-            <th scope="col" [attr.aria-sort]="ariaSort('pushed')"><button class="th" (click)="sortBy('pushed')">Last push @if (sort() === 'pushed') { <span aria-hidden="true">↓</span> }</button></th>
-            <th scope="col"><span class="sr-only">Open</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          @if (!list()) {
-            @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-              <tr class="ph"><td><div class="skeleton" style="height: 16px; width: 140px"></div><div class="skeleton" style="height: 12px; width: 220px; margin-top: 8px"></div></td><td><div class="skeleton" style="height: 16px; width: 48px; margin-left: auto"></div></td><td></td><td></td><td></td></tr>
-            }
+    <p class="count small" aria-live="polite">{{ filtered().length }} {{ filtered().length === 1 ? 'repository' : 'repositories' }}</p>
+    <div class="grid" #grid>
+      @for (r of shown(); track r.fullName) {
+        <app-repo-card [repo]="r" [showOwner]="r.owner !== me()" [installUrl]="list()?.installUrl ?? null" />
+      } @empty {
+        <div class="empty card">
+          @if (owner() !== 'all' && !query() && show() === 'all') {
+            <h2>No repositories you can access in {{ owner() }}</h2>
+            <p>GitHub shows no repositories for you in this organization. Ask an org owner to add you, or create one there.</p>
           } @else {
-            @for (r of pageRows(); track r.repo.fullName) {
-              <tr>
-                <td class="name-cell">
-                  <a class="row-link" [routerLink]="['/r', r.repo.owner, r.repo.name]">@if (r.repo.owner !== me()) {<span class="owner">{{ r.repo.owner }} / </span>}<span class="nm">{{ r.repo.name }}</span></a>
-                  <div class="sub">
-                    <span class="vis"><app-icon [name]="r.repo.private ? 'lock' : 'globe'" [size]="12" />{{ r.repo.private ? 'Private' : 'Public' }}</span>
-                    @if (r.repo.description) { <span class="desc">{{ r.repo.description }}</span> }
-                  </div>
-                </td>
-                <td class="num">
-                  @if (!r.repo.appAccess) {
-                    <span class="state warn">No app access</span>
-                  } @else if (r.scan?.loading) {
-                    <div class="skeleton" style="height: 16px; width: 48px; margin-left: auto"></div>
-                  } @else if (r.scan?.error) {
-                    <span class="state warn">Scan failed</span>
-                  } @else if (r.decisions.length) {
-                    <app-status-bar [counts]="r.counts" [details]="true" />
-                  } @else {
-                    <span class="state">No log</span>
-                  }
-                </td>
-                <td class="muted">{{ r.latest || '—' }}</td>
-                <td class="muted">{{ r.pushed }}</td>
-                <td class="chev"><app-icon name="chevron" /></td>
-              </tr>
-            } @empty {
-              <tr class="none">
-                <td colspan="5">
-                  <div class="empty">
-                    @if (owner() !== 'all' && !query() && show() === 'all') {
-                      <h2>No repositories you can access in {{ owner() }}</h2>
-                      <p class="muted">GitHub shows no repositories for you in this organization. Ask an org owner to add you, or create one there.</p>
-                    } @else {
-                      <h2>No repositories match these filters</h2>
-                      <p class="muted">Clear the search and filters to see all {{ list()?.repos?.length }} repositories again.</p>
-                    }
-                    <button class="btn btn-cta" (click)="clearAll()">Clear all filters</button>
-                  </div>
-                </td>
-              </tr>
-            }
+            <h2>No repositories match these filters</h2>
+            <p>Clear the search and filters to see all {{ list()?.repos?.length }} repositories again.</p>
           }
-        </tbody>
-      </table>
+          <button class="btn btn-cta" (click)="clearAll()">Clear all filters</button>
+        </div>
+      }
     </div>
-    <div class="pager">
-      <span class="muted">Showing {{ range().from }}–{{ range().to }} of {{ range().total }}</span>
+    <nav class="pager" aria-label="Pages">
+      <span class="small muted">Showing {{ range().from }}–{{ range().to }} of {{ range().total }}</span>
       <div class="pager-btns">
-        <button class="btn btn-light" [disabled]="page() === 0" (click)="page.set(page() - 1)">Previous page</button>
-        <button class="btn btn-light" [disabled]="range().last" (click)="page.set(page() + 1)">Next page</button>
+        <button class="btn btn-light" [disabled]="page() === 0" (click)="goPage(page() - 1)">Previous page</button>
+        <button class="btn btn-light" [disabled]="range().last" (click)="goPage(page() + 1)">Next page</button>
       </div>
-    </div>
+    </nav>
   }
 </section>

@@ -26,6 +26,7 @@ const LENS = `# LENS.md\n\n\`\`\`json lens\n${JSON.stringify({
 const FILES: Record<string, string> = {
   'LENS.md': LENS,
   'README.md': '# Sample\n\nHello world.\n',
+  'NOTE.md': '---\nowner: someone\n---\n# Note\n\nText.\n',
   'docs/decisions/D-001-a.md': '---\nid: "D-001"\ntitle: "First"\nstatus: "Decided"\n---\n# D-001\n',
   'docs/decisions/D-002-b.md': '---\nid: "D-002"\ntitle: "Second"\nstatus: "Proposed"\n---\n# D-002\n',
   'drafts/x.md': '# ignored\n',
@@ -87,7 +88,7 @@ describe('LensRepoService (against a fake GitHub)', () => {
   it('paints the card from LENS.md and reads each folder once', async () => {
     const { gh, calls } = fakeGithub();
     const card = await new LensRepoService(gh).card('acme/docs');
-    expect(card.repo).toMatchObject({ fullName: 'acme/docs', markdownCount: 4, onboarded: true, valid: true });
+    expect(card.repo).toMatchObject({ fullName: 'acme/docs', markdownCount: 5, onboarded: true, valid: true });
     expect(card.widgets).toEqual([{ type: 'distribution', label: 'Decisions', total: 2, segments: [expect.objectContaining({ name: 'Decided', count: 1 }), expect.objectContaining({ name: 'Proposed', count: 1 })] }]);
     expect(calls.filter((c) => c.path.startsWith('graphql')).map((c) => c.path)).toEqual(['graphql main:', 'graphql main:docs/decisions']);
   });
@@ -95,7 +96,7 @@ describe('LensRepoService (against a fake GitHub)', () => {
   it('gives a repository without LENS.md the always-available view: facts, every file undeclared, nothing editable', async () => {
     const { gh } = fakeGithub({ noLens: true });
     const s = new LensRepoService(gh);
-    expect(await s.card('acme/docs')).toMatchObject({ access: true, project: null, widgets: [], repo: { onboarded: false, valid: false, markdownCount: 4 } });
+    expect(await s.card('acme/docs')).toMatchObject({ access: true, project: null, widgets: [], repo: { onboarded: false, valid: false, markdownCount: 5 } });
     const kinds = new Set(JSON.stringify((await s.tree('acme/docs')).tree).match(/"kind":"\w+"/g));
     expect([...kinds]).toEqual(['"kind":"undeclared"']);
     expect((await s.file('acme/docs', 'README.md')).edit).toEqual({ text: false, form: null });
@@ -129,6 +130,14 @@ describe('LensRepoService (against a fake GitHub)', () => {
     await expect(s.file('acme/docs', 'drafts/x.md')).rejects.toMatchObject({ status: 404 });
   });
 
+  // Regression: a leading --- block on a file no collection reads was shown as two rules and raw lines.
+  it('sets a leading front-matter block apart on any file, verbatim', async () => {
+    const f = await new LensRepoService(fakeGithub().gh).file('acme/docs', 'NOTE.md');
+    expect(f.frontMatter).toBe('---\nowner: someone\n---\n');
+    expect(f.body).toBe('# Note\n\nText.\n');
+    expect(f.text).toBe(f.frontMatter! + f.body);
+  });
+
   it('opens the PR as the App: commit first, then the lens/ branch, then the PR', async () => {
     const { gh, calls } = fakeGithub();
     const res = await new LensRepoService(gh).propose(
@@ -152,5 +161,36 @@ describe('LensRepoService (against a fake GitHub)', () => {
     const { gh, calls } = fakeGithub();
     await expect(new LensRepoService(gh).propose('acme/docs', { changes: [{ op: 'create', path: 'src/x.ts', text: 'x' }] }, null)).rejects.toMatchObject({ status: 403 });
     expect(calls.filter((c) => c.method === 'POST' && !c.path.startsWith('graphql'))).toEqual([]);
+  });
+
+  it('previews the exact commit, before and after per file, and writes nothing', async () => {
+    const { gh, calls } = fakeGithub();
+    const p = 'docs/decisions/D-002-b.md';
+    const r = await new LensRepoService(gh).preview('acme/docs', {
+      changes: [
+        { op: 'fields', path: p, values: { status: 'Decided' }, baseSha: `sha-${p}`, body: '# D-002, rewritten\n' },
+        { op: 'create', path: 'NOTES.md', text: '# Notes\n' },
+        { op: 'delete', path: 'README.md', baseSha: 'sha-README.md' },
+      ],
+    });
+    expect(r.files).toEqual([
+      { path: p, before: FILES[p], after: '---\nid: "D-002"\ntitle: "Second"\nstatus: "Decided"\n---\n# D-002, rewritten\n' },
+      { path: 'NOTES.md', before: null, after: '# Notes\n' },
+      { path: 'README.md', before: FILES['README.md'], after: null },
+    ]);
+    expect(calls.filter((c) => c.method === 'POST' && !c.path.startsWith('graphql'))).toEqual([]);
+  });
+
+  it('gives Analyze the document as LENS.md describes it, with its collection to compare against', async () => {
+    const { gh } = fakeGithub();
+    const s = new LensRepoService(gh);
+    const item = await s.analysisInput('acme/docs', 'docs/decisions/D-001-a.md');
+    expect(item.doc).toMatchObject({ key: 'D-001', title: 'D-001 — First', kind: 'Decisions', body: '# D-001\n', badges: [{ text: 'Decided', color: 'mint' }] });
+    expect(item.doc.facts).toContain('status: Decided');
+    expect(item.peers?.map((d) => d.path)).toEqual(['docs/decisions/D-001-a.md', 'docs/decisions/D-002-b.md']);
+    expect(item.ctx.keys).toEqual(new Set(['D-001', 'D-002']));
+    const doc = await s.analysisInput('acme/docs', 'README.md');
+    expect(doc).toMatchObject({ doc: { kind: 'guide', title: 'Sample', key: null }, peers: null, ctx: { keys: null } });
+    await expect(s.analysisInput('acme/docs', 'drafts/x.md')).rejects.toMatchObject({ status: 404 });
   });
 });
