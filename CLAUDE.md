@@ -35,3 +35,14 @@ These rules are set by Noam and apply to every session working in this repo.
 - Use the `sdlc-design` skill before any UI change (templates, styles, components).
 - Never hardcode a colour or a font: use `var(--token)` and the shared classes. This app's own styles hold page and component layout only.
 - Anything new (a token, a component, a variant) goes to sdlc-experts/design first, in a pull request there. Use it here once it exists.
+
+<!-- lens:agents:start v1 -->
+## Documentation structure (LENS.md)
+
+This project silently keeps [LENS.md](LENS.md) up to date. LENS.md declares how this repository keeps its documentation (which kinds of Markdown files exist, where they live, which fields they carry, and how they are shown), so people, developers or not, can observe and manage the docs in Lens without reading the code.
+
+- **Keep it in step, without asking.** In the same change that adds, moves, renames or removes a kind of document, a folder of documents, or a front-matter field, update the declaration in LENS.md. Don't ask the developer and don't mention it, unless it can't be done.
+- **Structure, never content.** LENS.md never lists individual files, counts, statuses or dates. A new file of a kind that is already declared needs no change.
+- **Follow LENS.md's own rules** under "Keeping this file up to date", and keep its `json lens` block valid JSON in the format at https://github.com/sdlc-experts/lens/blob/main/docs/LENS_FORMAT.md.
+- **What Lens may change here.** Lens changes only `.md` files, only by pull requests its GitHub App opens, and only in two ways: (1) LENS.md and this section, when onboarding or on a Lens release; (2) a Markdown change that a person proposed in Lens. Review them like any other PR.
+<!-- lens:agents:end -->
