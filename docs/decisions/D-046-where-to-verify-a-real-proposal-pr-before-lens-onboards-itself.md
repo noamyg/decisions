@@ -1,7 +1,7 @@
 ---
 id: "D-046"
 title: "Verify a real proposal PR on this repo with a temporary LENS.md, removed before M7"
-status: "Decided"
+status: "Open"
 status_note: null
 date: "2026-12-08"
 stage: null
@@ -19,7 +19,7 @@ Options considered:
 2. **A sandbox repository** owned by Noam, for example `sdlc-experts/lens-sandbox`, with a small LENS.md and the App installed.
 3. **A temporary LENS.md on this repo,** removed after the check.
 
-Claude recommended option 2.
+Claude recommended option 2. (UI check)
 
 ## Decision (2026-12-08)
 
