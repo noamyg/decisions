@@ -33,7 +33,7 @@ const FILES: Record<string, string> = {
 };
 
 /** A fake GitHub: one repository, the App installed, one waiting Lens PR, and a record of every call. */
-function fakeGithub(opts: { installed?: boolean; noLens?: boolean } = {}) {
+function fakeGithub(opts: { installed?: boolean; noLens?: boolean; empty?: boolean } = {}) {
   const names = Object.keys(FILES).filter((p) => !(opts.noLens && p === 'LENS.md'));
   const calls: { path: string; method: string; body?: unknown; token?: string }[] = [];
   const gh = {
@@ -45,7 +45,8 @@ function fakeGithub(opts: { installed?: boolean; noLens?: boolean } = {}) {
     async request(path: string, init: RequestInit = {}, token?: string) {
       calls.push({ path, method: init.method ?? 'GET', body: init.body ? JSON.parse(init.body as string) : undefined, token });
       if (path === '/repos/acme/docs') return { name: 'docs', full_name: 'acme/docs', private: true, description: null, default_branch: 'main', pushed_at: '2026-12-01T00:00:00Z', html_url: 'https://github.com/acme/docs', owner: { login: 'acme' } };
-      if (path.startsWith('/repos/acme/docs/git/trees/main')) return { truncated: false, tree: [...names.map((p) => ({ path: p, type: 'blob', sha: `sha-${p}`, size: FILES[p].length })), { path: 'src/main.ts', type: 'blob', sha: 's', size: 1 }] };
+      if (path.startsWith('/repos/acme/docs/git/trees/main') && opts.empty) throw new HttpException('Git Repository is empty.', 409);
+      if (path.startsWith('/repos/acme/docs/git/trees/main')) return { truncated: false, tree: [...names.map((p) => ({ path: p, type: 'blob', sha: `sha-${p}`, size: FILES[p].length })), { path: 'src/main.ts', type: 'blob', sha: 's', size: 1 }, { path: '.cursor/rules/style.mdc', type: 'blob', sha: 'c', size: 1 }] };
       if (path.endsWith('/git/ref/heads/main')) return { object: { sha: 'head' } };
       if (path.endsWith('/git/commits/head')) return { tree: { sha: 'base-tree' } };
       if (path.endsWith('/git/trees')) return { sha: 'new-tree' };
@@ -100,6 +101,13 @@ describe('LensRepoService (against a fake GitHub)', () => {
     const kinds = new Set(JSON.stringify((await s.tree('acme/docs')).tree).match(/"kind":"\w+"/g));
     expect([...kinds]).toEqual(['"kind":"undeclared"']);
     expect((await s.file('acme/docs', 'README.md')).edit).toEqual({ text: false, form: null });
+  });
+
+  it('reports agent docs of any vendor, and an empty repository (D-048)', async () => {
+    const card = await new LensRepoService(fakeGithub({ noLens: true }).gh).card('acme/docs');
+    expect(card.repo).toMatchObject({ onboarded: false, empty: false, agentDocs: ['.cursor/rules/'] });
+    const empty = await new LensRepoService(fakeGithub({ empty: true }).gh).card('acme/docs');
+    expect(empty.repo).toMatchObject({ onboarded: false, empty: true, agentDocs: [], markdownCount: 0 });
   });
 
   it('shows no data at all when the App is not installed', async () => {

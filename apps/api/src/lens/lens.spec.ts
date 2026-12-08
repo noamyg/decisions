@@ -1,6 +1,6 @@
 import { parseLensMd, validateDeclaration, type LensDeclaration } from './declaration.js';
 import { buildTree, classify, evaluateWidgets, globToRegExp, readFrontMatter, resolve, resolveText, sortItems, toItem, type TreeFolder } from './evaluate.js';
-import { CLAUDE_MD_END, CLAUDE_MD_SECTION, CLAUDE_MD_START, LENS_MD_MAINTENANCE } from './templates.js';
+import { AGENTS_END, AGENTS_SECTION, AGENTS_START, LENS_MD_MAINTENANCE } from './templates.js';
 
 function ok(text: string): LensDeclaration {
   const r = parseLensMd(text);
@@ -104,10 +104,11 @@ describe('a declared decision log', () => {
 });
 
 describe('the fixed words written into an onboarded repository (D-034)', () => {
-  it('marks the CLAUDE.md section so a Lens release can find and replace it', () => {
-    expect(CLAUDE_MD_SECTION.startsWith(CLAUDE_MD_START)).toBe(true);
-    expect(CLAUDE_MD_SECTION.endsWith(CLAUDE_MD_END)).toBe(true);
-    expect(CLAUDE_MD_SECTION).toContain('silently keeps [LENS.md](LENS.md) up to date');
+  it('marks the agent-docs section so a Lens release can find and replace it, and names no vendor (D-048)', () => {
+    expect(AGENTS_SECTION.startsWith(AGENTS_START)).toBe(true);
+    expect(AGENTS_SECTION.endsWith(AGENTS_END)).toBe(true);
+    expect(AGENTS_SECTION).not.toMatch(/claude|gemini|copilot|cursor|openai|anthropic/i);
+    expect(AGENTS_SECTION).toContain('silently keeps [LENS.md](LENS.md) up to date');
     expect(LENS_MD_MAINTENANCE.startsWith('## Keeping this file up to date')).toBe(true);
   });
 });

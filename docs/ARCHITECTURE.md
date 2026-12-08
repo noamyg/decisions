@@ -22,7 +22,7 @@ flowchart LR
       Content["ContentService<br/>file content + fields"]
       Cache["in-memory cache<br/>parsed files by blob SHA · trees by ETag"]
       Proposals["ProposalService<br/>Propose changes → PR (.md only)"]
-      Onboard["OnboardingService<br/>infer LENS.md · CLAUDE.md section → PR"]
+      Onboard["OnboardingService<br/>infer LENS.md · agent-docs section → PR"]
       Analysis["AnalysisService<br/>rules + Claude"]
       Git["GitProvider interface<br/>(GitHub today, D-039)"]
     end
@@ -33,7 +33,7 @@ flowchart LR
 
   GH["GitHub<br/>repos · trees · blobs · PRs<br/>Lens GitHub App"]
   Claude["Anthropic API<br/>Claude Haiku"]
-  Repo["Child repository<br/>LENS.md · CLAUDE.md · docs/**/*.md"]
+  Repo["Child repository<br/>LENS.md · agent docs · docs/**/*.md"]
 
   UI -- "HTTPS, same origin + GitHub sign-in (M2)" --> CF
   CF -- "/*" --> S3
@@ -60,7 +60,7 @@ Local development runs the same Nest app on `127.0.0.1:3000` with env files (D-0
 | Document | `GET /api/repos/:o/:r/file?path=…` | The file's content, its body (front matter set apart, verbatim), its declared fields and relations, its edit mode (form, text, none), and the always-available `file.*` fields. |
 | Review a proposal | `POST /api/repos/:o/:r/proposals/preview` | Plans the commit with every check of a real proposal and returns each file before and after. Writes nothing. The UI shows it as the diff to review (D-036). |
 | Propose changes | `POST /api/repos/:o/:r/proposals` | Validates the change (`.md` paths only, inside the repo, edit allowed by LENS.md), builds one commit with the Git Data API, then the `lens/…` branch and the PR, as the App (D-034, D-036). |
-| Onboard | `POST /api/repos/:o/:r/onboarding` | Lists every `.md` file, infers collections, fields and vocabularies, writes `LENS.md` plus the fixed CLAUDE.md section, and opens the PR (D-034). |
+| Onboard | `POST /api/repos/:o/:r/onboarding` | Lists every `.md` file, infers collections, fields and vocabularies, writes `LENS.md` plus the fixed section in the repo's agent docs (AGENTS.md when it has none), and opens the PR (D-034, D-048). |
 | Analyze | `POST /api/repos/:o/:r/analysis` `{path}` | Any document: a summary (AI, or picked from the text) and best-practice checks that read only the text and LENS.md (D-011, D-026–D-029, D-047). |
 | Find conflicts | `POST /api/repos/:o/:r/conflicts` `{path}` | Only for an item: compares it with the other items of its collection, on request (D-029, D-047). |
 
