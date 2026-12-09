@@ -53,6 +53,23 @@
       }
     },
     {
+      "name": "api-github-not-allowed",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "apps/api",
+        "run",
+        "start:dev"
+      ],
+      "port": 3002,
+      "env": {
+        "PORT": "3002",
+        "LENS_AUTH": "github",
+        "LENS_URL": "http://localhost:4200",
+        "LENS_ALLOWED_USERS": "made-up-user"
+      }
+    },
+    {
       "name": "web-api-github",
       "runtimeExecutable": "npm",
       "runtimeArgs": [
