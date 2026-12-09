@@ -21,9 +21,21 @@ Locally the UI calls `/api` on its own origin and `ng serve` forwards it to the 
 
 The GitHub App's credentials live in `apps/api/.env` and `apps/api/secrets/` (both git-ignored). They were created with `node scripts/create-github-app.mjs`.
 
+### With GitHub sign-in (as hosted Lens runs)
+
+By default the local API acts as `GITHUB_TOKEN`, with no sign-in, and listens only on this machine. To run it the way hosted Lens does (D-044, D-045), where every `/api` route needs a GitHub sign-in and each person sees only what GitHub lets them see:
+
+1. In the GitHub App's settings, add `http://localhost:4200/api/auth/callback` as a callback URL.
+2. In `apps/api/.env.local`, set `LENS_AUTH=github`, `LENS_URL=http://localhost:4200`, `SESSION_SECRET` (32+ random characters), and optionally `LENS_ALLOWED_USERS` (GitHub logins or organizations; anyone else gets Lens's "not allowed" page). `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` are the App's.
+3. Start the API and the UI as above, and open http://localhost:4200.
+
+The API refuses to start without sign-in in AWS Lambda or on an address other than this machine's.
+
 ## Quality gate
 
 `npm run typecheck` · `npm run lint` · `npm test` · `npm run build` · `npm run decisions`
+
+CI runs all five, plus a secret scan of the whole history, on every push and pull request ([ci.yml](.github/workflows/ci.yml)).
 
 ## Docs
 

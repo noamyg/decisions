@@ -27,12 +27,45 @@ function required(name: string): string {
   return v;
 }
 
+function list(name: string): string[] {
+  return (optional(name) ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 const keyPath = optional('GITHUB_PRIVATE_KEY_PATH');
 
+/**
+ * `env-token` (local only): Lens acts as GITHUB_TOKEN, with no sign-in. `github`: every /api route but
+ * /api/auth/* needs a GitHub sign-in, and each request acts as that person (D-044, D-045).
+ */
+const auth = optional('LENS_AUTH') ?? 'env-token';
+if (auth !== 'env-token' && auth !== 'github') throw new Error('LENS_AUTH must be env-token or github');
+const github = auth === 'github';
+
 export const config = {
+  auth: auth as 'env-token' | 'github',
   port: Number(optional('PORT') ?? 3000),
-  githubToken: required('GITHUB_TOKEN'),
-  owner: required('GITHUB_OWNER'),
+  /** The address the API listens on. env-token mode refuses anything but loopback (D-044). */
+  host: optional('HOST') ?? '127.0.0.1',
+  /** Never read in github mode: each request uses the signed-in person's token. */
+  githubToken: github ? undefined : required('GITHUB_TOKEN'),
+  /** The account Lens acts as in env-token mode. */
+  owner: github ? undefined : required('GITHUB_OWNER'),
+  signIn: github
+    ? {
+        clientId: required('GITHUB_CLIENT_ID'),
+        /** Never log, return or serialise it (D-006). */
+        clientSecret: required('GITHUB_CLIENT_SECRET'),
+        /** Encrypts the tokens kept in sessions. Never log, return or serialise it (D-006). */
+        sessionSecret: required('SESSION_SECRET'),
+        /** Where people open Lens; /api is served on the same origin (D-043). */
+        url: required('LENS_URL').replace(/\/+$/, ''),
+        /** GitHub logins or organizations that may sign in; empty lets in anyone the App lets in. */
+        allowed: list('LENS_ALLOWED_USERS').map((s) => s.toLowerCase()),
+      }
+    : undefined,
   app:
     optional('GITHUB_APP_ID') && keyPath
       ? {

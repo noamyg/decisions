@@ -34,6 +34,36 @@
       "env": {
         "LENS_API_PORT": "3001"
       }
+    },
+    {
+      "name": "api-github",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "apps/api",
+        "run",
+        "start:dev"
+      ],
+      "port": 3002,
+      "env": {
+        "PORT": "3002",
+        "LENS_AUTH": "github",
+        "LENS_URL": "http://localhost:4200",
+        "LENS_ALLOWED_USERS": "noamyg"
+      }
+    },
+    {
+      "name": "web-api-github",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "apps/web",
+        "start"
+      ],
+      "port": 4200,
+      "env": {
+        "LENS_API_PORT": "3002"
+      }
     }
   ]
 }
