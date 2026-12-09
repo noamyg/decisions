@@ -26,11 +26,6 @@ export function configure(app: INestApplication & { useBodyParser?: (type: 'json
   // A proposal may carry whole Markdown files (up to 1 MiB each, D-036).
   app.useBodyParser?.('json', { limit: '4mb' });
   app.setGlobalPrefix('api');
-  // The UI on GitHub Pages calls this localhost API; Chrome's Private/Local Network Access needs this header.
-  app.use((req: Request, res: Response, next: NextFunction) => {
-    if (req.headers['access-control-request-private-network']) res.setHeader('Access-Control-Allow-Private-Network', 'true');
-    next();
-  });
   // Refuse forged cross-site requests and rebinding before anything else runs (D-018).
   const hosts = allowedHosts();
   app.use((req: Request, res: Response, next: NextFunction) => {
