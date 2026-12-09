@@ -1,4 +1,5 @@
 import { checkRequest } from './request-guard.js';
+import { executeApiHost } from './setup.js';
 
 const allowed = ['http://localhost:4200', 'https://lens.sdlc-experts.com'];
 const base = { method: 'GET', host: 'localhost:3000', origin: undefined, contentType: undefined };
@@ -36,5 +37,13 @@ describe('checkRequest', () => {
 
   it('refuses reads from origins that are not allowed', () => {
     expect(checkRequest({ ...base, origin: 'https://evil.example' }, allowed, hosts)?.status).toBe(403);
+  });
+
+  it('in Lambda, accepts API Gateway hosts in its own region only', () => {
+    const lambdaHosts = [...hosts, executeApiHost('eu-north-1')];
+    expect(checkRequest({ ...base, host: 'abc123def.execute-api.eu-north-1.amazonaws.com' }, allowed, lambdaHosts)).toBeNull();
+    expect(checkRequest({ ...base, host: 'abc123def.execute-api.us-east-1.amazonaws.com' }, allowed, lambdaHosts)?.status).toBe(403);
+    expect(checkRequest({ ...base, host: 'abc.execute-api.eu-north-1.amazonaws.com.evil.example' }, allowed, lambdaHosts)?.status).toBe(403);
+    expect(checkRequest({ ...base, host: 'evil.example' }, allowed, lambdaHosts)?.status).toBe(403);
   });
 });

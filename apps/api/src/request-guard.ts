@@ -18,8 +18,9 @@ export interface GuardResult {
   message: string;
 }
 
-export function checkRequest(req: GuardInput, allowedOrigins: string[], okHosts: string[]): GuardResult | null {
-  if (!req.host || !okHosts.includes(req.host.toLowerCase())) {
+export function checkRequest(req: GuardInput, allowedOrigins: string[], okHosts: (string | RegExp)[]): GuardResult | null {
+  const host = req.host?.toLowerCase();
+  if (!host || !okHosts.some((h) => (typeof h === 'string' ? h === host : h.test(host)))) {
     return { status: 403, message: 'Requests must be addressed to localhost' };
   }
   if (req.origin && !allowedOrigins.includes(req.origin)) {

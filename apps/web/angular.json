@@ -59,6 +59,14 @@
                   "with": "src/environments/environment.development.ts"
                 }
               ]
+            },
+            "hosted": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.hosted.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -71,6 +79,9 @@
             },
             "development": {
               "buildTarget": "web:build:development"
+            },
+            "hosted": {
+              "buildTarget": "web:build:development,hosted"
             }
           },
           "defaultConfiguration": "development",

@@ -101,6 +101,24 @@
         "LENS_TABLE": "sdlc-lens",
         "AWS_REGION": "eu-north-1"
       }
+    },
+    {
+      "name": "web-hosted-no-api",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "apps/web",
+        "start",
+        "--",
+        "--configuration",
+        "hosted",
+        "--port",
+        "4201"
+      ],
+      "port": 4201,
+      "env": {
+        "LENS_API_PORT": "3999"
+      }
     }
   ]
 }

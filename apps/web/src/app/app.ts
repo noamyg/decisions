@@ -19,6 +19,7 @@ export class App {
   protected readonly me = this.session.me;
   protected readonly apiDown = this.session.offline;
   protected readonly apiUrl = environment.apiUrl;
+  protected readonly hosted = environment.hosted;
   protected readonly onPages = location.hostname.endsWith('github.io') || location.hostname === 'lens.sdlc-experts.com';
 
   constructor() {

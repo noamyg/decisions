@@ -5,10 +5,20 @@ import { runAs } from './auth/request-user.js';
 import { config } from './config.js';
 import { checkRequest } from './request-guard.js';
 
-/** Hosts the API answers to: this machine, plus the host people open Lens on when sign-in is on. */
-export function allowedHosts(): string[] {
+/**
+ * Hosts the API answers to: this machine, plus the host people open Lens on when sign-in is on. In Lambda,
+ * CloudFront forwards /api to API Gateway, so requests are addressed to its execute-api host (D-043).
+ */
+export function allowedHosts(): (string | RegExp)[] {
   const local = [`localhost:${config.port}`, `127.0.0.1:${config.port}`, `[::1]:${config.port}`];
-  return config.signIn ? [...local, new URL(config.signIn.url).host] : local;
+  const hosts: (string | RegExp)[] = config.signIn ? [...local, new URL(config.signIn.url).host] : local;
+  if (config.lambda) hosts.push(executeApiHost(config.lambda.region));
+  return hosts;
+}
+
+/** An API Gateway default endpoint in this region, such as abc123.execute-api.eu-north-1.amazonaws.com. */
+export function executeApiHost(region: string): RegExp {
+  return new RegExp(`^[a-z0-9]+\\.execute-api\\.${region.replace(/[^a-z0-9-]/g, '')}\\.amazonaws\\.com$`);
 }
 
 /** Everything main.ts sets up before listening; tests run the same. */

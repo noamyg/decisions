@@ -26,10 +26,13 @@ jobs:
           cache-dependency-path: |
             apps/api/package-lock.json
             apps/web/package-lock.json
+            infra/package-lock.json
       - run: npm ci
         working-directory: apps/api
       - run: npm ci
         working-directory: apps/web
+      - run: npm ci
+        working-directory: infra
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
