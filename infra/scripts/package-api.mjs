@@ -18,7 +18,7 @@ if (process.platform === 'win32') {
 }
 
 run('npm run build', api);
-run('npx ng build --configuration production,hosted', resolve(root, 'apps/web'));
+run('npx ng build --configuration production', resolve(root, 'apps/web'));
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
