@@ -44,8 +44,21 @@ const auth = optional('LENS_AUTH') ?? 'env-token';
 if (auth !== 'env-token' && auth !== 'github') throw new Error('LENS_AUTH must be env-token or github');
 const github = auth === 'github';
 
+/** Where sessions live (D-042): `memory` on one machine, `dynamodb` (Lens's table) when hosted. */
+const store = optional('LENS_STORE') ?? 'memory';
+if (store !== 'memory' && store !== 'dynamodb') throw new Error('LENS_STORE must be memory or dynamodb');
+
 export const config = {
   auth: auth as 'env-token' | 'github',
+  store:
+    store === 'dynamodb'
+      ? {
+          kind: 'dynamodb' as const,
+          table: required('LENS_TABLE'),
+          region: optional('AWS_REGION') ?? required('AWS_DEFAULT_REGION'),
+          endpoint: optional('DYNAMODB_ENDPOINT'),
+        }
+      : { kind: 'memory' as const },
   port: Number(optional('PORT') ?? 3000),
   /** The address the API listens on. env-token mode refuses anything but loopback (D-044). */
   host: optional('HOST') ?? '127.0.0.1',

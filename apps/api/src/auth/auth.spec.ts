@@ -19,11 +19,14 @@ describe('startupProblem (D-044: fail closed)', () => {
     expect(startupProblem({ auth: 'env-token', host: '::1', lambda: false })).toBeNull();
     expect(startupProblem({ auth: 'env-token', host: '0.0.0.0', lambda: false })).toMatch(/LENS_AUTH=github/);
     expect(startupProblem({ auth: 'env-token', host: '192.168.1.5', lambda: false })).toMatch(/not 192\.168\.1\.5/);
-    expect(startupProblem({ auth: 'env-token', host: '127.0.0.1', lambda: true })).toMatch(/Lambda/);
+    expect(startupProblem({ auth: 'env-token', host: '127.0.0.1', lambda: true, store: 'dynamodb' })).toMatch(/never runs in AWS Lambda/);
   });
 
-  it('lets github mode run anywhere', () => {
-    expect(startupProblem({ auth: 'github', host: '0.0.0.0', lambda: true })).toBeNull();
+  it('lets github mode run anywhere, but in Lambda only with sessions in DynamoDB', () => {
+    expect(startupProblem({ auth: 'github', host: '0.0.0.0', lambda: false })).toBeNull();
+    expect(startupProblem({ auth: 'github', host: '0.0.0.0', lambda: true, store: 'dynamodb' })).toBeNull();
+    expect(startupProblem({ auth: 'github', host: '0.0.0.0', lambda: true, store: 'memory' })).toMatch(/LENS_STORE=dynamodb/);
+    expect(startupProblem({ auth: 'github', host: '0.0.0.0', lambda: true })).toMatch(/LENS_STORE=dynamodb/);
   });
 
   it('knows loopback addresses', () => {
