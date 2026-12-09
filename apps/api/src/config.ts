@@ -1,3 +1,7 @@
+// First, and here rather than only in main.ts: hosted-settings has a top-level await, and an ES
+// module waits for it only if it imports it. A sibling import in main.ts would run this file while
+// the SSM read is still pending (the first AWS deploy failed that way).
+import './hosted-settings.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
