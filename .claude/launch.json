@@ -64,6 +64,26 @@
       "env": {
         "LENS_API_PORT": "3002"
       }
+    },
+    {
+      "name": "api-github-dynamodb",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "apps/api",
+        "run",
+        "start:dev"
+      ],
+      "port": 3002,
+      "env": {
+        "PORT": "3002",
+        "LENS_AUTH": "github",
+        "LENS_URL": "http://localhost:4200",
+        "LENS_ALLOWED_USERS": "noamyg",
+        "LENS_STORE": "dynamodb",
+        "LENS_TABLE": "sdlc-lens",
+        "AWS_REGION": "eu-north-1"
+      }
     }
   ]
 }
