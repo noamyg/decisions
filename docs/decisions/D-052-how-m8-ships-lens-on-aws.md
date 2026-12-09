@@ -1,8 +1,8 @@
 ---
 id: "D-052"
 title: "How M8 ships Lens on AWS: one CDK stack, a one-time admin layer, secrets from SSM, and Pages kept until the switch"
-status: "Proposed"
-status_note: "Claude's choices within D-039, D-041, D-042 and D-043; Noam decides"
+status: "Decided"
+status_note: null
 date: "2026-12-09"
 stage: null
 supersedes: []
@@ -10,7 +10,7 @@ superseded_by: []
 tags: ["hosting", "aws", "setup", "security"]
 ---
 
-# D-052 — How M8 ships Lens on AWS · Proposed
+# D-052 — How M8 ships Lens on AWS · Decided
 
 Noam: "Start M8". The architecture is decided ([D-039](D-039-architecture-nestjs-on-aws-lambda-behind-api-gateway.md), [D-042](D-042-dynamodb-is-the-database-from-the-first-hosted-version.md), [D-043](D-043-one-domain-cloudfront-serves-the-ui-and-api.md)), and so are the account rules ([D-032](D-032-aws-deployment-target-is-the-sdlc-experts-project.md)) and the setup principle ([D-041](D-041-easy-setup-and-a-low-aws-footprint.md)). These are the choices made while building it.
 
@@ -40,3 +40,4 @@ Noam: "Start M8". The architecture is decided ([D-039](D-039-architecture-nestjs
   - Until then, Pages and the local API keep working as in M1.
 
 ## Updates
+- 2026-12-09: **Decided.** Noam accepted these choices by merging PR #44 ("Yes" to "Merge PR #44, accepting D-052's choices?").
