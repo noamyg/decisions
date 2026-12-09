@@ -1,0 +1,7 @@
+{
+  "app": "node bin/lens.ts",
+  "output": "build/cdk.out",
+  "context": {
+    "@aws-cdk/core:newStyleStackSynthesis": true
+  }
+}

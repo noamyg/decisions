@@ -1,3 +1,4 @@
+import './hosted-settings.js';
 import './config.js';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';

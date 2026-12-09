@@ -80,13 +80,16 @@ export const config = {
       }
     : undefined,
   app:
-    optional('GITHUB_APP_ID') && keyPath
+    optional('GITHUB_APP_ID') && (keyPath || optional('GITHUB_PRIVATE_KEY'))
       ? {
           id: optional('GITHUB_APP_ID')!,
           slug: optional('GITHUB_APP_SLUG') ?? '',
-          privateKey: readFileSync(resolve(API_DIR, keyPath), 'utf8'),
+          /** The PEM itself when hosted (from SSM), or a file locally. Never log, return or serialise it (D-006). */
+          privateKey: optional('GITHUB_PRIVATE_KEY') ?? readFileSync(resolve(API_DIR, keyPath!), 'utf8'),
         }
       : undefined,
+  /** In Lambda, requests arrive from CloudFront through API Gateway, addressed to its execute-api host (D-043). */
+  lambda: optional('AWS_LAMBDA_FUNCTION_NAME') ? { region: optional('AWS_REGION') ?? '' } : undefined,
   corsOrigins: (optional('FRONTEND_ORIGINS') ?? 'http://localhost:4200,https://lens.sdlc-experts.com')
     .split(',')
     .map((s) => s.trim()),

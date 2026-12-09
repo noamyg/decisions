@@ -6,7 +6,7 @@ Lens never assumes how a repository keeps its Markdown. Each repository declares
 
 - **Repo:** https://github.com/sdlc-experts/lens
 - **UI:** https://lens.sdlc-experts.com/ (Angular 22, GitHub Pages)
-- **API:** NestJS. Locally on `http://localhost:3000/api`, acting as the owner through an env token. Hosting on AWS is proposed (D-039).
+- **API:** NestJS. Locally on `http://localhost:3000/api`, acting as the owner through an env token. Hosted on AWS by [infra/](infra/) (D-039, D-052): see [Install it on AWS](#install-it-on-aws).
 
 ## Run it
 
@@ -30,6 +30,49 @@ By default the local API acts as `GITHUB_TOKEN`, with no sign-in, and listens on
 3. Start the API and the UI as above, and open http://localhost:4200.
 
 The API refuses to start without sign-in in AWS Lambda or on an address other than this machine's.
+
+## Install it on AWS
+
+Hosted Lens is one CDK stack in your own AWS account (D-039, D-052). CloudFront serves the UI and `/api` on one domain. The API is the same Nest app, on Lambda, with one DynamoDB table. It costs about $0 while nobody uses it. You need Node 24+, the AWS CLI with an admin session in the account, a GitHub App for Lens, and a domain whose DNS you control.
+
+**1. Settings.** Copy `infra/.env.example` to `infra/.env` (git-ignored) and fill it in. Each setting is explained there. None is secret: plain IDs, names and your domain. Then run `npm run setup`.
+
+**2. The admin layer, once.** From an admin session in the account (for example `aws login`), run:
+
+```bash
+bash infra/admin/admin-layer.sh
+```
+
+It creates the GitHub OIDC provider, the permissions boundary, a scoped deploy policy and the deploy role, then bootstraps CDK with your qualifier. It also requests the certificate for your domain in us-east-1 and prints:
+
+- the deploy role's ARN;
+- the certificate's ARN: put it in `LENS_CERTIFICATE_ARN`;
+- the certificate's validation record.
+
+**3. DNS record 1 of 2.** At your DNS provider, add the certificate's validation record: a CNAME, with the name and value the script printed. ACM issues the certificate once it sees the record. Re-run the script to see the status.
+
+**4. Secrets, into SSM.** Each one goes straight from a file, so it's never in a repo file or your shell history (D-006). Use your `LENS_SSM_PREFIX` and region:
+
+```bash
+aws ssm put-parameter --type SecureString --name <prefix>/GITHUB_CLIENT_SECRET --value file://client-secret.txt
+aws ssm put-parameter --type SecureString --name <prefix>/GITHUB_PRIVATE_KEY   --value file://github-app.pem
+aws ssm put-parameter --type SecureString --name <prefix>/SESSION_SECRET       --value file://session-secret.txt
+aws ssm put-parameter --type SecureString --name <prefix>/ANTHROPIC_API_KEY    --value file://anthropic-key.txt   # optional
+```
+
+`SESSION_SECRET` is 32+ random characters, for example from `openssl rand -base64 48`. Delete the files afterwards.
+
+**5. The GitHub App.** In its settings, add `https://<your domain>/api/auth/callback` as a callback URL.
+
+**6. Deploy.** Run `npm run deploy` from Linux, macOS or WSL; Windows can't make the Lambda package. Or deploy from GitHub Actions: set the repo variables below, and every push to `main` deploys.
+
+- `AWS_DEPLOY_ROLE_ARN`: the role the script printed.
+- `AWS_REGION`: your region.
+- `LENS_SETTINGS`: the whole text of `infra/.env`.
+
+The first deploy adopts the table if it already exists (D-051).
+
+**7. DNS record 2 of 2.** Point your domain at the `CloudFrontDomain` the deploy printed: a CNAME at your DNS provider. Then open `https://<your domain>` and sign in.
 
 ## Quality gate
 

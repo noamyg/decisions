@@ -3,14 +3,15 @@
   "private": true,
   "description": "Lens: an observation platform for the docs of AI-managed code projects, driven by each repository's LENS.md.",
   "scripts": {
-    "setup": "npm --prefix apps/api install && npm --prefix apps/web install",
+    "setup": "npm --prefix apps/api install && npm --prefix apps/web install && npm --prefix infra install",
     "api": "npm --prefix apps/api run build && node --enable-source-maps apps/api/dist/main.js",
     "api:dev": "npm --prefix apps/api run start:dev",
     "web": "npm --prefix apps/web start",
-    "typecheck": "npm --prefix apps/api run typecheck && npx --prefix apps/web tsc --noEmit -p apps/web/tsconfig.app.json",
-    "lint": "npm --prefix apps/api run lint && npm --prefix apps/web run lint",
-    "test": "npm --prefix apps/api test && npm --prefix apps/web test -- --watch=false",
+    "typecheck": "npm --prefix apps/api run typecheck && npx --prefix apps/web tsc --noEmit -p apps/web/tsconfig.app.json && npm --prefix infra run typecheck",
+    "lint": "npm --prefix apps/api run lint && npm --prefix apps/web run lint && npx --prefix apps/api oxlint --deny-warnings infra/bin infra/lib infra/test infra/scripts",
+    "test": "npm --prefix apps/api test && npm --prefix apps/web test -- --watch=false && npm --prefix infra test",
     "build": "npm --prefix apps/api run build && npm --prefix apps/web run build -- --base-href /",
-    "decisions": "node scripts/decisions.mjs"
+    "decisions": "node scripts/decisions.mjs",
+    "deploy": "npm --prefix infra run deploy"
   }
 }

@@ -6,7 +6,7 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 
 **Status:** `Decided`, `Proposed` (Claude recommends, Noam decides), `Open`, `Superseded`, `Withdrawn`, `Closed`.
 
-**Next free ID: D-052**. Only the main session assigns IDs.
+**Next free ID: D-053**. Only the main session assigns IDs.
 
 | ID | Decision | Status |
 |----|----------|--------|
@@ -58,3 +58,4 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 | [D-049](decisions/D-049-how-onboarding-infers-lens-md.md) | Onboarding infers LENS.md from the repository's own files; a person reviews it in the PR | Decided |
 | [D-050](decisions/D-050-sessions-start-in-memory-dynamodb-store-ships-with-m8.md) | Sign-in sessions use the Store interface now; its DynamoDB implementation ships with the stack in M8 | Superseded |
 | [D-051](decisions/D-051-lens-dynamodb-table-is-created-before-m8-so-m2-can-be-done.md) | Exception: Lens's DynamoDB table is created before M8, so M2's session store can be verified and M2 can be done | Decided |
+| [D-052](decisions/D-052-how-m8-ships-lens-on-aws.md) | How M8 ships Lens on AWS: one CDK stack, a one-time admin layer, secrets from SSM, and Pages kept until the switch | Decided |

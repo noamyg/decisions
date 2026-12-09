@@ -21,6 +21,13 @@
 @if (apiDown()) {
   <div class="offline">
     <div class="box card lilac-soft" role="alert">
+      @if (hosted) {
+      <div class="copy">
+        <h2>Can’t reach Lens right now.</h2>
+        <p>The page loaded, but Lens’s API didn’t answer. Retry in a moment.</p>
+        <button class="btn btn-cta" (click)="ping()">Retry connection</button>
+      </div>
+      } @else {
       <div class="copy">
         <h2>Can’t reach the local API.</h2>
         <p>Docs load through a NestJS API on this computer, so nothing can show until it runs. Start it from the repo root, then retry.@if (onPages) { On this site, also allow local network access when the browser asks. }</p>
@@ -30,6 +37,7 @@
         <div class="term-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="path">~/lens</span></div>
         <div class="term-body"><p class="cmd"><span class="ps" aria-hidden="true">$</span>npm run api<span class="cursor" aria-hidden="true"></span></p></div>
       </div>
+      }
     </div>
   </div>
 }

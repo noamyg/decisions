@@ -1,0 +1,50 @@
+name: Deploy to AWS
+
+# Hosted Lens (M8): main deploys the one CDK stack through GitHub's OIDC (D-032, D-039). No AWS key is
+# stored anywhere. Runs only once the installation is set up: the repo variables AWS_DEPLOY_ROLE_ARN and
+# LENS_SETTINGS (the contents of infra/.env, no secrets) exist.
+on:
+  push:
+    branches: [main]
+    paths: ['apps/**', 'infra/**', '.github/workflows/deploy.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.AWS_DEPLOY_ROLE_ARN != '' && vars.LENS_SETTINGS != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            apps/api/package-lock.json
+            apps/web/package-lock.json
+            infra/package-lock.json
+      - run: npm ci
+        working-directory: apps/api
+      - run: npm ci
+        working-directory: apps/web
+      - run: npm ci
+        working-directory: infra
+      - name: Settings
+        env:
+          LENS_SETTINGS: ${{ vars.LENS_SETTINGS }}
+        run: printf '%s\n' "$LENS_SETTINGS" > infra/.env
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - run: npm run deploy
+        working-directory: infra
