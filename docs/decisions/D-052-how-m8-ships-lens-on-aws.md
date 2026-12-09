@@ -41,3 +41,5 @@ Noam: "Start M8". The architecture is decided ([D-039](D-039-architecture-nestjs
 
 ## Updates
 - 2026-12-09: **Decided.** Noam accepted these choices by merging PR #44 ("Yes" to "Merge PR #44, accepting D-052's choices?").
+- 2026-12-09: Ran the admin layer on the sdlc-experts account. The CDK bootstrap step now runs from `infra/admin/`: from `infra/`, the CLI loaded the Lens app, which needs the certificate ARN that the script's last step creates.
+- 2026-12-09: Secrets go into SSM with `npm run secrets` (in `infra/`), at Noam's request: it reads `apps/api/.env.local` and `.env`, passes each value to the AWS CLI in a private temporary file, and prints only names. Production gets its own `SESSION_SECRET`, made by the script and kept on re-runs, never a developer's.

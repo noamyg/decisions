@@ -100,7 +100,9 @@ aws iam put-role-policy --role-name "$ROLE" --policy-name assume-own-cdk-roles \
   --policy-document "file://$WORK/github-deploy.json"
 
 # 4. CDK bootstrap: this installation's qualifier, the scoped execution policy, the boundary on every role.
-(cd "$INFRA" && npx --no-install cdk bootstrap "aws://$ACCOUNT/$REGION" \
+# Run from admin/, which has no cdk.json: from infra/ the CLI would load the Lens app, which needs
+# LENS_CERTIFICATE_ARN, and the certificate only exists after step 5.
+(cd "$DIR" && npx --no-install cdk bootstrap "aws://$ACCOUNT/$REGION" \
   "${PROFILE_ARGS[@]}" \
   --qualifier "$QUALIFIER" \
   --toolkit-stack-name "$NAME-cdk-toolkit" \
