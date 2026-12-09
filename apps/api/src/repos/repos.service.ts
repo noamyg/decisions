@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { config } from '../config.js';
 import { GithubService } from '../github/github.service.js';
 
 export interface OwnerSummary {
@@ -32,7 +31,7 @@ export class ReposService {
       appConfigured: this.gh.appConfigured,
       installUrl: this.gh.installUrl,
       owners: [
-        { login: config.owner, type: 'user', avatarUrl: `https://github.com/${config.owner}.png?size=64` },
+        { login: this.gh.login, type: 'user', avatarUrl: `https://github.com/${this.gh.login}.png?size=64` },
         ...orgs.map((o) => ({ login: o.login, type: 'org' as const, avatarUrl: o.avatar_url })),
       ],
       repos: repos.map((r) => ({

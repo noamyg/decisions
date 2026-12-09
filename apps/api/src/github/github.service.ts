@@ -1,5 +1,6 @@
 import { HttpException, Injectable, Logger } from '@nestjs/common';
 import { createSign } from 'node:crypto';
+import { currentUser } from '../auth/request-user.js';
 import { config } from '../config.js';
 
 const API = 'https://api.github.com';
@@ -22,15 +23,20 @@ export interface GhRepo {
   archived: boolean;
   fork: boolean;
   owner: { login: string };
+  /** The calling person's access, present when read with their token. */
+  permissions?: { pull: boolean; push: boolean; admin: boolean };
 }
 
-/** Thin GitHub REST/GraphQL client. Reads as noamyg (env token); writes PRs as the GitHub App when configured. */
+/**
+ * Thin GitHub REST/GraphQL client. Reads act as the request's person (D-044): the signed-in GitHub user,
+ * or the .env owner in env-token mode. Writes open PRs as the GitHub App (D-034).
+ */
 @Injectable()
 export class GithubService {
   private readonly log = new Logger(GithubService.name);
   private installationTokens = new Map<number, { token: string; expires: number }>();
 
-  async request<T>(path: string, init: RequestInit = {}, token = config.githubToken): Promise<T> {
+  async request<T>(path: string, init: RequestInit = {}, token = currentUser().token): Promise<T> {
     const res = await fetch(path.startsWith('http') ? path : `${API}${path}`, {
       ...init,
       headers: {
@@ -66,19 +72,61 @@ export class GithubService {
     return this.request('/graphql', { method: 'POST', body: JSON.stringify({ query, variables }) });
   }
 
-  private ownersCache: { at: number; orgs: GhOrg[] } | null = null;
+  private ownersCache = new Map<string, { at: number; orgs: GhOrg[] }>();
+  private access = new Map<string, { at: number; permissions: NonNullable<GhRepo['permissions']> | null }>();
 
-  /** Organizations the owner belongs to (needs the token's read:org scope). Cached for 5 minutes. */
+  /** The GitHub login the current request acts as. */
+  get login(): string {
+    return currentUser().login;
+  }
+
+  /** Organizations the person belongs to. Cached for 5 minutes per person. */
   async orgs(): Promise<GhOrg[]> {
-    if (this.ownersCache && Date.now() - this.ownersCache.at < 300_000) return this.ownersCache.orgs;
-    const orgs = await this.paginate<GhOrg>('/user/orgs');
-    this.ownersCache = { at: Date.now(), orgs };
+    const login = this.login.toLowerCase();
+    const hit = this.ownersCache.get(login);
+    if (hit && Date.now() - hit.at < 300_000) return hit.orgs;
+    const orgs = config.auth === 'github' ? await this.installedOrgs() : await this.paginate<GhOrg>('/user/orgs');
+    this.ownersCache.set(login, { at: Date.now(), orgs });
     return orgs;
   }
 
-  /** Accounts whose repos Lens may show: the owner plus their organizations. */
+  /**
+   * With sign-in on, a person's organizations are the ones where the App is installed and GitHub lets them
+   * in: a user token reads nothing else, and GitHub's /user/orgs leaves out organizations that haven't
+   * granted the App their members list.
+   */
+  private async installedOrgs(): Promise<GhOrg[]> {
+    const { installations } = await this.request<{ installations: { account: { login: string; type: string; avatar_url: string } | null }[] }>(
+      '/user/installations?per_page=100',
+    );
+    return installations
+      .map((i) => i.account)
+      .filter((a): a is NonNullable<typeof a> => !!a && a.type === 'Organization')
+      .map((a) => ({ login: a.login, avatar_url: a.avatar_url, description: null }));
+  }
+
+  /** Accounts whose repos Lens may show: the person plus their organizations. */
   async allowedOwners(): Promise<Set<string>> {
-    return new Set([config.owner, ...(await this.orgs()).map((o) => o.login)].map((l) => l.toLowerCase()));
+    return new Set([this.login, ...(await this.orgs()).map((o) => o.login)].map((l) => l.toLowerCase()));
+  }
+
+  /**
+   * The person's own access to a repository, read with their token and cached for a minute per person,
+   * or null when GitHub doesn't let them see it. Cached repository data is served only after this check.
+   */
+  async permissions(full: string): Promise<NonNullable<GhRepo['permissions']> | null> {
+    const key = `${this.login.toLowerCase()} ${full.toLowerCase()}`;
+    const hit = this.access.get(key);
+    if (hit && Date.now() - hit.at < 60_000) return hit.permissions;
+    let permissions: NonNullable<GhRepo['permissions']> | null;
+    try {
+      permissions = (await this.request<GhRepo>(`/repos/${full}`)).permissions ?? { pull: true, push: false, admin: false };
+    } catch (e) {
+      if (!(e instanceof HttpException) || ![403, 404].includes(e.getStatus())) throw e;
+      permissions = null;
+    }
+    this.access.set(key, { at: Date.now(), permissions });
+    return permissions;
   }
 
   /** The owner's own repos plus every repo they can access in their organizations (collaborator-only repos elsewhere are left out). */
@@ -101,10 +149,34 @@ export class GithubService {
     return config.app?.slug ? `https://github.com/apps/${config.app.slug}/installations/new` : null;
   }
 
-  /** Repos the GitHub App is installed on in the owner's account and organizations, by full name → installation id. */
-  async appRepos(): Promise<Map<string, number>> {
+  private appReposCache = new Map<string, { at: number; repos: Promise<Map<string, number>> }>();
+
+  /**
+   * Repos the GitHub App is installed on in the person's account and organizations, by full name →
+   * installation id. Every landing card asks, so it is kept for 30 seconds per person.
+   */
+  appRepos(): Promise<Map<string, number>> {
+    const login = this.login.toLowerCase();
+    const hit = this.appReposCache.get(login);
+    if (hit && Date.now() - hit.at < 30_000) return hit.repos;
+    const repos = this.readAppRepos();
+    this.appReposCache.set(login, { at: Date.now(), repos });
+    repos.catch(() => this.appReposCache.delete(login));
+    return repos;
+  }
+
+  private async readAppRepos(): Promise<Map<string, number>> {
     const map = new Map<string, number>();
     if (!config.app) return map;
+    if (config.auth === 'github') {
+      // A signed-in person's token sees exactly the installations they can use, and in them only their repos.
+      const { installations } = await this.request<{ installations: { id: number }[] }>('/user/installations?per_page=100');
+      for (const inst of installations) {
+        const repos = await this.paginate<GhRepo>(`/user/installations/${inst.id}/repositories`, undefined, (p) => p.repositories);
+        for (const r of repos) map.set(r.full_name.toLowerCase(), inst.id);
+      }
+      return map;
+    }
     // The app is public (so organizations can install it), so anyone may install it. Only installations on
     // the owner's account or their organizations count; others are never given a token (D-017).
     const allowed = await this.allowedOwners();

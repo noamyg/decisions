@@ -49,12 +49,14 @@ flowchart LR
   GH --- Repo
 ```
 
-Local development runs the same Nest app on `127.0.0.1:3000` with env files (D-008, D-018).
+Local development runs the same Nest app on `127.0.0.1:3000` with env files (D-008, D-018), acting as the `.env` token, or with GitHub sign-in on (`LENS_AUTH=github`), as hosted Lens runs (§4).
 
 ## 2. Request flow
 
 | Screen | Call | What the API does |
 |---|---|---|
+| Every screen | `GET /api/me` | Who Lens acts as: the signed-in person, or the `.env` owner locally. With sign-in on, this and every route below answer `401` without a session, and the UI shows Lens's sign-in page (§4). |
+| Sign-in | `GET /api/auth/login`, `GET /api/auth/callback`, `POST /api/auth/logout` | The only routes open without a session: GitHub's web sign-in with state and PKCE, the session cookie, and sign-out (D-045). |
 | Landing | `GET /api/repos` then `GET /api/repos/:o/:r/card` per repo | Lists repos (D-016). For each card: reads `LENS.md` (one blob), validates it, evaluates the declared **widgets**, reading only the front matter they need (cached by blob SHA). The UI never reads docs (D-037). |
 | Repo page | `GET /api/repos/:o/:r/tree` | One git-tree call, Markdown paths only, classified by LENS.md: folders, items (with declared title and badges), documents, undeclared. Waiting Lens PRs are added (D-024). |
 | Document | `GET /api/repos/:o/:r/file?path=…` | The file's content, its body (front matter set apart, verbatim), its declared fields and relations, its edit mode (form, text, none), and the always-available `file.*` fields. |
@@ -96,7 +98,10 @@ sequenceDiagram
   A->>G: as the user (only repos with the App installed and the user's access)
 ```
 
-- **Modes:** `LENS_AUTH=env-token` (local only; refuses to start in Lambda or on a non-loopback address) or `github` (always, when deployed).
+- **Modes:** `LENS_AUTH=env-token` (local only; refuses to start in Lambda or on a non-loopback address) or `github` (always, when deployed). One gate in `setup.ts` decides who each request acts as and answers `401` without a session; a test sends every route the controllers declare through it.
+- **Settings (github mode):** `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` (the App's), `SESSION_SECRET` (32+ characters; the AES-256-GCM key is derived from it), `LENS_URL` (where people open Lens; GitHub returns to `LENS_URL/api/auth/callback`, which must be one of the App's callback URLs), `LENS_ALLOWED_USERS` (optional) and `HOST`. `GITHUB_TOKEN` is never read.
+- **Sessions:** the `Store` keeps them under a hash of the cookie's ID, so the store never holds a working cookie, with the tokens sealed and an expiry of at most 7 days. In memory locally; DynamoDB when hosted (M8).
+- **Reads:** with the person's token. A repository is served only after GitHub confirms, with that token, that they can read it (cached a minute per person), so cached repository data never reaches someone GitHub would refuse.
 - **Tokens:** GitHub user tokens last 8 hours. The API refreshes them with the refresh token, so the browser never holds one. Sign-out deletes the session and revokes the token.
 - **Writes:** Propose changes and Onboard check the user's own push permission, then the App opens the PR (D-034).
 - **CSRF:** a `SameSite=Lax` cookie, plus the Origin check every state-changing request already passes (D-018).

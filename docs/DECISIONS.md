@@ -6,7 +6,7 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 
 **Status:** `Decided`, `Proposed` (Claude recommends, Noam decides), `Open`, `Superseded`, `Withdrawn`, `Closed`.
 
-**Next free ID: D-050**. Only the main session assigns IDs.
+**Next free ID: D-051**. Only the main session assigns IDs.
 
 | ID | Decision | Status |
 |----|----------|--------|
@@ -56,3 +56,4 @@ One file per decision in [decisions/](decisions/), with front matter (`id`, `tit
 | [D-047](decisions/D-047-analyze-reads-only-the-text-and-lens-md.md) | Analyze works on any document and reads only its text and LENS.md | Decided |
 | [D-048](decisions/D-048-agent-docs-are-model-agnostic.md) | Agent docs are model-agnostic: Lens recognises every vendor's, and writes its section to the ones a repo has (AGENTS.md when none) | Decided |
 | [D-049](decisions/D-049-how-onboarding-infers-lens-md.md) | Onboarding infers LENS.md from the repository's own files; a person reviews it in the PR | Decided |
+| [D-050](decisions/D-050-sessions-start-in-memory-dynamodb-store-ships-with-m8.md) | Sign-in sessions use the Store interface now; its DynamoDB implementation ships with the stack in M8 | Proposed (Claude recommends; Noam decides) |

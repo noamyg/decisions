@@ -4,7 +4,7 @@
   <span class="spacer"></span>
   @if (apiDown()) {
     <span class="sticker api"><span class="status-dot rose"></span>API offline</span>
-  } @else if (me()) {
+  } @else if (me()?.auth === 'env-token') {
     <span class="sticker api" [attr.title]="apiUrl"><span class="status-dot mint"></span>Local API</span>
   }
   @if (me(); as m) {
@@ -12,6 +12,9 @@
       <img [src]="'https://github.com/' + m.login + '.png?size=48'" alt="" width="24" height="24" />
       <span class="name">{{ m.login }}</span>
     </a>
+    @if (m.auth === 'github') {
+      <button class="btn btn-ghost btn-sm" [disabled]="session.signingOut()" (click)="session.signOut()">Sign out</button>
+    }
   }
 </header>
 
