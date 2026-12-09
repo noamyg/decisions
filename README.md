@@ -51,16 +51,18 @@ It creates the GitHub OIDC provider, the permissions boundary, a scoped deploy p
 
 **3. DNS record 1 of 2.** At your DNS provider, add the certificate's validation record: a CNAME, with the name and value the script printed. ACM issues the certificate once it sees the record. Re-run the script to see the status.
 
-**4. Secrets, into SSM.** Each one goes straight from a file, so it's never in a repo file or your shell history (D-006). Use your `LENS_SSM_PREFIX` and region:
+**4. Secrets, into SSM.** With the GitHub App set up for local use in `apps/api/.env` (see above), run:
 
 ```bash
-aws ssm put-parameter --type SecureString --name <prefix>/GITHUB_CLIENT_SECRET --value file://client-secret.txt
-aws ssm put-parameter --type SecureString --name <prefix>/GITHUB_PRIVATE_KEY   --value file://github-app.pem
-aws ssm put-parameter --type SecureString --name <prefix>/SESSION_SECRET       --value file://session-secret.txt
-aws ssm put-parameter --type SecureString --name <prefix>/ANTHROPIC_API_KEY    --value file://anthropic-key.txt   # optional
+cd infra && npm run secrets
 ```
 
-`SESSION_SECRET` is 32+ random characters, for example from `openssl rand -base64 48`. Delete the files afterwards.
+It copies the secrets the hosted API needs into SSM SecureStrings under your `LENS_SSM_PREFIX`:
+- `GITHUB_CLIENT_SECRET`;
+- `GITHUB_PRIVATE_KEY`, read from the `GITHUB_PRIVATE_KEY_PATH` file;
+- `ANTHROPIC_API_KEY`, if you have one.
+
+Production gets its own `SESSION_SECRET`, made by the script, never your local one. The script prints only parameter names, and values never go on a command line (D-006). Re-run it after changing a secret: it keeps the existing session secret, so nobody is signed out.
 
 **5. The GitHub App.** In its settings, add `https://<your domain>/api/auth/callback` as a callback URL.
 

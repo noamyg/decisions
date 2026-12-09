@@ -8,6 +8,7 @@
     "test": "node --test \"test/*.test.ts\"",
     "synth": "cdk synth",
     "package": "node scripts/package-api.mjs",
+    "secrets": "node scripts/put-secrets.ts",
     "deploy": "node scripts/package-api.mjs && cdk deploy --import-existing-resources --require-approval never"
   },
   "dependencies": {
