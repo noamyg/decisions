@@ -102,7 +102,9 @@ export class ReposPage {
 
   protected goPage(n: number) {
     this.page.set(n);
+    // The grid's own region scrolls on wide screens, the whole page on a phone: reset both.
     this.grid()?.nativeElement.closest('.scroller')?.scrollTo({ top: 0 });
+    this.grid()?.nativeElement.closest('.page')?.scrollTo({ top: 0 });
   }
 
   protected toggleFilters() {

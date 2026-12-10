@@ -22,10 +22,17 @@
 .pager-btns { display: flex; gap: 8px; }
 
 @media (max-width: 767.98px) {
+  /* On a phone the head and toolbar would leave the inner grid a sliver, so the grid stops scrolling on its own:
+     the whole page scrolls (the app shell's .page) and the head and toolbar scroll away with it. */
   :host { padding-top: 24px; }
-  .page-head { flex-direction: column; }
-  .field.grow, .field { max-width: none; width: 100%; }
-  .field .select { width: 100%; }
+  .scroller { flex: none; overflow: visible; }
+  .page-head { flex-direction: column; gap: 12px; }
+  .lede { font-size: var(--text-sm); }
+  .toolbar { gap: 12px; margin-top: 16px; }
+  .field.grow { flex: 1 0 100%; max-width: none; min-width: 0; }
+  /* Filters and Sort share one row. */
+  .toolbar > .field:not(.grow) { flex: 1; min-width: 0; }
+  .field .select { width: 100%; min-width: 0; }
   .status-line { display: none; }
   .grid { grid-template-columns: 1fr; }
   .pager { flex-direction: column; align-items: stretch; }
