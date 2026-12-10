@@ -19,7 +19,9 @@
 .copy h2 { font-size: var(--text-lg); }
 .copy p { font-size: var(--text-sm); max-width: 65ch; }
 @media (max-width: 767.98px) {
-  .bar { padding: 0 16px; }
+  /* The name is hidden on a phone, so the avatar sits right beside Sign out, not a gap and an empty pad away. */
+  .bar { padding: 0 16px; gap: 4px; }
+  .user { padding: 0 8px; min-width: var(--hit); }
   .page, .offline { padding: 0 16px; }
   .user .name, .api { display: none; }
   .box { grid-template-columns: 1fr; }
