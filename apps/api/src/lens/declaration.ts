@@ -35,7 +35,7 @@ export interface Badge {
 }
 export interface FormField {
   field: string;
-  control: 'select' | 'text' | 'date' | 'list';
+  control: 'select' | 'text' | 'date' | 'list' | 'refs';
   lockedWhen?: string;
 }
 export interface Collection {
@@ -297,8 +297,9 @@ class Validator {
       const fp = `${p}.edit.form[${i}]`;
       const f = this.obj(rf, fp) ?? {};
       const field = this.known(f.field, `${fp}.field`, names);
-      const control = this.oneOf(f.control, ['select', 'text', 'date', 'list'] as const, `${fp}.control`);
+      const control = this.oneOf(f.control, ['select', 'text', 'date', 'list', 'refs'] as const, `${fp}.control`);
       if (control === 'select' && field && !fields[field]?.vocabulary) this.add(`${fp}.control`, `select needs "${field}" to have a vocabulary`);
+      if (control === 'refs' && field && fields[field]?.type !== 'refs') this.add(`${fp}.control`, `refs needs "${field}" to have type refs`);
       const out: FormField = { field, control };
       if (f.lockedWhen !== undefined) out.lockedWhen = this.expr(f.lockedWhen, `${fp}.lockedWhen`, names);
       return out;

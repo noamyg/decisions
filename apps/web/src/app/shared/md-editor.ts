@@ -15,13 +15,14 @@ import type { EditorView } from '@codemirror/view';
       <button type="button" class="btn btn-ghost btn-sm" (click)="linePrefix('## ')" [disabled]="!ready()">Heading</button>
       <button type="button" class="btn btn-ghost btn-sm" (click)="linePrefix('- ')" [disabled]="!ready()">List</button>
       <button type="button" class="btn btn-ghost btn-sm" (click)="link()" [disabled]="!ready()">Link</button>
-      <span class="hint small">Markdown · <span class="kbd">Ctrl</span>+<span class="kbd">Z</span> undo</span>
+      <span class="hint small">Markdown · <span class="keys"><span class="kbd">Ctrl</span>+<span class="kbd">Z</span></span> undo</span>
     </div>
     <div #host class="host" [class.loading]="!ready()"></div>`,
   styles: `
     :host { display: flex; flex-direction: column; min-height: 0; border: var(--line); border-radius: var(--radius-sm); background: var(--white); overflow: hidden; }
     .tools { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; padding: 4px 8px; border-bottom: 1px solid var(--hairline); background: var(--paper); }
-    .hint { margin-left: auto; color: var(--muted); }
+    .hint { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--muted); }
+    .keys { display: inline-flex; align-items: center; gap: 4px; }
     .host { flex: 1; min-height: 240px; overflow: auto; }
     .host.loading { background: var(--paper-deep); }
   `,

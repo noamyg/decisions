@@ -87,7 +87,7 @@ export interface VocabOption {
 
 export interface FormControl {
   field: string;
-  control: 'select' | 'text' | 'date' | 'list';
+  control: 'select' | 'text' | 'date' | 'list' | 'refs';
   value: unknown;
   options: VocabOption[] | null;
   locked: boolean;

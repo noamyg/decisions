@@ -270,7 +270,7 @@ export class LensRepoService {
     let form: { field: string; control: string; value: unknown; options: { name: string; label: string; color: string }[] | null; locked: boolean; lockedBy: string | null }[] | null = null;
     if (rights.collection && s.decl) {
       const c = rights.collection;
-      const all = c.relations?.length ? await this.items(s, new Set([c.id])) : [];
+      const all = c.relations?.length || c.edit.form?.some((f) => f.control === 'refs') ? await this.items(s, new Set([c.id])) : [];
       const base = toItem(s.decl, c, path, text);
       const relations = (c.relations ?? []).map((r) => ({
         field: r.field,
@@ -289,7 +289,13 @@ export class LensRepoService {
           field: ff.field,
           control: ff.control,
           value: base.fields[ff.field],
-          options: vocab ? Object.entries(s.decl!.vocabularies[vocab]).map(([name, e]) => ({ name, label: e.label ?? name, color: e.color })) : null,
+          // A select offers the field's vocabulary; a refs control offers the other items of this collection.
+          options:
+            ff.control === 'refs'
+              ? all.filter((i) => i.key !== base.key).map((i) => ({ name: i.key, label: i.title, color: 'stone' }))
+              : vocab
+                ? Object.entries(s.decl!.vocabularies[vocab]).map(([name, e]) => ({ name, label: e.label ?? name, color: e.color }))
+                : null,
           locked: !!lock,
           lockedBy: lock || null,
         };
@@ -419,9 +425,18 @@ export class LensRepoService {
       if (idx && s.md.has(idx)) needed.set(idx, s.md.get(idx)!.sha);
     }
     const texts = await this.readBlobs(s.full, s.branch, needed);
+    // A refs control may only point at items that exist, so load the keys of the collections those forms belong to.
+    const refCollections = new Set(
+      changes.flatMap((ch) => {
+        const c = ch?.op === 'fields' && typeof ch.path === 'string' ? editRights(s.decl, ch.path).collection : null;
+        return c?.edit.form?.some((f) => f.control === 'refs') ? [c.id] : [];
+      }),
+    );
+    const keys = new Map<string, Set<string>>();
+    if (refCollections.size) for (const i of await this.items(s, refCollections)) keys.set(i.collection, (keys.get(i.collection) ?? new Set<string>()).add(i.key));
     let plan;
     try {
-      plan = planProposal(s.decl, { sha: new Map([...s.md].map(([p, f]) => [p, f.sha])), text: texts }, changes);
+      plan = planProposal(s.decl, { sha: new Map([...s.md].map(([p, f]) => [p, f.sha])), text: texts, keys }, changes);
     } catch (e) {
       if (e instanceof ProposalError) throw new HttpException({ statusCode: e.status, message: e.message }, e.status);
       throw e;

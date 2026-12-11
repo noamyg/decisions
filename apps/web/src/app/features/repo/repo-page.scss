@@ -27,7 +27,9 @@
 .grow { flex: 1; min-width: 0; }
 .waiting { margin: 0; color: var(--ink); font-weight: 600; }
 .tree { flex: 1; min-height: 0; overflow: auto; }
-.keys { flex: none; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; padding: 8px 16px; border-top: var(--line); background: var(--paper); }
+/* One line: each key stays with its word. Hints that do not fit wrap onto a hidden second row, so the last ones drop whole. */
+.keys { flex: none; display: flex; align-items: center; gap: 16px 12px; flex-wrap: wrap; white-space: nowrap; height: 42px; overflow: hidden; padding: 8px 16px; border-top: var(--line); background: var(--paper); }
+.keys .key { display: inline-flex; align-items: center; gap: 4px; }
 .back { display: none; }
 
 .overview { display: flex; flex-direction: column; gap: 12px; max-width: 72ch; }

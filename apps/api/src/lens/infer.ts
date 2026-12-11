@@ -307,7 +307,7 @@ export function inferDeclaration(input: InferInput): Inference {
     if (refs.length) collection['relations'] = refs.map((fg) => ({ field: fg.name, label: humanize(fg.key).slice(0, 40) }));
 
     const form = guesses
-      .filter((fg) => fg.kind === 'vocab' || fg.kind === 'date' || fg.kind === 'list')
+      .filter((fg) => fg.kind === 'vocab' || fg.kind === 'date' || fg.kind === 'list' || fg.kind === 'refs')
       .map((fg) => ({ field: fg.name, control: fg.kind === 'vocab' ? 'select' : fg.kind }));
     collection['edit'] = mode === 'none' || !form.length ? { body: 'markdown' } : { form, body: 'markdown' };
 

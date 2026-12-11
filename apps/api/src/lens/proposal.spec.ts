@@ -34,6 +34,7 @@ const decl = ok({
           { field: 'status', control: 'select', lockedWhen: 'doc.supersededBy' },
           { field: 'date', control: 'date' },
           { field: 'tags', control: 'list' },
+          { field: 'supersededBy', control: 'refs' },
         ],
         body: 'markdown',
       },
@@ -59,7 +60,7 @@ function repo(): RepoFiles {
     'docs/SPEC.md': '# Spec\n',
     'notes/todo.md': '# Todo\n',
   };
-  return { sha: new Map(Object.keys(files).map((p) => [p, `sha-${p}`])), text: new Map(Object.entries(files)) };
+  return { sha: new Map(Object.keys(files).map((p) => [p, `sha-${p}`])), text: new Map(Object.entries(files)), keys: new Map([['decisions', new Set(['D-001', 'D-002'])]]) };
 }
 const sha = (p: string) => `sha-${p}`;
 const refuse = (changes: Change[], d: LensDeclaration | null = decl) => {
@@ -170,6 +171,33 @@ describe('form changes', () => {
     expect(refuse([{ op: 'fields', path: p, values: { date: 'tomorrow' }, baseSha: sha(p) }])).toMatch(/must be a date/);
     expect(refuse([{ op: 'fields', path: p, values: { status: 'Proposed' }, baseSha: sha(p) }])).toBe('400 Nothing changed');
     expect(refuse([{ op: 'fields', path: 'CLAUDE.md', values: { status: 'Decided' }, baseSha: sha('CLAUDE.md') }])).toMatch(/^403 LENS.md declares no form/);
+  });
+});
+
+describe('refs controls (D-053)', () => {
+  const p = 'docs/decisions/D-001-a.md';
+
+  it('points an item at another item of its collection', () => {
+    const plan = planProposal(decl, repo(), [{ op: 'fields', path: p, values: { supersededBy: ['D-002'] }, baseSha: sha(p) }]);
+    expect(plan.upserts[0].content).toBe(D1.replace('superseded_by: []', 'superseded_by: ["D-002"]'));
+  });
+
+  it('refuses unknown keys, the item itself, duplicates and non-lists', () => {
+    expect(refuse([{ op: 'fields', path: p, values: { supersededBy: ['D-009'] }, baseSha: sha(p) }])).toBe('400 supersededBy can only point at another item of this collection, not D-009');
+    expect(refuse([{ op: 'fields', path: p, values: { supersededBy: ['D-001'] }, baseSha: sha(p) }])).toMatch(/not D-001$/);
+    expect(refuse([{ op: 'fields', path: p, values: { supersededBy: ['D-002', 'D-002'] }, baseSha: sha(p) }])).toBe('400 supersededBy lists an item twice');
+    expect(refuse([{ op: 'fields', path: p, values: { supersededBy: 'D-002' }, baseSha: sha(p) }])).toMatch(/must be a list/);
+  });
+
+  it('refuses every key when the collection keys are not known', () => {
+    const files = { ...repo(), keys: undefined };
+    expect(() => planProposal(decl, files, [{ op: 'fields', path: p, values: { supersededBy: ['D-002'] }, baseSha: sha(p) }])).toThrow(/not D-002/);
+  });
+
+  it('is declared only on a field of type refs', () => {
+    const r = parseLensMd('```json lens\n' + JSON.stringify({ lens: 1, project: { name: 'x' }, collections: [{ id: 'a', label: 'A', match: 'a/*.md', frontMatter: 'json-lines', fields: { id: { from: 'frontMatter', key: 'id' }, tags: { from: 'frontMatter', key: 'tags', type: 'list' } }, key: 'id', display: { title: '{doc.id}' }, edit: { form: [{ field: 'tags', control: 'refs' }] } }] }) + '\n```\n');
+    expect(r).toMatchObject({ ok: false });
+    expect(JSON.stringify(r)).toContain('refs needs');
   });
 });
 
