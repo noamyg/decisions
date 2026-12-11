@@ -104,7 +104,8 @@ an unknown vocabulary value shows as `stone-soft`.
   whatever follows (a note, a flag), in the same PR. So the index never drifts, and Lens never runs
   `generatedBy` itself.
 - **Edit.** `form` lists the front-matter fields "Propose changes" shows as controls (`select` takes its
-  options from the field's vocabulary; `text`, `date`, `list` are also allowed). `lockedWhen` disables a
+  options from the field's vocabulary; `text`, `date`, `list` are also allowed; `refs`, for a field of
+  type `refs`, picks other items of the same collection by their display title and stores their keys). `lockedWhen` disables a
   control while the expression is non-empty. `body: "markdown"` lets the body be edited too; `"none"`
   keeps it read-only.
 

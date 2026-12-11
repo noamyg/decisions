@@ -27,6 +27,8 @@ export type Change =
 export interface RepoFiles {
   sha: Map<string, string>;
   text: Map<string, string>;
+  /** The keys of every item, per collection id: what a `refs` control may point at. */
+  keys?: Map<string, Set<string>>;
 }
 
 export interface PlannedCommit {
@@ -182,7 +184,7 @@ export function applyFields(
     if (decl_.from !== 'frontMatter' || !decl_.key) throw new ProposalError(`${field} is not stored in front matter`, 403);
     if (form.lockedWhen && truthy(resolve(form.lockedWhen, ctx)))
       throw new ProposalError(`${field} is locked while ${form.lockedWhen} is set (${toText(resolve(form.lockedWhen, ctx))})`, 409);
-    const value = checkValue(decl, form.control, decl_.vocabulary, field, raw);
+    const value = form.control === 'refs' ? checkRefs(files.keys?.get(c.id), toText(fields[c.key]), field, raw) : checkValue(decl, form.control, decl_.vocabulary, field, raw);
     if (toText(fields[field]) === toText(value)) continue;
     content = setFrontMatterField(content, c.frontMatter, decl_.key, value);
     changed.push({ field, before: fields[field], after: value });
@@ -206,6 +208,17 @@ export function applyFields(
 }
 
 const vocabLabel = (decl: LensDeclaration, vocabulary: string, name: string) => decl.vocabularies[vocabulary]?.[name]?.label ?? name;
+
+/** A `refs` control: keys of other items in the same collection, each once. */
+function checkRefs(keys: Set<string> | undefined, self: string, field: string, raw: unknown): string[] {
+  if (!Array.isArray(raw) || raw.length > LIMITS.list || raw.some((x) => typeof x !== 'string' || !x || x.length > 100 || UNSAFE.test(x)))
+    throw new ProposalError(`${field} must be a list of up to ${LIMITS.list} items`);
+  const list = raw as string[];
+  const bad = list.find((k) => !keys?.has(k) || k === self);
+  if (bad !== undefined) throw new ProposalError(`${field} can only point at another item of this collection, not ${bad}`);
+  if (new Set(list).size !== list.length) throw new ProposalError(`${field} lists an item twice`);
+  return list;
+}
 
 function checkValue(decl: LensDeclaration, control: string, vocabulary: string | undefined, field: string, raw: unknown): string | string[] {
   if (control === 'list') {

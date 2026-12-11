@@ -13,11 +13,15 @@
 fieldset.form { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 16px; }
 fieldset.form legend { grid-column: 1 / -1; margin-bottom: 0; }
 .ctl .field-label { font-weight: 500; }
+.ctl.wide { grid-column: 1 / -1; }
+.refs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.refs .chip { max-width: 100%; }
+.ref-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hint { margin: 4px 0 0; color: var(--muted); }
 .text-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
 .text-head .field-label { margin: 0; }
 .editor { height: min(56vh, 560px); }
-.preview { min-height: 240px; max-height: 56vh; overflow: auto; padding: 16px; border: var(--line); border-radius: var(--radius-sm); background: var(--white); }
+.preview { max-width: none; min-height: 240px; max-height: 56vh; overflow: auto; padding: 16px; border: var(--line); border-radius: var(--radius-sm); background: var(--white); }
 
 .pr-fields { display: grid; gap: 12px; margin-bottom: 16px; }
 .area { height: auto; padding: 12px 16px; resize: vertical; line-height: 1.5; }

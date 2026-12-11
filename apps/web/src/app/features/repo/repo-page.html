@@ -91,7 +91,7 @@
         }
       </div>
       <app-project-tree class="tree" [tree]="d.tree" [selected]="selectedFile()" [query]="query()" (enter)="focusDoc()" (clearQuery)="query.set('')" />
-      <div class="keys small"><span class="kbd">↑</span><span class="kbd">↓</span> select · <span class="kbd">←</span><span class="kbd">→</span> folders · <span class="kbd">Enter</span> read · <span class="kbd">/</span> find · <span class="kbd">Esc</span> close</div>
+      <div class="keys small"><span class="key"><span class="kbd">↑</span><span class="kbd">↓</span> select</span><span class="key"><span class="kbd">←</span><span class="kbd">→</span> folders</span><span class="key"><span class="kbd">Enter</span> read</span><span class="key"><span class="kbd">/</span> find</span><span class="key"><span class="kbd">Esc</span> close</span></div>
     </aside>
 
     <section class="detail-pane card" aria-label="Document">

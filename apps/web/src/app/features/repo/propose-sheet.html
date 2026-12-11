@@ -62,7 +62,7 @@
                 <fieldset class="form">
                   <legend class="field-label">Fields</legend>
                   @for (c of form(); track c.field) {
-                    <div class="ctl">
+                    <div class="ctl" [class.wide]="c.control === 'refs'">
                       <label class="field-label" [for]="'ps-f-' + c.field">{{ c.field }}</label>
                       @switch (c.control) {
                         @case ('select') {
@@ -75,6 +75,19 @@
                         }
                         @case ('list') {
                           <input class="input" [id]="'ps-f-' + c.field" [disabled]="c.locked" placeholder="Comma-separated" [value]="listText(c.field)" (change)="setList(c.field, $any($event.target).value)" />
+                        }
+                        @case ('refs') {
+                          @if (refs(c.field).length) {
+                            <div class="refs">
+                              @for (k of refs(c.field); track k) {
+                                <button type="button" class="chip" [disabled]="c.locked" (click)="removeRef(c.field, k)"><span class="ref-text">{{ refLabel(c, k) }}</span> <span class="x" aria-hidden="true">×</span><span class="sr-only">Remove</span></button>
+                              }
+                            </div>
+                          }
+                          <input class="input" [id]="'ps-f-' + c.field" [attr.list]="'ps-l-' + c.field" [disabled]="c.locked" placeholder="Type to find, then pick from the list" autocomplete="off" (change)="addRef(c, $any($event.target))" />
+                          <datalist [id]="'ps-l-' + c.field">
+                            @for (o of c.options ?? []; track o.name) { @if (!refs(c.field).includes(o.name)) { <option [value]="o.label"></option> } }
+                          </datalist>
                         }
                         @default {
                           <input class="input" [id]="'ps-f-' + c.field" [disabled]="c.locked" [value]="textValue(c.field)" (input)="setValue(c.field, $any($event.target).value)" />

@@ -9,12 +9,12 @@ import { MdEditor } from '../../shared/md-editor';
 export type ProposeMode = 'edit' | 'move' | 'delete' | 'create';
 type Step = 'compose' | 'review' | 'done';
 
-/** What a form control holds while editing: a vocabulary name, a date or text, or a list. */
+/** What a form control holds while editing: a vocabulary name, a date or text, or a list (of texts or item keys). */
 type FieldValue = string | string[];
 
 function initial(c: FormControl): FieldValue {
   const v = c.value;
-  if (c.control === 'list') return Array.isArray(v) ? v.map(String) : [];
+  if (c.control === 'list' || c.control === 'refs') return Array.isArray(v) ? v.map(String) : [];
   if (v && typeof v === 'object' && 'name' in v) return String((v as { name: unknown }).name);
   return v === null || v === undefined ? '' : String(v as string | number);
 }
@@ -157,6 +157,31 @@ export class ProposeSheet {
 
   protected setList(field: string, text: string) {
     this.setValue(field, text.split(',').map((s) => s.trim()).filter(Boolean));
+  }
+
+  /** A refs control: the keys picked so far. */
+  protected refs(field: string): string[] {
+    const v = this.values()[field];
+    return Array.isArray(v) ? v : [];
+  }
+
+  /** The option a refs entry shows: its title as LENS.md displays it, or the bare key when the item is gone. */
+  protected refLabel(c: FormControl, key: string): string {
+    return c.options?.find((o) => o.name === key)?.label ?? key;
+  }
+
+  /** Adds the item whose title (or key) was typed or picked from the list; anything else stays in the box. */
+  protected addRef(c: FormControl, box: HTMLInputElement) {
+    const typed = box.value.trim().toLowerCase();
+    if (!typed) return;
+    const hit = c.options?.find((o) => o.label.toLowerCase() === typed || o.name.toLowerCase() === typed);
+    if (!hit) return;
+    if (!this.refs(c.field).includes(hit.name)) this.setValue(c.field, [...this.refs(c.field), hit.name]);
+    box.value = '';
+  }
+
+  protected removeRef(field: string, key: string) {
+    this.setValue(field, this.refs(field).filter((k) => k !== key));
   }
 
   protected textValue(field: string): string {

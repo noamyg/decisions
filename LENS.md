@@ -136,6 +136,14 @@ This file tells [Lens](https://github.com/sdlc-experts/lens/blob/main/docs/LENS_
           {
             "field": "tags",
             "control": "list"
+          },
+          {
+            "field": "supersedes",
+            "control": "refs"
+          },
+          {
+            "field": "supersededBy",
+            "control": "refs"
           }
         ],
         "body": "markdown"
